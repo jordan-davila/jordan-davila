@@ -28,10 +28,11 @@ seeded by plate id, so two runs give identical files. A full run deletes everyth
 | `line-<key>` (14), `check-E1` to `-E6`, `long-bio1`, `long-bio2`, `long-highlight-1` to `-4` | `inscription` | `ja.person`, `ja.lines`, `ja.checks`, `ja.long`, Yuji Syuku | 96 px cells, 134 px column pitch |
 | `stamp-passed`, `-inspected`, `-done`, `-finalProof`, `-firstProof`, `stamp-seal` | `stamp` | `ja.poster`, `app/icon.svg` | 220 px cells |
 | `mark-circle-1` to `-3`, `mark-tick-1` to `-3`, `mark-underline-1`, `-2` | `stamp` | procedural | see `MARKS` in `bake.py` |
-| `paint-cat`, `-stones`, `-ridge-far`, `-ridge-near`, `-reeds`, `-crane` | `painting` | `catalog/version-24/art` | source size |
+| `mark-enso` | `stamp` | procedural (`press.enso`): the preloader's ensō in black ink, one clockwise stroke from nine o'clock and back with a gap there, dry at the end | 1024 by 1024 |
+| `paint-cat`, `-stones`, `-ridge-far`, `-ridge-near`, `-reeds`, `-crane` | `painting` | `archive/catalog/version-24/art` | source size |
 | `project-<slug>` (8) | `painting` | `catalog/version-26/art/projects` | 1536 by 1024 |
-| `tex-splatter-a` to `-c`, `tex-wash-a`, `-b`, `tex-stars` | `texture` | `catalog/version-26/art/texture`, `catalog/version-24/art/stars.png` | 1536 by 1024 |
-| `ground-night` | `ground` | `catalog/version-24/art/night-edge.png` | 2048 by 1024 |
+| `tex-splatter-a` to `-c`, `tex-wash-a`, `-b`, `tex-stars` | `texture` | `catalog/version-26/art/texture`, `archive/catalog/version-24/art/stars.png` | 1536 by 1024 |
+| `ground-night` | `ground` | `archive/catalog/version-24/art/night-edge.png` | 2048 by 1024 |
 | `bleed-1` to `-4` | `bleed` | procedural | 1024 by 640 |
 
 A title column is capped at 4096 px tall, so `title-contact` uses 682 px cells and `title-notFound` 372 px cells.

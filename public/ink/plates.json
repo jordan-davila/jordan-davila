@@ -545,6 +545,13 @@
     "w": 1024,
     "h": 128
   },
+  "mark-enso": {
+    "kind": "stamp",
+    "ink": "/ink/mark-enso.webp",
+    "arrival": "/ink/mark-enso.arrival.webp",
+    "w": 1024,
+    "h": 1024
+  },
   "paint-cat": {
     "kind": "painting",
     "ink": "/ink/paint-cat.webp",
@@ -587,26 +594,26 @@
     "w": 1024,
     "h": 1536
   },
-  "project-zacapa-rum": {
+  "paint-portrait": {
     "kind": "painting",
-    "ink": "/ink/project-zacapa-rum.webp",
-    "arrival": "/ink/project-zacapa-rum.arrival.webp",
-    "w": 1536,
-    "h": 1024
+    "ink": "/ink/paint-portrait.webp",
+    "arrival": "/ink/paint-portrait.arrival.webp",
+    "w": 1024,
+    "h": 1536
   },
-  "project-smirnoff": {
+  "project-alcohol-commerce-ai-assistant": {
     "kind": "painting",
-    "ink": "/ink/project-smirnoff.webp",
-    "arrival": "/ink/project-smirnoff.arrival.webp",
-    "w": 1536,
-    "h": 1024
+    "ink": "/ink/project-alcohol-commerce-ai-assistant.webp",
+    "arrival": "/ink/project-alcohol-commerce-ai-assistant.arrival.webp",
+    "w": 1024,
+    "h": 683
   },
-  "project-guinness": {
+  "project-digital-assets-academy": {
     "kind": "painting",
-    "ink": "/ink/project-guinness.webp",
-    "arrival": "/ink/project-guinness.arrival.webp",
-    "w": 1536,
-    "h": 1024
+    "ink": "/ink/project-digital-assets-academy.webp",
+    "arrival": "/ink/project-digital-assets-academy.arrival.webp",
+    "w": 1024,
+    "h": 683
   },
   "project-donjulio": {
     "kind": "painting",
@@ -614,6 +621,20 @@
     "arrival": "/ink/project-donjulio.arrival.webp",
     "w": 1536,
     "h": 1024
+  },
+  "project-facet": {
+    "kind": "painting",
+    "ink": "/ink/project-facet.webp",
+    "arrival": "/ink/project-facet.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-fluid-canvas": {
+    "kind": "painting",
+    "ink": "/ink/project-fluid-canvas.webp",
+    "arrival": "/ink/project-fluid-canvas.arrival.webp",
+    "w": 1024,
+    "h": 683
   },
   "project-galaxy-asset-management": {
     "kind": "painting",
@@ -629,6 +650,48 @@
     "w": 1536,
     "h": 1024
   },
+  "project-galaxy-ventures": {
+    "kind": "painting",
+    "ink": "/ink/project-galaxy-ventures.webp",
+    "arrival": "/ink/project-galaxy-ventures.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-glyphscape": {
+    "kind": "painting",
+    "ink": "/ink/project-glyphscape.webp",
+    "arrival": "/ink/project-glyphscape.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-guinness": {
+    "kind": "painting",
+    "ink": "/ink/project-guinness.webp",
+    "arrival": "/ink/project-guinness.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "project-jeymyramos": {
+    "kind": "painting",
+    "ink": "/ink/project-jeymyramos.webp",
+    "arrival": "/ink/project-jeymyramos.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-johnnie-walker": {
+    "kind": "painting",
+    "ink": "/ink/project-johnnie-walker.webp",
+    "arrival": "/ink/project-johnnie-walker.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-ketel-one": {
+    "kind": "painting",
+    "ink": "/ink/project-ketel-one.webp",
+    "arrival": "/ink/project-ketel-one.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
   "project-lawt": {
     "kind": "painting",
     "ink": "/ink/project-lawt.webp",
@@ -636,10 +699,73 @@
     "w": 1536,
     "h": 1024
   },
+  "project-mesh": {
+    "kind": "painting",
+    "ink": "/ink/project-mesh.webp",
+    "arrival": "/ink/project-mesh.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-rare-and-exceptional": {
+    "kind": "painting",
+    "ink": "/ink/project-rare-and-exceptional.webp",
+    "arrival": "/ink/project-rare-and-exceptional.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
   "project-site-audits": {
     "kind": "painting",
     "ink": "/ink/project-site-audits.webp",
     "arrival": "/ink/project-site-audits.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "project-smirnoff": {
+    "kind": "painting",
+    "ink": "/ink/project-smirnoff.webp",
+    "arrival": "/ink/project-smirnoff.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "project-stitzel-weller": {
+    "kind": "painting",
+    "ink": "/ink/project-stitzel-weller.webp",
+    "arrival": "/ink/project-stitzel-weller.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-terribooks": {
+    "kind": "painting",
+    "ink": "/ink/project-terribooks.webp",
+    "arrival": "/ink/project-terribooks.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-the-bar-spain": {
+    "kind": "painting",
+    "ink": "/ink/project-the-bar-spain.webp",
+    "arrival": "/ink/project-the-bar-spain.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-thorium-tools": {
+    "kind": "painting",
+    "ink": "/ink/project-thorium-tools.webp",
+    "arrival": "/ink/project-thorium-tools.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-unity-games": {
+    "kind": "painting",
+    "ink": "/ink/project-unity-games.webp",
+    "arrival": "/ink/project-unity-games.arrival.webp",
+    "w": 1024,
+    "h": 683
+  },
+  "project-zacapa-rum": {
+    "kind": "painting",
+    "ink": "/ink/project-zacapa-rum.webp",
+    "arrival": "/ink/project-zacapa-rum.arrival.webp",
     "w": 1536,
     "h": 1024
   },

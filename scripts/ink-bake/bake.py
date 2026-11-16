@@ -25,14 +25,16 @@ APP = os.path.normpath(os.path.join(HERE, '..', '..'))
 ROOT = os.path.normpath(os.path.join(APP, '..', '..'))
 OUT = os.path.join(APP, 'public', 'ink')
 FONTS = os.path.join(ROOT, 'builds', '_fonts-src', 'brush')
-ART24 = os.path.join(ROOT, 'catalog', 'version-24', 'art')
+ART24 = os.path.join(ROOT, 'archive', 'catalog', 'version-24', 'art')
 ART26 = os.path.join(ROOT, 'catalog', 'version-26', 'art')
+
+PORTRAIT_SOURCE = os.path.join(ART26, 'portrait', 'portrait-b.png')
 
 PAINTINGS = {
     'paint-cat': ('cat.png', {'sweep': (0.5, -1.0)}),
     'paint-stones': ('stones.png', 'stones'),
     'paint-ridge-far': ('ridge-far.png', {'sweep': (1.0, 0.15)}),
-    'paint-ridge-near': ('ridge-near.png', {'sweep': (1.0, 0.35)}),
+    'paint-ridge-near': (os.path.join(ART26, 'ridge', 'ridge-near-full-a.png'), {'sweep': (1.0, 0.35)}),
     'paint-reeds': ('reeds.png', {'sweep': (0.25, -1.0)}),
     'paint-crane': ('crane.png', {'sweep': (0.15, 1.0)}),
 }
@@ -62,6 +64,7 @@ MARKS = {
     'mark-tick-3': ('tick', {'lean': -0.05}),
     'mark-underline-1': ('underline', {}),
     'mark-underline-2': ('underline', {'size': (1024, 128)}),
+    'mark-enso': ('enso', {}),
 }
 
 FOCAL_BY_EYE = {'smirnoff': [0.74, 0.47], 'galaxy-asset-management': [0.64, 0.3], 'site-audits': [0.57, 0.58]}
@@ -105,8 +108,14 @@ def jobs(text):
         out.append((key, 'stamp', 'mark', (maker, options)))
     for key, (file, how) in PAINTINGS.items():
         out.append((key, 'painting', 'painting', (os.path.join(ART24, file), how, None)))
-    for slug, how in PROJECTS.items():
-        out.append((f'project-{slug}', 'painting', 'painting', (os.path.join(ART26, 'projects', f'{slug}.png'), how, 1536)))
+    out.append(('paint-portrait', 'painting', 'painting', (PORTRAIT_SOURCE, {'sweep': (0.15, 1.0)}, None)))
+    for file in sorted(os.listdir(os.path.join(ART26, 'projects'))):
+        if not file.endswith('.png'):
+            continue
+        slug = file[:-4]
+        how = PROJECTS.get(slug, {'sweep': (1.0, 0.0)})
+        width = 1536 if slug in PROJECTS else 1024
+        out.append((f'project-{slug}', 'painting', 'painting', (os.path.join(ART26, 'projects', file), how, width)))
     for key, (file, how) in TEXTURES.items():
         out.append((key, 'texture', 'painting', (os.path.join(ART26, 'texture', file), how, None)))
     out.append(('ground-night', 'ground', 'night', ()))
@@ -189,8 +198,10 @@ def main():
 
     if any(k.startswith('project-') for k in ordered):
         os.makedirs(preview.BAKE, exist_ok=True)
-        with open(os.path.join(preview.BAKE, 'focal-points.json'), 'w') as handle:
-            json.dump({**preview.focal_points(ordered), **FOCAL_BY_EYE}, handle, indent=2)
+        focal_path = os.path.join(preview.BAKE, 'focal-points.json')
+        existing = json.load(open(focal_path)) if os.path.exists(focal_path) else {}
+        with open(focal_path, 'w') as handle:
+            json.dump({**preview.focal_points(ordered), **FOCAL_BY_EYE, **existing}, handle, indent=2)
             handle.write('\n')
     if not options.no_preview and not prefixes:
         preview.write_all()

@@ -7,7 +7,7 @@ from fontTools.svgLib.path import parse_path
 from PIL import Image, ImageDraw
 
 from glyphs import _Flatten, raster
-from inklib import VERMILION, blur, dist_to, fbm, half, pull_push, rank01, rng_for, smoothstep, value_noise
+from inklib import BLACK, VERMILION, blur, dist_to, fbm, half, pull_push, rank01, resize, rng_for, smoothstep, value_noise
 
 DEEP = np.array((0xE4, 0x2F, 0x2D), np.float32)
 RED = np.array(VERMILION, np.float32)
@@ -106,7 +106,7 @@ def seal(svg_path, key, width=768, height=448):
     return rgb, alpha, _finish(alpha, landing)
 
 
-def _stroke(size, points, widths, key, dry_from=0.5, tail=0.2):
+def _stroke(size, points, widths, key, dry_from=0.5, tail=0.2, drops=1.0):
     """A single fast brush stroke along a path: bristles that run dry toward the end, with arrival along the stroke."""
     rng = rng_for(key)
     width, height = size
@@ -145,7 +145,7 @@ def _stroke(size, points, widths, key, dry_from=0.5, tail=0.2):
             np.minimum.at(when, (iy[ok], ix[ok]), t[ok].astype(np.float32))
     for _ in range(int(rng.integers(2, 5))):
         far = rng.uniform(0.02, 0.09) * width
-        r = rng.uniform(1.2, 3.6) * height / 256
+        r = rng.uniform(1.2, 3.6) * height / 256 * drops
         cx, cy = px[-1] + tx[-1] / norm[-1] * far + rng.normal(0, 0.012) * width, py[-1] + ty[-1] / norm[-1] * far + rng.normal(0, 0.03) * height
         yy, xx = np.mgrid[0:height, 0:width]
         drop = np.clip(r - np.hypot(xx - cx, yy - cy) + 0.5, 0, 1).astype(np.float32)
@@ -180,6 +180,22 @@ def circle(key, size, turn=1.07, start=-2.3, squash=1.0, weight=0.085):
     points = np.stack([0.5 + rx * radius * np.cos(theta), 0.5 + ry * radius * np.sin(theta)], 1)
     widths = weight * np.array([0.7, 1.0, 1.02, 0.92, 0.85, 0.8, 0.76, 0.7, 0.6, 0.46, 0.26])
     return _stroke(size, points, widths, key, dry_from=0.34, tail=0.34)
+
+
+def enso(key, size=(1024, 1024), gap=0.27, weight=0.078):
+    """The preloader's ensō in black ink: one clockwise stroke from the left and back, open by `gap` radians each side of nine o'clock, dry at the end."""
+    rng = rng_for(key + '/path')
+    theta = np.pi + gap + np.linspace(0, 2 * np.pi - 2 * gap, 260)
+    k = np.linspace(0, 1, 260)
+    radius = 1 + 0.022 * np.sin(theta * 2 + rng.uniform(0, 6)) + 0.014 * np.sin(theta * 3 + rng.uniform(0, 6)) + 0.05 * (0.5 - k) + 0.03 * smoothstep(0.1, 0.0, k)
+    reach = 0.5 - 0.62 * weight - 0.045
+    points = np.stack([0.5 + reach * radius * np.cos(theta), 0.5 + reach * 0.985 * radius * np.sin(theta)], 1)
+    widths = weight * np.array([0.62, 1.0, 1.06, 1.0, 0.95, 0.92, 0.9, 0.86, 0.8, 0.7, 0.56, 0.38, 0.2])
+    _, alpha, arrival = _stroke(size, points, widths, key, dry_from=0.27, tail=0.5, drops=0.3)
+    # Black ink thins as the brush empties: full at the press, a warm grey where the bristles split.
+    late = resize(arrival, (size[0], size[1]))
+    alpha = np.clip(alpha * (1 - 0.3 * smoothstep(0.45, 1.0, late)) * (0.94 + 0.06 * fbm((size[1], size[0]), 60, rng, 2)), 0, 1)
+    return BLACK, np.where(alpha < 0.015, 0, alpha).astype(np.float32), arrival
 
 
 def tick(key, size=(512, 512), lean=0.0):
