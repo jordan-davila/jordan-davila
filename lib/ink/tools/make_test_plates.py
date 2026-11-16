@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 APP = Path(__file__).resolve().parents[3]
 ROOT = APP.parents[1]
 OUT = APP / 'public/ink/_test'
-ART = ROOT / 'catalog/version-24/art'
+ART = ROOT / 'archive/catalog/version-24/art'
 FONT = APP.parent / '_fonts-src/brush/YujiBoku-Regular.ttf'
 INK = (14, 14, 15)
 RED = (247, 60, 60)

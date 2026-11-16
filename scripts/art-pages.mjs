@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const source = path.resolve(root, '../../catalog/version-24/art')
+const source = path.resolve(root, '../../archive/catalog/version-24/art')
 const output = path.join(root, 'public/art/pages')
 await mkdir(output, { recursive: true })
 for (const name of ['stones', 'crane', 'ridge-far', 'ridge-near']) {

@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const app = fileURLToPath(new URL('../', import.meta.url))
-const source = path.resolve(app, '../../catalog/version-24/art')
+const source = path.resolve(app, '../../archive/catalog/version-24/art')
 const target = path.join(app, 'public/art')
-const review = path.resolve(app, '../../catalog/version-24/review')
+const review = path.resolve(app, '../../archive/catalog/version-24/review')
 await mkdir(review, { recursive: true })
 const report = { assets: [], night: {}, stoneRows: [] }
 for (const name of ['stones', 'ridge-far', 'ridge-near', 'night-edge', 'stars']) {
