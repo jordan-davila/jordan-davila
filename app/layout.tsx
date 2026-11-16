@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { Preloader } from '@/components/preloader/Preloader'
+import { PRELOAD_SCRIPT } from '@/components/preloader/script'
 import { FeedCursor } from '@/components/ui/FeedCursor'
 import { KoiHost } from '@/components/ui/KoiHost'
 import { ScrollRoot } from '@/components/ui/ScrollRoot'
 import { SiteFooter } from '@/components/ui/SiteFooter'
+import { FooterPlacement } from '@/components/ui/FooterPlacement'
 import { SiteHeader } from '@/components/ui/SiteHeader'
 import { person } from '@/content/person'
 import { fontVariables } from './fonts'
@@ -25,7 +28,10 @@ export const viewport: Viewport = { themeColor: '#fafafa' }
 /** Fonts, skip link, header, the koi's vertical space in `main`, footer, scrolling and the feeding cursor. */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PRELOAD_SCRIPT }} />
+      </head>
       <body>
         <a href="#main" className="skip-link label">
           Skip to content
@@ -35,9 +41,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <KoiHost />
-        <SiteFooter />
+        <FooterPlacement><SiteFooter /></FooterPlacement>
         <ScrollRoot />
         <FeedCursor />
+        <Preloader />
       </body>
     </html>
   )

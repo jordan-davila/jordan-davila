@@ -5,8 +5,8 @@ import { INK_TUNING, type InkKind, type KindTuning } from './tuning'
 /** The DOM media a bleed plate reveals, set by `InkPlate` for its box. */
 export const plateMedia = new WeakMap<Element, HTMLVideoElement | HTMLImageElement>()
 
-/** What the stage hands the plates every frame. Rectangles are viewport rectangles of the canvas and the koi space. */
-export type InkFrame = { dt: number; now: number; canvas: DOMRect; space: DOMRect; spaceElement: Element | null; reduced: boolean }
+/** What the stage hands the plates every frame. Rectangles are viewport rectangles of the canvas and the koi space. `hold` keeps every plate outside `[data-ink-preload]` at 0. */
+export type InkFrame = { dt: number; now: number; canvas: DOMRect; space: DOMRect; spaceElement: Element | null; reduced: boolean; hold: boolean }
 
 /** One line per plate for tests and the lab. */
 export type PlateInfo = { id: string; kind: InkKind; reveal: string; progress: number; target: number; wet: number; visible: boolean; ready: boolean; box: number[] }
@@ -22,15 +22,16 @@ type Tex = { url: string; texture: WebGLTexture | null; w: number; h: number; re
 type Media = { el: HTMLVideoElement | HTMLImageElement; texture: WebGLTexture | null; w: number; h: number; ready: boolean; dirty: boolean; live: boolean; src: string; watching: boolean; poster: boolean }
 type Plate = {
   el: HTMLElement; id: string; kind: InkKind; tune: KindTuning; layer: 'under' | 'over'; reveal: 'enter' | 'load' | 'manual' | 'none'
-  cover: boolean; fx: number; fy: number; density: number; vermilion: number; flipX: number; flipY: number; cos: number; sin: number; quarter: number; night: boolean
+  cover: boolean; fx: number; fy: number; density: number; vermilion: number; flipX: number; flipY: number; cos: number; sin: number; quarter: number; night: boolean; backing: number
   inkUrl: string; arrivalUrl: string; pw: number; ph: number; from: number; to: number; delay: number; duration: number; axis: string
   x: number; y: number; w: number; h: number; hot: number; proof: number; ox: number; oy: number
   target: number; p: number; wet: number; seen: boolean; started: number; state: string
   near: boolean; visible: boolean; ink: Tex | null; arrival: Tex | null; media: Media | null
+  exempt: boolean; held: boolean; ramp: number; soak: number
 }
 
 const KINDS: InkKind[] = ['kanji', 'inscription', 'stamp', 'painting', 'texture', 'ground', 'bleed']
-const WATCHED = ['data-ink-plate', 'data-ink-src', 'data-ink-arrival', 'data-ink-kind', 'data-ink-layer', 'data-ink-reveal', 'data-ink-fit', 'data-ink-focus', 'data-ink-tone', 'data-ink-flip', 'data-ink-rotate', 'data-ink-night', 'data-ink-window', 'data-ink-delay', 'data-ink-duration', 'data-ink-media-on', 'data-ink-axis', 'data-ink-size']
+const WATCHED = ['data-ink-plate', 'data-ink-src', 'data-ink-arrival', 'data-ink-kind', 'data-ink-layer', 'data-ink-reveal', 'data-ink-fit', 'data-ink-focus', 'data-ink-tone', 'data-ink-flip', 'data-ink-rotate', 'data-ink-night', 'data-ink-backing', 'data-ink-window', 'data-ink-delay', 'data-ink-duration', 'data-ink-media-on', 'data-ink-axis', 'data-ink-size']
 const clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x))
 const num = (value: string | undefined, fallback: number): number => { const n = parseFloat(value ?? ''); return Number.isFinite(n) ? n : fallback }
 
@@ -142,12 +143,13 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       el, id: d.inkPlate ?? '', kind, tune: T.kinds[kind], layer: d.inkLayer === 'under' ? 'under' : 'over', reveal,
       cover: d.inkFit === 'cover', fx: clamp(num(focus[0], 0.5), 0, 1), fy: clamp(num(focus[1], 0.5), 0, 1),
       density: d.inkTone === 'soft' ? T.softDensity : 1, vermilion: d.inkTone === 'vermilion' ? 1 : 0,
-      flipX: d.inkFlip?.includes('x') ? 1 : 0, flipY: d.inkFlip?.includes('y') ? 1 : 0, cos: Math.cos(turn), sin: Math.sin(turn), quarter: Math.max(0, quarter), night: d.inkNight !== undefined,
+      flipX: d.inkFlip?.includes('x') ? 1 : 0, flipY: d.inkFlip?.includes('y') ? 1 : 0, cos: Math.cos(turn), sin: Math.sin(turn), quarter: Math.max(0, quarter), night: d.inkNight !== undefined, backing: d.inkBacking === undefined ? 0 : d.inkBacking === 'shape' ? 2 : 1,
       inkUrl: d.inkSrc ?? '', arrivalUrl: d.inkArrival ?? '', pw: num(size[0], 0), ph: num(size[1], 0),
       from: num(span[0], T.enterFrom), to: num(span[1], T.enterTo), delay: num(d.inkDelay, 0), duration: num(d.inkDuration, T.loadSeconds), axis: el.closest<HTMLElement>('[data-ink-axis]')?.dataset.inkAxis ?? '',
       x: old?.x ?? 0, y: old?.y ?? 0, w: old?.w ?? 0, h: old?.h ?? 0, hot: old?.hot ?? 0, proof: 0, ox: 0, oy: 0,
       target: old?.target ?? 0, p: old?.p ?? 0, wet: old?.wet ?? 0, seen: old?.seen ?? false, started: old?.started ?? -1, state: old?.state ?? '',
       near: false, visible: false, ink: null, arrival: null, media: null,
+      exempt: !!el.closest('[data-ink-preload]'), held: old?.held ?? false, ramp: old?.ramp ?? 0, soak: old?.soak ?? 0,
     }
     // Keep what is already loaded when the files did not change.
     if (old && old.inkUrl === plate.inkUrl && old.arrivalUrl === plate.arrivalUrl) { plate.ink = old.ink; plate.arrival = old.arrival; old.ink = old.arrival = null }
@@ -237,7 +239,12 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
 
       // Progress.
       let target = 1
-      if (f.reduced || p.reveal === 'none') target = 1
+      const held = f.hold && !p.exempt && !f.reduced
+      if (p.exempt) p.soak = clamp(num(p.el.dataset.inkSoak, 0), 0, 1)
+      if (held) { target = 0; p.started = -1; p.held = true }
+      else if (p.held) { p.held = false; p.ramp = now + T.releaseRamp }
+      if (held) target = 0
+      else if (f.reduced || p.reveal === 'none') target = 1
       else if (pin !== null) target = pin
       else if (p.reveal === 'manual') {
         const given = p.el.dataset.inkProgress
@@ -257,7 +264,9 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       }
       target = clamp(target, 0, 1)
       const before = p.p
-      if (!p.seen || f.reduced || p.reveal === 'load' && pin === null || dt <= 0) { p.p = target; p.seen = p.seen || has }
+      if (held || !p.seen || f.reduced || p.reveal === 'load' && pin === null || dt <= 0) { p.p = target; p.seen = p.seen || has }
+      // Just released by the preloader: what is already in view writes itself in, it does not pop.
+      else if (now < p.ramp) p.p = Math.min(target, p.p + Math.min((target - p.p) * (1 - Math.exp(-dt / p.tune.ease)), dt / T.releaseSeconds))
       else { p.p += (target - p.p) * (1 - Math.exp(-dt / p.tune.ease)); if (Math.abs(target - p.p) < 0.0004) p.p = target }
       p.target = target
       const moving = dt > 0 ? clamp(Math.abs(p.p - before) / dt / T.wetSpeed, 0, 1) : 0
@@ -304,11 +313,13 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     gl.uniform2f(u('uFlip'), p.flipX, p.flipY)
     gl.uniform1f(u('uP'), p.p)
     gl.uniform1f(u('uWet'), p.wet)
+    gl.uniform1f(u('uSoak'), p.soak)
     gl.uniform1f(u('uLive'), live ? 1 : 0)
     gl.uniform4f(u('uFront'), k.soft, k.ragged, k.pool, k.fresh)
     gl.uniform4f(u('uBloom'), k.halo, k.haloReach, k.blur, k.dry)
     gl.uniform4f(u('uGrain'), k.blot, k.fibre, k.tooth, k.grain)
     gl.uniform4f(u('uTone'), p.density, p.vermilion, p.night ? 1 : 0, coverage ? 1 : 0)
+    gl.uniform1f(u('uBack'), coverage ? 0 : p.backing)
     gl.uniform3f(u('uKind'), isMedia ? 1 : 0, isMedia || p.cover && !p.night ? T.deckle : 0, k.mapBlur)
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, p.arrival?.texture ?? dummy)
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.ink?.texture ?? dummy)
@@ -349,6 +360,13 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     for (const p of plates) { p.ink = p.arrival = null; p.near = false; if (p.media) { p.media.texture = null; p.media.ready = false; p.media.live = false; p.media.poster = false } }
   }
 
+  /** The plates on screen that the preloader waits for: how many, and how many have their files. */
+  function screen(): { ready: number; total: number } {
+    let total = 0, done = 0
+    for (const p of plates) { if (!p.visible || p.exempt) continue; total++; if (ready(p) || p.ink?.state === 'failed' || p.kind === 'bleed') done++ }
+    return { ready: done, total }
+  }
+
   const api: InkApi = {
     pin(progress) { pin = progress === null ? null : clamp(progress, 0, 1) },
     get plates() { return plates.map((p) => ({ id: p.id, kind: p.kind, reveal: p.reveal, progress: p.p, target: p.target, wet: p.wet, visible: p.visible, ready: ready(p), box: frame ? [p.x + frame.space.left - frame.canvas.left, p.y + frame.space.top - frame.canvas.top, p.w, p.h] : [] })) },
@@ -357,7 +375,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
   }
 
   return {
-    update, mask, draw, restore, api,
+    update, mask, draw, restore, screen, api,
     /** True when the page has a night ground plate, so the rectangle flip is left out. */
     get hasNight() { return hasNight },
     /** Pin every reveal to one progress, or null to release. */

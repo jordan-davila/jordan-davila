@@ -1,0 +1,152 @@
+/* Preloader: the first drop. The dot, the ensō, the rings and the koi are drawn by the ink stage. Here: the two lines,
+   and the page held back until the koi's bite. Everything is keyed on <html data-preload>, which only the inline
+   script in <head> sets, so without JavaScript or with reduced motion none of this applies. */
+
+.preloader {
+  display: none;
+}
+
+html[data-preload] .preloader {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.preloader__sheet {
+  --enso: clamp(9.5rem, 30vmin, 18rem);
+
+  position: absolute;
+  inset-block-start: 46%;
+  inset-inline-start: 50%;
+  inline-size: var(--enso);
+  block-size: var(--enso);
+  translate: -50% -50%;
+  color: var(--color-ink, #0e0e0f);
+}
+
+.preloader__enso,
+.preloader__enso .ink-plate {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* The stage draws the ensō. Without a stage there is no ensō, only the two lines. */
+.preloader .ink-plate__img {
+  display: none;
+}
+
+.preloader__name,
+.preloader__label {
+  position: absolute;
+  inset-inline: -50vw;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  animation: preloader-line 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.preloader__name {
+  inset-block-start: calc(100% + clamp(1.5rem, 4.4vmin, 2.75rem));
+  font-family: var(--font-display, serif);
+  font-size: clamp(1.25rem, 0.95rem + 0.9vw, 1.75rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  animation-delay: 0.08s;
+}
+
+.preloader__label {
+  inset-block-start: calc(100% + clamp(1.5rem, 4.4vmin, 2.75rem) + clamp(2.1rem, 1.7rem + 1.3vw, 2.9rem));
+  display: flex;
+  justify-content: center;
+  gap: 0.9em;
+  font-family: var(--font-text, sans-serif);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-stone, #6b6b6e);
+  animation-delay: 0.2s;
+}
+
+.preloader__count {
+  min-inline-size: 3ch;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink, #0e0e0f);
+  text-align: start;
+}
+
+@keyframes preloader-line {
+  from {
+    opacity: 0;
+    translate: 0 0.4em;
+  }
+}
+
+/* Released: the two lines go as the page's own type arrives. */
+html[data-preload='release'] .preloader__name,
+html[data-preload='release'] .preloader__label {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.32s ease-out;
+}
+
+/* While it runs the page is on the sheet but not shown and not reachable. The stage's canvas is the one thing left
+   visible: it is the paper the dot lands on. */
+html[data-preload='run'] body > :not(.preloader) {
+  visibility: hidden;
+}
+
+html[data-preload='run']:not([data-koi='off']) canvas.ink-stage {
+  visibility: visible;
+}
+
+html[data-preload='run'] {
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+/* Released: everything beside the canvas arrives together, on the same paper. No box is moved, so nothing shifts.
+   The stacked sheet's tracks are display: contents, so there their cells and panels take the fade. */
+html[data-preload='release'] :is(body, :has(canvas.ink-stage)) > :not(:has(canvas.ink-stage), canvas.ink-stage, .preloader, script, style, link),
+html[data-preload='release'][data-sheet='stacked'] [data-sheet-track] > * {
+  animation: preloader-page 0.75s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+
+@keyframes preloader-page {
+  from {
+    opacity: 0;
+  }
+}
+
+/* No WebGL2 (the head script found none): no dot, no ensō, no koi. The two lines show and go and the page fades in,
+   all in CSS and inside one second, whether or not the page's scripts have arrived. */
+html[data-preload='plain'] .preloader__enso {
+  display: none;
+}
+
+html[data-preload='plain'] .preloader__name,
+html[data-preload='plain'] .preloader__label {
+  animation: preloader-plain 0.9s ease-in-out both;
+  animation-delay: 0s;
+}
+
+html[data-preload='plain'] body > :not(.preloader, script, style, link) {
+  animation: preloader-page 0.5s 0.4s ease-out both;
+}
+
+@keyframes preloader-plain {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  30%,
+  60% {
+    opacity: 1;
+  }
+}

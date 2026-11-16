@@ -1,4 +1,6 @@
 import { createInk, type InkFrame, type InkLayer } from '@/lib/ink/plates'
+import { preload } from '@/lib/ink/preload'
+import { createManners, MANNERS_TUNING, type Box, type MannersInput, type Spot } from './manners'
 import { createKoiMesh, type KoiMesh, type KoiPose } from './mesh'
 import { createRenderer, MAX_MARKS, MAX_NIGHTS, MAX_STAMPS, type FrameView, type KoiRenderer } from './renderer'
 import { rig } from './rig'
@@ -9,17 +11,18 @@ export const STAGE_TUNING = {
   segments: 20,
   sizeVw: 30,
   sizePhoneVw: 62,
-  loiterVw: 16,
   featherVw: 5,
   // Seconds constant of the size ease (settles in about a second).
   sizeEase: 0.3,
   // A nearer anchor must beat the current one by this factor before the koi leaves.
   anchorHysteresis: 0.9,
-  // Scroll lead: the target runs ahead of a moving page by velocity × seconds, capped at a share of the loiter radius.
+  // Scroll lead: the target runs ahead of a moving page by velocity × seconds, capped in vw.
   leadSeconds: 0.22,
-  leadMax: 0.6,
-  // Share of the loiter radius used as the arrival disc while travelling.
-  travelDisc: 0.4,
+  leadVw: 9.6,
+  // The preloader's dot: its size against a fed dot, seconds between the rings it sends while the page loads, and the koi's speed (BL/s) as it comes in.
+  preDot: 1.3,
+  preRing: 2.1,
+  preSpeed: 1.1,
   pelletMax: 5,
   pelletLife: 12,
   dotRadius: 0.0125,
@@ -60,7 +63,11 @@ export type KoiApi = {
   feed(x: number, y: number): boolean
   readonly state: KoiState | null
   readonly perf: { ms: number; max: number; frame: number }
-  readonly info: { length: number; pellets: number; reduced: boolean; anchors: number; nights: number; target: number[]; loiter: number; view: number[] }
+  readonly info: { length: number; pellets: number; reduced: boolean; anchors: number; nights: number; target: number[]; loiter: number; view: number[]; spot: number; resting: boolean; arrived: boolean; holding: boolean; boxes: number }
+  /** Send the koi to the nth anchor in the document (tests and the lab). */
+  hop(index: number): void
+  /** Time scale of the whole stage: 1 runs, 0 holds the frame (review captures). */
+  rate: number
   /** Called after each drawn frame while the drawing buffer still holds it (captures in the lab). */
   afterFrame: ((canvas: HTMLCanvasElement) => void) | null
 }
@@ -69,16 +76,17 @@ declare global {
   interface Window { __koi?: KoiApi }
 }
 
-type Pellet = { id: number; x: number; y: number; born: number }
+type Pellet = { id: number; x: number; y: number; born: number; held: boolean }
+type Meta = { size: number; sizePhone: number; loiter: number; weight: number; heading: number | null; hold: boolean }
 type Ripple = { live: boolean; x: number; y: number; t0: number; dur: number; r0: number; r1: number; alpha: number; width: number; seed: number }
-type Still = { mesh: KoiMesh; pose: KoiPose; local: Float32Array; localChain: Float32Array; x: number; y: number; alpha: number; anchor: Element | null }
+type Still = { mesh: KoiMesh; pose: KoiPose; local: Float32Array; localChain: Float32Array; x: number; y: number; alpha: number; anchor: object | null }
 
 const clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x))
 const smooth = (a: number, b: number, x: number): number => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 
 /** Run the koi on a canvas: measures the page, steps the swimmer, draws, and cleans up on destroy. */
 export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {}): Stage {
-  const T = STAGE_TUNING
+  const T = STAGE_TUNING, M = MANNERS_TUNING
   const root = document.documentElement
   const N = T.segments
   let destroyed = false
@@ -92,7 +100,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
   root.dataset.koi = 'on'
   const ink = createInk(canvas, renderer)
   ink.setDebug(!!options.debug)
-  const inkFrame: InkFrame = { dt: 0, now: 0, canvas: canvas.getBoundingClientRect(), space: canvas.getBoundingClientRect(), spaceElement: null, reduced: false }
+  const inkFrame: InkFrame = { dt: 0, now: 0, canvas: canvas.getBoundingClientRect(), space: canvas.getBoundingClientRect(), spaceElement: null, reduced: false, hold: false }
 
   const sharp = Math.max(window.innerWidth, window.innerHeight) * Math.min(window.devicePixelRatio || 1, T.dprMax) >= 1800
   let requested = false
@@ -106,7 +114,9 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
   // Page elements, rescanned a few times a second so hover behaviours can add and remove them.
   let space: Element = root
   let anchors: HTMLElement[] = [], nights: HTMLElement[] = [], avoids: HTMLElement[] = []
-  let scanIn = 0, active = true
+  let scanIn = 0, active = true, scanned = false
+  const metas = new Map<HTMLElement, Meta>()
+  const numberOf = (value: string | undefined, fallback: number): number => { const n = parseFloat(value ?? ''); return Number.isFinite(n) ? n : fallback }
   const scan = (): void => {
     // One koi per page: a stage marked data-koi-lead wins, then a contained stage, then the first in the document.
     const stages = Array.from(document.querySelectorAll<HTMLCanvasElement>('canvas.koi-stage'))
@@ -123,22 +133,34 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     anchors = Array.from(document.querySelectorAll<HTMLElement>('[data-koi-anchor]'))
     nights = Array.from(document.querySelectorAll<HTMLElement>('[data-koi-night]')).slice(0, MAX_NIGHTS)
     avoids = Array.from(document.querySelectorAll<HTMLElement>('[data-koi-avoid]'))
+    metas.clear()
+    for (const el of anchors) {
+      const d = el.dataset, heading = numberOf(d.koiHeading, NaN)
+      metas.set(el, { size: numberOf(d.koiSize, 0) || T.sizeVw, sizePhone: numberOf(d.koiSizePhone, 0) || T.sizePhoneVw, loiter: numberOf(d.koiLoiter, 0) || M.loiterVw, weight: Math.max(0, numberOf(d.koiWeight, 1)), heading: Number.isNaN(heading) ? null : heading * Math.PI / 180, hold: d.koiHold !== undefined })
+    }
+    scanned = true
   }
 
   // Swimmer.
   let koi: ReturnType<typeof createKoi> | null = null
   let mesh: KoiMesh = createKoiMesh(rig)
   let length = 0
-  let anchor: HTMLElement | null = null
+  let anchor: object | null = null
+  let manners = createManners(((Math.floor(performance.now()) % 7919) + 1) * 2654435761)
+  const spots: Spot[] = [], spotPool: Spot[] = [], boxes: Box[] = [], boxPool: Box[] = []
+  const virtual: Spot = { key: canvas, x: 0, y: 0, size: 0, loiter: 0, weight: 1, heading: null, hold: false, inView: true, centre: 0 }
+  let virtualSet = false, wanted = 0, preDot = 0, preRingAt = 0
+  const mannersInput: MannersInput = { dt: 0, spots, boxes, viewX: 0, viewY: 0, viewW: 1, viewH: 1, scrolled: 0, state: null, length: 0, busy: false }
+  let mannersOut: ReturnType<typeof manners.update> | null = null
+  const warned = new WeakSet<object>()
   let time = 0, last = 0
   let arrivedAt = -1, firstDotDone = false
   try { firstDotDone = window.sessionStorage.getItem(FIRST_DOT_KEY) === '1' } catch { firstDotDone = true }
-  const input: KoiInput = { dt: 0, target: { x: 0, y: 0 }, loiter: 0, view: { x: 0, y: 0, w: 1, h: 1 }, pointer: null, pellets: [], obstacles: [], calm: false }
+  const input: KoiInput = { dt: 0, target: { x: 0, y: 0 }, loiter: 0, view: { x: 0, y: 0, w: 1, h: 1 }, pointer: null, pellets: [], obstacles: [], calm: false, rest: null }
   const pointer = { x: 0, y: 0, vx: 0, vy: 0 }
   const pose: KoiPose = { points: new Float32Array(2 * (N + 1)), chain: new Float32Array(2 * (N + 1)), segments: N, length: 1, finL: 0.8, finR: 0.8, heading: 0 }
-  const obstaclePool: { x: number; y: number; r: number }[] = []
   const pellets: Pellet[] = []
-  const eaten: { x: number; y: number; t0: number }[] = []
+  const eaten: { x: number; y: number; t0: number; size: number }[] = []
   const ripples: Ripple[] = Array.from({ length: 24 }, () => ({ live: false, x: 0, y: 0, t0: 0, dur: 1, r0: 0, r1: 1, alpha: 0, width: 1, seed: 0 }))
   let nextPellet = 1, lastBeatRing = -10, sink = 0
   let prevOx = 0, prevOy = 0, hasOrigin = false, leadX = 0, leadY = 0
@@ -158,13 +180,13 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
 
   /** Drop a dot at viewport coordinates. Returns false when the stage cannot take it. */
   function feed(clientX: number, clientY: number): boolean {
-    if (reduced || !koi || destroyed || !active) return false
+    if (reduced || !koi || destroyed || !active || preload.phase !== 'off') return false
     const cr = canvas.getBoundingClientRect()
     if (clientX < cr.left || clientX > cr.right || clientY < cr.top || clientY > cr.bottom) return false
     const sr = space.getBoundingClientRect()
     if (pellets.length >= T.pelletMax) pellets.shift()
     const x = clientX - sr.left, y = clientY - sr.top
-    pellets.push({ id: nextPellet++, x, y, born: time })
+    pellets.push({ id: nextPellet++, x, y, born: time, held: false })
     ripple(x, y, length * 0.02, length * 0.1, 1.7, 0.3, 1.3, 0.2)
     ripple(x, y, length * 0.02, length * 0.18, 2.5, 0.2, 1.1, 0.42)
     return true
@@ -212,15 +234,54 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     return { local, localChain, heading: k.state.heading }
   }
   let stillShape: { local: Float32Array; localChain: Float32Array; heading: number } | null = null
-  const makeStill = (el: Element | null): Still => {
+  const makeStill = (el: object | null): Still => {
     stillShape ??= stillLocal()
     return { mesh: createKoiMesh(rig), pose: { points: new Float32Array(2 * (N + 1)), chain: new Float32Array(2 * (N + 1)), segments: N, length: 1, finL: 1, finR: 1, heading: stillShape.heading }, local: stillShape.local, localChain: stillShape.localChain, x: 0, y: 0, alpha: 0, anchor: el }
+  }
+
+  const finish = (started: number, dt: number): void => {
+    const spent = performance.now() - started
+    perf.ms += (spent - perf.ms) * 0.05; perf.max = Math.max(perf.max * 0.995, spent); perf.frame += (dt * 1000 - perf.frame) * 0.05
+    api.afterFrame?.(canvas)
+  }
+
+  // Marks: rings first, then dots, so a dot sits on its own ripple.
+  const buildMarks = (ox: number, oy: number, size: number, headX: number, headY: number): number => {
+    const marks = renderer ? renderer.markData : null
+    if (!marks) return 0
+    let markCount = 0
+    for (const r of ripples) {
+      if (!r.live) continue
+      const p = (time - r.t0) / r.dur
+      if (p >= 1) { r.live = false; continue }
+      if (p < 0 || markCount >= MAX_MARKS) continue
+      const radius = r.r0 + (r.r1 - r.r0) * (1 - Math.pow(1 - p, 2.4)), o = markCount++ * 8
+      marks[o] = r.x + ox; marks[o + 1] = r.y + oy; marks[o + 2] = radius + r.width + 4; marks[o + 3] = 0
+      marks[o + 4] = radius; marks[o + 5] = r.alpha * Math.pow(1 - p, 1.5) * smooth(0, 0.1, p); marks[o + 6] = r.seed; marks[o + 7] = r.width
+    }
+    const dot = clamp(size * T.dotRadius, 4.5, 9)
+    for (const p of pellets) {
+      if (markCount >= MAX_MARKS) break
+      const age = time - p.born, land = smooth(0, p.held ? 0.34 : 0.26, age), o = markCount++ * 8
+      const radius = dot * (p.held ? T.preDot : 1) * (1 + 1.5 * (1 - land) * (1 - land)) * (1 + 0.035 * Math.sin(time * 2.1 + p.id * 1.7))
+      marks[o] = p.x + ox; marks[o + 1] = p.y + oy; marks[o + 2] = radius * 2.2; marks[o + 3] = 1
+      marks[o + 4] = radius; marks[o + 5] = land * (p.held ? 1 : 1 - smooth(T.pelletLife - 1.2, T.pelletLife, age)); marks[o + 6] = (p.id * 0.618) % 1; marks[o + 7] = 0
+    }
+    for (let i = eaten.length - 1; i >= 0; i--) {
+      const e = eaten[i], p = (time - e.t0) / 0.2
+      if (p >= 1) { eaten.splice(i, 1); continue }
+      if (markCount >= MAX_MARKS) break
+      const k = p * p, o = markCount++ * 8, radius = dot * e.size * (1 - 0.85 * k)
+      marks[o] = e.x + (headX - e.x) * k + ox; marks[o + 1] = e.y + (headY - e.y) * k + oy; marks[o + 2] = radius * 2.2; marks[o + 3] = 1
+      marks[o + 4] = radius; marks[o + 5] = 1 - k * 0.5; marks[o + 6] = 0.3; marks[o + 7] = 0
+    }
+    return markCount
   }
 
   function frame(now: number): void {
     raf = window.requestAnimationFrame(frame)
     const started = performance.now()
-    const dt = last ? clamp((now - last) / 1000, 0, 0.1) : 0
+    const dt = (last ? clamp((now - last) / 1000, 0, 0.1) : 0) * api.rate
     last = now
     if (!renderer || renderer.isLost()) return
     if (--scanIn <= 0) { scan(); scanIn = 20 }
@@ -233,32 +294,44 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     const vw = root.clientWidth / 100
     const midX = cr.width / 2, midY = cr.height / 2
     time += dt
-    inkFrame.dt = dt; inkFrame.now = time; inkFrame.canvas = cr; inkFrame.space = sr; inkFrame.spaceElement = space; inkFrame.reduced = reduced
+    const pre = preload.phase
+    inkFrame.dt = dt; inkFrame.now = time; inkFrame.canvas = cr; inkFrame.space = sr; inkFrame.spaceElement = space; inkFrame.reduced = reduced; inkFrame.hold = preload.hold
     ink.update(inkFrame)
-    if (!renderer.isReady()) {
-      // The koi's textures are still loading: the plates draw without it.
-      view.nightCount = 0; view.width = cr.width; view.height = cr.height; view.originX = ox; view.originY = oy; view.time = time
-      renderer.begin(view, Math.min(window.devicePixelRatio || 1, T.dprMax))
-      ink.mask(); ink.draw('under'); ink.draw('over')
-      return
-    }
+    if (pre !== 'off') { const on = ink.screen(); preload.stage.frames++; preload.stage.koi = renderer.isReady(); preload.stage.ready = on.ready; preload.stage.total = on.total }
 
-    // Target: the anchor nearest the centre of the canvas, with a little stickiness.
-    let best: HTMLElement | null = null, bestD = Infinity, heldD = Infinity, bx = midX, by = midY, hx = midX, hy = midY
-    for (const el of anchors) {
-      const r = el.getBoundingClientRect()
-      if (r.width === 0 && r.height === 0) continue
-      const cx = r.left + r.width / 2 - cr.left, cy = r.top + r.height / 2 - cr.top, d = Math.hypot(cx - midX, cy - midY)
-      if (d < bestD) { bestD = d; best = el; bx = cx; by = cy }
-      if (el === anchor) { heldD = d; hx = cx; hy = cy }
-    }
-    if (best !== anchor && heldD < Infinity && bestD > heldD * T.anchorHysteresis) { best = anchor; bx = hx; by = hy }
-    anchor = best
+    // Spots: every anchor with its place in the space. Without any, the middle of the view stands in.
     const phone = !desktopQuery.matches
-    const sizeVw = (anchor && parseFloat((phone ? anchor.dataset.koiSizePhone : anchor.dataset.koiSize) ?? '')) || (phone ? T.sizePhoneVw : T.sizeVw)
-    const loiterVw = (anchor && parseFloat(anchor.dataset.koiLoiter ?? '')) || T.loiterVw
-    const wanted = clamp(sizeVw * vw, 40, 4000)
-    const targetX = bx - ox, targetY = by - oy
+    spots.length = 0
+    for (const el of anchors) {
+      const r = el.getBoundingClientRect(), m = metas.get(el)
+      if (!m || r.width === 0 && r.height === 0) continue
+      const s = spotPool[spots.length] ?? (spotPool[spots.length] = { key: el, x: 0, y: 0, size: 0, loiter: 0, weight: 1, heading: null, hold: false, inView: false, centre: 0 })
+      const cx = r.left + r.width / 2 - cr.left, cy = r.top + r.height / 2 - cr.top
+      s.key = el; s.x = cx - ox; s.y = cy - oy; s.size = clamp((phone ? m.sizePhone : m.size) * vw, 40, 4000); s.loiter = m.loiter * vw; s.weight = m.weight; s.heading = m.heading; s.hold = m.hold
+      s.inView = cx > cr.width * 0.03 && cx < cr.width * 0.97 && cy > cr.height * 0.03 && cy < cr.height * 0.97
+      s.centre = Math.hypot(cx - midX, cy - midY)
+      spots.push(s)
+    }
+    if (!spots.length) {
+      if (!virtualSet || Math.hypot(virtual.x - (midX - ox), virtual.y - (midY - oy)) > 0.25 * Math.min(cr.width, cr.height)) { virtual.x = midX - ox; virtual.y = midY - oy; virtualSet = true }
+      virtual.size = clamp((phone ? T.sizePhoneVw : T.sizeVw) * vw, 40, 4000); virtual.loiter = M.loiterVw * vw
+      virtual.centre = Math.hypot(virtual.x + ox - midX, virtual.y + oy - midY)
+      spots.push(virtual)
+    }
+    // Text boxes near the view, as rectangles in the space.
+    boxes.length = 0
+    const reach = Math.max(length, 200)
+    for (const el of avoids) {
+      const r = el.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0 || r.right < cr.left - reach || r.left > cr.right + reach || r.bottom < cr.top - reach || r.top > cr.bottom + reach) continue
+      const b = boxPool[boxes.length] ?? (boxPool[boxes.length] = { l: 0, t: 0, r: 0, b: 0 })
+      b.l = r.left - sr.left; b.t = r.top - sr.top; b.r = r.right - sr.left; b.b = r.bottom - sr.top
+      boxes.push(b)
+    }
+    if (scanned && process.env.NODE_ENV !== 'production' && time > 1) {
+      scanned = false
+      for (const s of spots) for (const b of boxes) if (!warned.has(s.key) && s.x > b.l && s.x < b.r && s.y > b.t && s.y < b.b) { warned.add(s.key); console.warn('koi: this [data-koi-anchor] sits inside a [data-koi-avoid] box, so the koi cannot rest on it', s.key) }
+    }
 
     // Night boxes in canvas pixels.
     view.nightCount = 0
@@ -274,7 +347,11 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     const dpr = Math.min(window.devicePixelRatio || 1, T.dprMax)
 
     if (reduced) {
-      // Still painting at the anchor. A change of anchor cross-fades two stills.
+      // Still painting at the spot nearest the centre (a hold spot in view first), its body's middle on it. A change of spot cross-fades two stills.
+      let best = spots[0], kept: Spot | null = null
+      for (const s of spots) { const opens = s.hold && s.inView, opened = best.hold && best.inView; if (opens !== opened ? opens : s.centre < best.centre) best = s; if (s.key === anchor) kept = s }
+      if (kept && best !== kept && !(best.hold && best.inView) && best.centre > kept.centre * T.anchorHysteresis) best = kept
+      anchor = best.key
       view.time = 0
       if (!stills.length || stills[stills.length - 1].anchor !== anchor) { stills.push(makeStill(anchor)); if (stills.length > 2) stills.shift() }
       const k = dt / T.fadeSeconds
@@ -283,14 +360,14 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
       for (let i = 0; i < stills.length; i++) {
         const s = stills[i], current = i === stills.length - 1
         s.alpha = clamp(s.alpha + (current ? k : -k), 0, 1)
-        if (current) { s.x = targetX; s.y = targetY; s.pose.length = wanted }
+        if (current) { s.x = best.x; s.y = best.y; s.pose.length = best.size }
         for (let j = 0; j < 2 * (N + 1); j++) { const at = j % 2 ? s.y : s.x; s.pose.points[j] = at + s.local[j] * s.pose.length; s.pose.chain[j] = at + s.localChain[j] * s.pose.length }
         s.mesh.update(s.pose, 0, 0)
         renderer.drawFish(s.mesh, s.alpha * s.alpha * (3 - 2 * s.alpha), 1, 1)
       }
       if (stills.length > 1 && stills[0].alpha <= 0) stills.shift()
       ink.draw('over')
-      length = wanted
+      length = best.size
       const spent = performance.now() - started
       perf.ms += (spent - perf.ms) * 0.05; perf.max = Math.max(perf.max * 0.995, spent); perf.frame = dt * 1000
       api.afterFrame?.(canvas)
@@ -298,33 +375,78 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     }
     view.time = time
 
+    // The page moved under the canvas: carry the wash with it and let the target lead the scroll.
+    const shiftX = hasOrigin ? ox - prevOx : 0, shiftY = hasOrigin ? oy - prevOy : 0
+    prevOx = ox; prevOy = oy; hasOrigin = true
+
+    // Manners: the spot and the pose that keeps the body off the text.
+    const mi = mannersInput
+    mi.dt = dt; mi.viewX = -ox; mi.viewY = -oy; mi.viewW = cr.width; mi.viewH = cr.height; mi.scrolled = Math.abs(shiftX) / cr.width + Math.abs(shiftY) / cr.height; mi.state = koi ? koi.state : null; mi.length = length; mi.busy = pellets.length > 0
+    const m = mannersOut = manners.update(mi)
+    wanted = m.size || spots[0].size
+    if (process.env.NODE_ENV !== 'production' && m.spot && m.arrived && !m.clear && !warned.has(m.spot.key)) { warned.add(m.spot.key); console.warn('koi: no rest pose clear of [data-koi-avoid] text at this anchor', m.spot.key) }
+
+    // The preloader's dot: dropped where the preloader says, kept until the koi eats it.
+    if (pre !== 'off' && preload.dot && !preDot) {
+      const x = preload.dot.x - sr.left, y = preload.dot.y - sr.top, age = Math.min(2, (performance.now() - preload.dot.born) / 1000)
+      preDot = nextPellet++
+      pellets.push({ id: preDot, x, y, born: time - age, held: true })
+      if (age < 0.3) { ripple(x, y, wanted * 0.02, wanted * 0.11, 1.8, 0.34, 1.4, 0.16); ripple(x, y, wanted * 0.02, wanted * 0.2, 2.7, 0.2, 1.1, 0.4) }
+      preRingAt = time + T.preRing
+    }
+    const held = preDot ? pellets.find((p) => p.id === preDot) : undefined
+    if (preDot && !held) preDot = 0
+    else if (held && (pre === 'off' || pre === 'release')) { held.held = false; held.born = time - 0.5; preDot = 0 }
+    else if (held && pre === 'load' && time > preRingAt) { preRingAt = time + T.preRing; ripple(held.x, held.y, wanted * 0.02, wanted * 0.17, 2.8, 0.17, 1.1) }
+
+    const swim = renderer.isReady() && pre !== 'load'
+    if (!swim) {
+      // No koi yet (its textures are loading, or the preloader holds it back): the plates, the dot and its rings.
+      if (pre === 'load') koi = null
+      const count = buildMarks(ox, oy, wanted, 0, 0)
+      renderer.begin(view, dpr)
+      ink.mask()
+      renderer.water(renderer.stampData, 0, shiftX, shiftY, dt)
+      ink.draw('under')
+      renderer.marks(renderer.markData, count)
+      ink.draw('over')
+      finish(started, dt)
+      return
+    }
+
     // Create the swimmer off the left edge, or ease its size.
     if (!koi) {
       length = wanted
-      const startY = clamp(targetY + cr.height * 0.16, -oy + cr.height * 0.2, -oy + cr.height * 0.8)
-      koi = createKoi({ length, segments: N, seed: (Math.floor(performance.now()) % 9973) + 1 }, { x: -ox - length * 0.06, y: startY }, -0.22)
+      const dot = pre === 'koi' ? pellets.find((p) => p.held) : undefined
+      let startX = -ox - length * 0.06, startY = dot ? dot.y + cr.height * 0.07 : clamp(m.y + cr.height * 0.16, -oy + cr.height * 0.2, -oy + cr.height * 0.8), startHeading = dot ? -0.1 : -0.22
+      if (!dot && m.spot && (m.spot.hold || m.spot.heading !== null)) {
+        // A spot with its own heading, or the page's opening spot: the koi comes in along the pose from the edge behind it.
+        const cos = Math.cos(m.poseHeading), sin = Math.sin(m.poseHeading)
+        const reachX = cos > 1e-3 ? (m.poseX + ox) / cos : cos < -1e-3 ? (m.poseX + ox - cr.width) / cos : Infinity, reachY = sin > 1e-3 ? (m.poseY + oy) / sin : sin < -1e-3 ? (m.poseY + oy - cr.height) / sin : Infinity
+        const back = Math.max(0, Math.min(reachX, reachY)) + length * 0.06
+        startX = m.poseX - cos * back; startY = m.poseY - sin * back; startHeading = m.poseHeading
+      }
+      koi = createKoi({ length, segments: N, seed: (Math.floor(performance.now()) % 9973) + 1 }, { x: startX, y: startY }, startHeading)
+      if (dot) koi.state.speed = length * T.preSpeed
       mesh.reset(); hasTips = false; arrivedAt = -1
     } else if (Math.abs(length - wanted) > 0.5) {
       length += (wanted - length) * (1 - Math.exp(-dt / T.sizeEase))
       koi.setLength(length)
     }
 
-    // The page moved under the canvas: carry the wash with it and let the target lead the scroll.
-    const shiftX = hasOrigin ? ox - prevOx : 0, shiftY = hasOrigin ? oy - prevOy : 0
-    prevOx = ox; prevOy = oy; hasOrigin = true
-    const loiter = loiterVw * vw
     if (dt > 0) {
-      const cap = loiter * T.leadMax, ease = 1 - Math.exp(-dt * 5)
+      const cap = T.leadVw * vw, ease = 1 - Math.exp(-dt * 5)
       leadX += (clamp(-shiftX / dt * T.leadSeconds, -cap, cap) - leadX) * ease
       leadY += (clamp(-shiftY / dt * T.leadSeconds, -cap, cap) - leadY) * ease
     }
 
     input.dt = dt
-    input.target.x = targetX + leadX; input.target.y = targetY + leadY
-    // While it travels the disc is tighter, so the koi comes to rest well inside it and not on its rim.
-    input.loiter = koi.state.mode === 'travel' ? loiter * T.travelDisc : loiter
+    input.target.x = m.x + leadX; input.target.y = m.y + leadY
+    // While it travels the disc is tight, so the koi comes to rest on its pose and not on a rim.
+    input.loiter = koi.state.mode === 'travel' ? m.disc : m.loiter
+    input.rest = m.rest; input.straighten = m.straighten
     input.view.x = -ox; input.view.y = -oy; input.view.w = cr.width; input.view.h = cr.height
-    if (pointerSeen && fineQuery.matches && dt > 0) {
+    if (pointerSeen && fineQuery.matches && dt > 0 && pre === 'off') {
       const k = pointerFresh ? 0.6 : 0.35
       pointer.vx += ((pointerX - pointerLastX) / dt - pointer.vx) * k; pointer.vy += ((pointerY - pointerLastY) / dt - pointer.vy) * k
       pointerLastX = pointerX; pointerLastY = pointerY; pointerFresh = false
@@ -332,24 +454,6 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
       input.pointer = pointer
     } else input.pointer = null
     input.pellets = pellets
-    let obstacleCount = 0
-    for (const el of avoids) {
-      const r = el.getBoundingClientRect()
-      if (r.width === 0 || r.height === 0) continue
-      // A long box becomes a row of circles so the koi can still pass close to its sides.
-      const along = r.width >= r.height, long = along ? r.width : r.height, short = along ? r.height : r.width
-      const parts = Math.min(6, Math.max(1, Math.round(long / short)))
-      for (let i = 0; i < parts; i++) {
-        const o = obstaclePool[obstacleCount] ?? (obstaclePool[obstacleCount] = { x: 0, y: 0, r: 0 })
-        const f = (i + 0.5) / parts
-        o.x = (along ? r.left + r.width * f : r.left + r.width / 2) - sr.left
-        o.y = (along ? r.top + r.height / 2 : r.top + r.height * f) - sr.top
-        o.r = 0.5 * Math.hypot(short, long / parts)
-        obstacleCount++
-      }
-    }
-    obstaclePool.length = obstacleCount
-    input.obstacles = obstaclePool
 
     const state = koi.step(input)
     for (const e of state.events) {
@@ -358,17 +462,25 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
         if (e.strength >= T.beatMin && time - lastBeatRing > gap) { lastBeatRing = time; ripple(hasTips ? mesh.tips[2] : e.x, hasTips ? mesh.tips[3] : e.y, length * 0.02, length * (0.07 + 0.11 * e.strength), 1.7 + e.strength, 0.05 + 0.13 * e.strength, 1) }
       } else if (e.type === 'eat') {
         const i = pellets.findIndex((p) => p.id === e.id)
+        const first = i >= 0 && pellets[i].held
         if (i >= 0) pellets.splice(i, 1)
-        eaten.push({ x: e.x, y: e.y, t0: time })
+        eaten.push({ x: e.x, y: e.y, t0: time, size: first ? T.preDot : 1 })
         ripple(e.x, e.y, length * 0.015, length * 0.085, 1.1, 0.3, 1.3)
+        if (first) {
+          // The bite that opens the page: two wide rings, the page is told, and the koi leaves for its first spot.
+          ripple(e.x, e.y, length * 0.03, length * 0.3, 2.2, 0.26, 1.5, 0.05); ripple(e.x, e.y, length * 0.03, length * 0.52, 3.2, 0.15, 1.2, 0.2)
+          preDot = 0; manners.reset(); firstDotDone = true
+          try { window.sessionStorage.setItem(FIRST_DOT_KEY, '1') } catch { /* private mode */ }
+          preload.onBite?.()
+        }
       } else if (e.type === 'dart') {
         ripple(e.x, e.y, length * 0.04, length * 0.2, 1.3, 0.24, 1.4)
         ripple(e.x, e.y, length * 0.03, length * 0.32, 1.9, 0.14, 1.1, 0.08)
       } else if (e.type === 'reenter') { mesh.reset(); hasTips = false }
     }
-    for (let i = pellets.length - 1; i >= 0; i--) if (time - pellets[i].born > T.pelletLife) pellets.splice(i, 1)
+    for (let i = pellets.length - 1; i >= 0; i--) if (!pellets[i].held && time - pellets[i].born > T.pelletLife) pellets.splice(i, 1)
     if (arrivedAt < 0 && state.mode === 'loiter' && time > 0.6) arrivedAt = time
-    if (!firstDotDone && arrivedAt >= 0 && time - arrivedAt > T.firstFeedDelay && pellets.length === 0) firstDot(state, sr, cr)
+    if (!firstDotDone && pre === 'off' && arrivedAt >= 0 && time - arrivedAt > T.firstFeedDelay && pellets.length === 0) firstDot(state, sr, cr)
 
     pose.points = state.points; pose.chain = state.chain; pose.length = length; pose.finL = state.finL; pose.finR = state.finR; pose.heading = state.heading
     mesh.update(pose, dt, time)
@@ -395,34 +507,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     }
     prevTips.set(mesh.tips); hasTips = true
 
-    // Marks: rings first, then dots, so a dot sits on its own ripple.
-    const marks = renderer.markData
-    let markCount = 0
-    for (const r of ripples) {
-      if (!r.live) continue
-      const p = (time - r.t0) / r.dur
-      if (p >= 1) { r.live = false; continue }
-      if (p < 0 || markCount >= MAX_MARKS) continue
-      const radius = r.r0 + (r.r1 - r.r0) * (1 - Math.pow(1 - p, 2.4)), o = markCount++ * 8
-      marks[o] = r.x + ox; marks[o + 1] = r.y + oy; marks[o + 2] = radius + r.width + 4; marks[o + 3] = 0
-      marks[o + 4] = radius; marks[o + 5] = r.alpha * Math.pow(1 - p, 1.5) * smooth(0, 0.1, p); marks[o + 6] = r.seed; marks[o + 7] = r.width
-    }
-    const dot = clamp(length * T.dotRadius, 4.5, 9)
-    for (const p of pellets) {
-      if (markCount >= MAX_MARKS) break
-      const age = time - p.born, land = smooth(0, 0.26, age), o = markCount++ * 8
-      const radius = dot * (1 + 1.5 * (1 - land) * (1 - land)) * (1 + 0.035 * Math.sin(time * 2.1 + p.id * 1.7))
-      marks[o] = p.x + ox; marks[o + 1] = p.y + oy; marks[o + 2] = radius * 2.2; marks[o + 3] = 1
-      marks[o + 4] = radius; marks[o + 5] = land * (1 - smooth(T.pelletLife - 1.2, T.pelletLife, age)); marks[o + 6] = (p.id * 0.618) % 1; marks[o + 7] = 0
-    }
-    for (let i = eaten.length - 1; i >= 0; i--) {
-      const e = eaten[i], p = (time - e.t0) / 0.2
-      if (p >= 1) { eaten.splice(i, 1); continue }
-      if (markCount >= MAX_MARKS) break
-      const k = p * p, o = markCount++ * 8, radius = dot * (1 - 0.85 * k)
-      marks[o] = e.x + (state.points[0] - e.x) * k + ox; marks[o + 1] = e.y + (state.points[1] - e.y) * k + oy; marks[o + 2] = radius * 2.2; marks[o + 3] = 1
-      marks[o + 4] = radius; marks[o + 5] = 1 - k * 0.5; marks[o + 6] = 0.3; marks[o + 7] = 0
-    }
+    const markCount = buildMarks(ox, oy, length, state.points[0], state.points[1])
 
     // Depth: a fast koi sinks a little, smaller and paler.
     sink += (smooth(T.sinkFrom, T.sinkTo, state.speed / length) - sink) * (1 - Math.exp(-dt * 4))
@@ -431,7 +516,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     ink.mask()
     renderer.water(stamps, stampCount, shiftX, shiftY, dt)
     ink.draw('under')
-    renderer.marks(marks, markCount)
+    renderer.marks(renderer.markData, markCount)
     renderer.drawFish(mesh, 1, 1 - T.sinkScale * sink, 1 - T.sinkLight * sink)
     ink.draw('over')
 
@@ -442,17 +527,17 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
       renderer.lines(state.points, N + 1, 'strip', 1, 0.6, 0.2, 0.7)
       renderer.lines(mesh.spine(), N + 1, 'strip', 1, 0.2, 0.2, 1)
       renderer.lines(mesh.spine(), N + 1, 'points', 1, 0.2, 0.2, 1)
-      const tx = input.target.x, ty = input.target.y
+      const tx = input.target.x, ty = input.target.y, ring = m.rest ? m.rest.hold : m.disc
       d[0] = tx - 14; d[1] = ty; d[2] = tx + 14; d[3] = ty; d[4] = tx; d[5] = ty - 14; d[6] = tx; d[7] = ty + 14
       renderer.lines(d, 4, 'lines', 0.1, 0.6, 0.2, 1)
-      for (let i = 0; i <= 64; i++) { d[i * 2] = tx + Math.cos(i / 64 * Math.PI * 2) * loiter; d[i * 2 + 1] = ty + Math.sin(i / 64 * Math.PI * 2) * loiter }
+      for (let i = 0; i <= 64; i++) { d[i * 2] = tx + Math.cos(i / 64 * Math.PI * 2) * ring; d[i * 2 + 1] = ty + Math.sin(i / 64 * Math.PI * 2) * ring }
       renderer.lines(d, 65, 'strip', 0.1, 0.6, 0.2, 0.6)
-      for (const o of obstaclePool) { for (let i = 0; i <= 32; i++) { d[i * 2] = o.x + Math.cos(i / 32 * Math.PI * 2) * o.r; d[i * 2 + 1] = o.y + Math.sin(i / 32 * Math.PI * 2) * o.r } renderer.lines(d, 33, 'strip', 0.7, 0.3, 0.9, 0.7) }
+      if (m.rest) { d[0] = tx; d[1] = ty; d[2] = tx - Math.cos(m.rest.heading) * length; d[3] = ty - Math.sin(m.rest.heading) * length; renderer.lines(d, 2, 'lines', 0.1, 0.6, 0.2, 0.8) }
+      for (const s of spots) { d[0] = s.x - 8; d[1] = s.y - 8; d[2] = s.x + 8; d[3] = s.y + 8; d[4] = s.x - 8; d[5] = s.y + 8; d[6] = s.x + 8; d[7] = s.y - 8; renderer.lines(d, 4, 'lines', 0.9, 0.2, 0.2, s === m.spot ? 1 : 0.4) }
+      for (const b of boxes) { d[0] = b.l; d[1] = b.t; d[2] = b.r; d[3] = b.t; d[4] = b.r; d[5] = b.b; d[6] = b.l; d[7] = b.b; d[8] = b.l; d[9] = b.t; renderer.lines(d, 5, 'strip', 0.7, 0.3, 0.9, 0.7) }
     }
 
-    const spent = performance.now() - started
-    perf.ms += (spent - perf.ms) * 0.05; perf.max = Math.max(perf.max * 0.995, spent); perf.frame += (dt * 1000 - perf.frame) * 0.05
-    api.afterFrame?.(canvas)
+    finish(started, dt)
   }
 
   // Loop control: run only while the tab is visible and the canvas is on screen.
@@ -476,7 +561,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     ink.restore(renderer)
     if (active) loadTextures()
   }
-  const onReduced = (): void => { reduced = reducedQuery.matches; koi = null; stills = []; pellets.length = 0; eaten.length = 0; for (const r of ripples) r.live = false; renderer?.clearWater(); hasOrigin = false }
+  const onReduced = (): void => { reduced = reducedQuery.matches; koi = null; manners = createManners(7); stills = []; pellets.length = 0; eaten.length = 0; for (const r of ripples) r.live = false; renderer?.clearWater(); hasOrigin = false }
 
   canvas.addEventListener('webglcontextlost', onLost)
   canvas.addEventListener('webglcontextrestored', onRestored)
@@ -491,8 +576,10 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     feed,
     get state() { return koi ? koi.state : null },
     perf,
-    get info() { return { length, pellets: pellets.length, reduced, anchors: anchors.length, nights: view.nightCount, target: [input.target.x, input.target.y], loiter: input.loiter, view: [input.view.x, input.view.y, input.view.w, input.view.h] } },
+    get info() { return { length, pellets: pellets.length, reduced, anchors: anchors.length, nights: view.nightCount, target: [input.target.x, input.target.y], loiter: input.loiter, view: [input.view.x, input.view.y, input.view.w, input.view.h], spot: mannersOut?.spot ? anchors.indexOf(mannersOut.spot.key as HTMLElement) : -1, resting: !!koi?.state.resting, arrived: !!mannersOut?.arrived, holding: !!mannersOut?.holding, boxes: boxes.length } },
+    hop(index) { if (anchors[index]) manners.go(anchors[index]) },
     afterFrame: null,
+    rate: 1,
   }
   sync()
 

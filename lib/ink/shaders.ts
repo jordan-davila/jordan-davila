@@ -31,11 +31,13 @@ uniform vec2 uFlip;
 uniform float uP;      // progress 0..1
 uniform float uWet;    // 1 while the progress is moving, falls to 0 at rest
 uniform float uLive;   // 0 when settled: the plate as baked
+uniform float uSoak;   // 0..1: the ink soaks away into the paper (the preloader's ensō)
 uniform vec4 uFront;   // soft, ragged, pool, fresh
 uniform vec4 uBloom;   // halo, halo reach, blur while fresh, dry length
 uniform vec4 uGrain;   // noise weights blot, fibre, tooth, and granulation
 uniform vec4 uTone;    // density, vermilion, is the night ground, write coverage only
 uniform vec3 uKind;    // media plate, deckle of the box edge in pixels (0 for none), blur of the arrival map
+uniform float uBack;   // 0 none, 1 the whole box, 2 the painted shape: an opaque ground (paper, or night in the night) under the ink
 in vec2 vL;
 in vec2 vP;
 out vec4 frag;
@@ -97,6 +99,13 @@ void main() {
     float dens = tex.a;
     col = dens > 0.002 ? tex.rgb / dens : INK;
     col = mix(col, VERMILION, uTone.y);
+    if (uSoak > 0.0) {
+      // Soaking away: the ink spreads into the paper and pales, then goes in blots, the dry end of the stroke first.
+      float blots = vnoise(q * 0.021) * 0.6 + vnoise(q * 0.083 + 7.7) * 0.4;
+      dens = mix(dens, textureLod(uInk, suv, 1.0 + uSoak * 4.0).a, min(1.0, uSoak * 1.6));
+      dens *= (1.0 - smoothstep(0.0, 0.4, uSoak * 1.7 - blots * 0.5 - (1.0 - texture(uArrival, suv).r) * 0.3)) * (1.0 - 0.35 * uSoak);
+      col = mix(col, WET, uSoak * 0.5);
+    }
     // Pale and bluer while fresh, darker where it pools at the wet edge, pigment caught in the paper's tooth.
     float pale = wetness * uFront.w * (1.0 - pool);
     d = dens * inked * (1.0 - pale);
@@ -129,5 +138,16 @@ void main() {
   d *= uTone.x * clip;
   h *= uTone.x * clip * (1.0 - d);
   if (uTone.w > 0.5) { frag = vec4(d + h); return; }
-  frag = vec4(col * d + water * h, d + h);
+  vec3 rgb = col * d + water * h;
+  float a = d + h;
+  // A backed plate is a sheet of its own: the ground behind it is hidden, paper on paper and night in the night.
+  // It arrives with the ink. A shape backing is the painting's own silhouette: its ink blurred and filled.
+  float back = uBack > 0.0 ? clip * inked : 0.0;
+  if (uBack > 1.5) back *= smoothstep(0.05, 0.2, textureLod(uInk, suv, 4.5).a);
+  if (back > 0.0) {
+    vec3 ground = mix(PAPER, NIGHT, uTone.z < 0.5 ? nightAt(vP) : 0.0);
+    rgb += ground * back * (1.0 - a);
+    a += back * (1.0 - a);
+  }
+  frag = vec4(rgb, a);
 }`

@@ -3,6 +3,7 @@
 @import './styles/base.css';
 @import './styles/koi.css';
 @import './styles/ink.css';
+@import './styles/preloader.css';
 @import './styles/system.css';
 @import './styles/home.css';
 @import './styles/pages.css';
@@ -17,7 +18,7 @@
   --color-vermilion-text: #c8281e;
   --color-night: #0e0e0f;
   --color-night-paper: #f4f4f2;
-  --color-night-stone: #a9a9ab;
+  --color-night-stone: #d6d6d8;
   --color-night-hair: rgb(244 244 242 / 0.24);
 }
 

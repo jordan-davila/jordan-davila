@@ -37,6 +37,9 @@ export const INK_TUNING = {
   // Shortest window kept when a plate near the end of the page cannot reach `enterTo`.
   enterMin: 0.25,
   loadSeconds: 1.4,
+  // After the preloader lets go: for `releaseRamp` seconds a plate already in view takes at least `releaseSeconds` to ink.
+  releaseRamp: 1.8,
+  releaseSeconds: 1.1,
   // Textures load within this many viewports and are released beyond the second number.
   near: 1.5,
   far: 2.6,

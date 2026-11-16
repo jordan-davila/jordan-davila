@@ -4,11 +4,11 @@ export type Vec = { x: number; y: number }
 // Speeds are body lengths per second.
 export type KoiConfig = { length: number; segments: number; idleSpeed: number; cruiseSpeed: number; burstSpeed: number; seed: number }
 // Input coordinates share one page-space reference frame.
-export type KoiInput = { dt: number; target: Vec; loiter: number; view: { x: number; y: number; w: number; h: number }; pointer: { x: number; y: number; vx: number; vy: number } | null; pellets: { id: number; x: number; y: number }[]; obstacles: { x: number; y: number; r: number }[]; calm: boolean }
+export type KoiInput = { dt: number; target: Vec; loiter: number; view: { x: number; y: number; w: number; h: number }; pointer: { x: number; y: number; vx: number; vy: number } | null; pellets: { id: number; x: number; y: number }[]; obstacles: { x: number; y: number; r: number }[]; calm: boolean; rest?: { heading: number; hold: number; calm?: boolean } | null; straighten?: number }
 // Event objects are pooled and valid until the next step.
 export type KoiEvent = { type: 'eat'; id: number; x: number; y: number } | { type: 'dart' | 'reenter'; x: number; y: number } | { type: 'beat'; x: number; y: number; strength: number }
 // Stable arrays and mutable state are owned by the simulation.
-export type KoiState = { points: Float32Array; chain: Float32Array; heading: number; speed: number; phase: number; beat: number; bend: number; finL: number; finR: number; mode: 'loiter' | 'travel' | 'seek' | 'dart' | 'gulp' | 'curious'; events: KoiEvent[] }
+export type KoiState = { points: Float32Array; chain: Float32Array; heading: number; speed: number; phase: number; beat: number; bend: number; finL: number; finR: number; mode: 'loiter' | 'travel' | 'seek' | 'dart' | 'gulp' | 'curious'; resting: boolean; events: KoiEvent[] }
 const TAU = Math.PI * 2
 const H = 1 / 120
 const clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x))
@@ -26,7 +26,7 @@ export function createKoi(config: Partial<KoiConfig>, start: Vec, heading: numbe
   if (!(length > 0) || !Number.isFinite(length) || !Number.isInteger(n) || n < 2 || n > 256 || !Number.isFinite(idle + cruise + burst) || idle <= 0 || cruise < idle || burst < cruise) throw new RangeError('Invalid koi configuration')
   let seed = (config.seed ?? 1) >>> 0
   function random(): number { seed += 0x6D2B79F5; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 }
-  const state: KoiState = { points: new Float32Array(2 * (n + 1)), chain: new Float32Array(2 * (n + 1)), heading, speed: idle * length, phase: 0, beat: 0.5, bend: 0, finL: 0, finR: 0, mode: 'loiter', events: [] }
+  const state: KoiState = { points: new Float32Array(2 * (n + 1)), chain: new Float32Array(2 * (n + 1)), heading, speed: idle * length, phase: 0, beat: 0.5, bend: 0, finL: 0, finR: 0, mode: 'loiter', resting: false, events: [] }
   const pool: { type: 'eat' | 'dart' | 'reenter' | 'beat'; id: number; x: number; y: number; strength: number }[] = []
   for (let i = 0; i < 32; i++) pool.push({ type: 'beat', id: 0, x: 0, y: 0, strength: 0 })
   for (let i = 0; i < 32; i++) state.events.push(pool[i] as KoiEvent)
@@ -35,7 +35,7 @@ export function createKoi(config: Partial<KoiConfig>, start: Vec, heading: numbe
   let dartHeading = heading, noisePhase = random() * TAU, activity = 2 + random() * 4, lastEat = NaN
   let idleMode: 'hover' | 'drift' | 'glide' | 'turn' = 'hover'
   let idleVelocity = 0.025, idleHeading = heading, turnSide = 1, turnRemaining = 0
-  let travelling = false, homeX = start.x, homeY = start.y
+  let travelling = false, homeX = start.x, homeY = start.y, finPhase = 0
   let lastTX = start.x, lastTY = start.y
   function emit(type: 'eat' | 'dart' | 'reenter' | 'beat', ex: number, ey: number, id = 0): void { const e = pool[state.events.length]; if (!e) return; e.type = type; e.x = ex; e.y = ey; e.id = id; e.strength = state.beat; state.events.push(e as KoiEvent) }
   function place(px: number, py: number, angle: number): void {
@@ -63,15 +63,27 @@ export function createKoi(config: Partial<KoiConfig>, start: Vec, heading: numbe
       let gx = tx, gy = ty, desired = idle * length, goalDistance = Math.hypot(tx - x, ty - y)
       if (Math.hypot(tx - homeX, ty - homeY) > 0.01 * length) { travelling = goalDistance > input.loiter; homeX = tx; homeY = ty }
       if (goalDistance < input.loiter) travelling = false
-      if (goalDistance > input.loiter + 0.6 * length || state.mode === 'dart' || state.mode === 'seek') travelling = true
+      if (goalDistance > (input.rest ? input.rest.hold : input.loiter + 0.6 * length) || state.mode === 'dart' || state.mode === 'seek') travelling = true
       let pellet = -1, nearest = Infinity
       for (let i = 0; i < input.pellets.length; i++) { const q = input.pellets[i]; if (q.id === lastEat || q.x < v.x || q.x > v.x + v.w || q.y < v.y || q.y > v.y + v.h) continue; const d = Math.hypot(q.x - x, q.y - y); if (d < nearest) { nearest = d; pellet = i } }
       state.mode = 'loiter'
+      let resting = false, slipX = 0, slipY = 0
       if (dart > 0 && !input.calm) { state.mode = 'dart'; desired = length * (idle + (burst - idle) * dart / 0.9); gx = x + Math.cos(dartHeading) * length; gy = y + Math.sin(dartHeading) * length }
       else if (gulp > 0) { state.mode = 'gulp'; desired = idle * length * 0.4; gx = x + Math.cos(state.heading) * length; gy = y + Math.sin(state.heading) * length }
       else if (pellet >= 0) { const q = input.pellets[pellet]; state.mode = 'seek'; gx = q.x; gy = q.y; desired = length * Math.min(1.3, Math.max(0.12, nearest / length * 2)) * (0.35 + 0.65 * Math.max(0, Math.cos(wrap(Math.atan2(q.y - y, q.x - x) - state.heading)))); if (nearest <= 0.06 * length) { emit('eat', q.x, q.y, q.id); lastEat = q.id; gulp = 0.35; state.mode = 'gulp' } }
       else if (still >= 1.2 && p) { state.mode = 'curious'; const a = Math.atan2(y - p.y, x - p.x); gx = p.x + Math.cos(a) * length * 0.5; gy = p.y + Math.sin(a) * length * 0.5; desired = Math.min(cruise * length, Math.max(0.02 * length, (pd - 0.5 * length) * 2)); }
       else if (travelling && goalDistance > Math.max(input.loiter, 0.12 * length)) { state.mode = 'travel'; desired = Math.min(burst * length, Math.max(cruise * length, goalDistance / 1.25)); desired = Math.min(desired, Math.max(idle * length, (goalDistance - input.loiter * 0.55) * 2)) }
+      else if (input.rest) {
+        // Settled at a spot: creep up to the target, slip sideways and back onto it, face the rest heading and breathe.
+        resting = true; idleMode = 'hover'
+        const ex = tx - x, ey = ty - y, ch = Math.cos(state.heading), sh = Math.sin(state.heading), ahead = ex * ch + ey * sh
+        desired = clamp(ahead * 1.4, 0.004 * length, 0.16 * length)
+        const face = wrap(input.rest.heading - state.heading), sway = (0.07 * Math.sin(time * 0.55 + noisePhase) + 0.03 * Math.sin(time * 1.27 + noisePhase * 2.3)) * (input.rest.calm ? 0.35 : 1)
+        idleHeading = state.heading + clamp(ahead > 0.1 * length ? 0.6 * wrap(Math.atan2(ey, ex) - state.heading) + 0.4 * face : face + sway, -0.9, 0.9)
+        gx = x + Math.cos(idleHeading) * length; gy = y + Math.sin(idleHeading) * length
+        const lx = ex - ch * Math.max(0, ahead), ly = ey - sh * Math.max(0, ahead), slip = Math.hypot(lx, ly), cap = Math.min(slip * 0.7, 0.028 * length)
+        if (slip > 0) { slipX = lx / slip * cap; slipY = ly / slip * cap }
+      }
       else {
         const small = input.loiter < 0.4 * length
         if (activity <= 0 && idleMode !== 'turn') {
@@ -101,7 +113,8 @@ export function createKoi(config: Partial<KoiConfig>, start: Vec, heading: numbe
       }
       if (input.calm) desired = Math.min(desired, 0.3 * length)
       let angle = Math.atan2(gy - y, gx - x)
-      if (state.mode === 'loiter' || state.mode === 'travel') {
+      state.resting = resting
+      if (!resting && (state.mode === 'loiter' || state.mode === 'travel')) {
         let sx = Math.cos(angle), sy = Math.sin(angle)
         if (inside) { const margin = length * 0.45; sx += Math.max(0, (v.x + margin - x) / margin) - Math.max(0, (x - (v.x + v.w - margin)) / margin); sy += Math.max(0, (v.y + margin - y) / margin) - Math.max(0, (y - (v.y + v.h - margin)) / margin) }
         for (let i = 0; i < input.obstacles.length; i++) { const o = input.obstacles[i], dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy), reach = o.r + length * 0.35; if (d < reach && d > 0) { const weight = (reach - d) / reach * 2; sx += dx / d * weight; sy += dy / d * weight } }
@@ -114,19 +127,22 @@ export function createKoi(config: Partial<KoiConfig>, start: Vec, heading: numbe
       const turnLimit = state.speed / (length * (state.mode === 'dart' ? 0.08 : radius))
       const response = state.mode === 'dart' ? 24 : 10
       omega += (response * response * wrap(angle - state.heading) - 2 * response * omega) * H
-      const steeringLimit = state.mode === 'loiter' ? Math.min(turnLimit * 0.70, idleMode === 'hover' ? 0.26 : Infinity) : turnLimit
+      const steeringLimit = resting ? clamp(turnLimit * 0.70, 0.1, 0.3) : state.mode === 'loiter' ? Math.min(turnLimit * 0.70, idleMode === 'hover' ? 0.26 : Infinity) : turnLimit
       omega = clamp(omega, -steeringLimit, steeringLimit); state.heading += omega * H
-      x += Math.cos(state.heading) * state.speed * H; y += Math.sin(state.heading) * state.speed * H
+      x += (Math.cos(state.heading) * state.speed + slipX) * H; y += (Math.sin(state.heading) * state.speed + slipY) * H
+      let beforeX = state.chain[0], beforeY = state.chain[1]
       state.chain[0] = x; state.chain[1] = y
       let previousAngle = state.heading, curvature = 0
-      for (let i = 1; i <= n; i++) { const k = i * 2; let a = Math.atan2(state.chain[k - 1] - state.chain[k + 1], state.chain[k - 2] - state.chain[k]); const delta = clamp(wrap(a - previousAngle), -0.28, 0.28); a = previousAngle + delta; curvature -= delta; state.chain[k] = state.chain[k - 2] - Math.cos(a) * length / n; state.chain[k + 1] = state.chain[k - 1] - Math.sin(a) * length / n; previousAngle = a }
+      // Travelling, each point follows the one ahead like a rope. Resting or gliding in, the body keeps its own shape and straightens behind the head.
+      const stiff = resting ? 0.006 : state.mode === 'travel' ? 0.011 * clamp(input.straighten ?? 0, 0, 1) : 0
+      for (let i = 1; i <= n; i++) { const k = i * 2, wasX = state.chain[k], wasY = state.chain[k + 1]; let a = stiff > 0 ? state.heading + wrap(Math.atan2(beforeY - wasY, beforeX - wasX) - state.heading) * (1 - stiff) : Math.atan2(state.chain[k - 1] - wasY, state.chain[k - 2] - wasX); beforeX = wasX; beforeY = wasY; const delta = clamp(wrap(a - previousAngle), -0.28, 0.28); a = previousAngle + delta; curvature -= delta; state.chain[k] = state.chain[k - 2] - Math.cos(a) * length / n; state.chain[k + 1] = state.chain[k - 1] - Math.sin(a) * length / n; previousAngle = a }
       state.bend = curvature / length
       const frequency = 0.7 + 2.8 * clamp(state.speed / (burst * length), 0, 1)
       const oldPhase = state.phase; state.phase += TAU * frequency * H
-      const amplitude = state.mode === 'loiter' && idleMode === 'glide' ? 0 : state.mode === 'loiter' && idleMode === 'hover' ? 0.15 + 0.05 * Math.sin(time * 2.3) : clamp(0.3 + state.speed / length * 0.35 + Math.abs(state.speed - previousSpeed) / (H * length) * 0.12, 0, 1)
+      const amplitude = state.mode === 'loiter' && idleMode === 'glide' ? 0 : state.mode === 'loiter' && idleMode === 'hover' ? (0.15 + 0.05 * Math.sin(time * 2.3)) * (resting && input.rest?.calm ? 0.6 : 1) : clamp(0.3 + state.speed / length * 0.35 + Math.abs(state.speed - previousSpeed) / (H * length) * 0.12, 0, 1)
       state.beat += (amplitude - state.beat) * (1 - Math.exp(-5 * H))
       for (let i = 0; i <= n; i++) { const k = i * 2, a = i === 0 ? state.heading : Math.atan2(state.chain[k - 1] - state.chain[k + 1], state.chain[k - 2] - state.chain[k]); const s = i / n, wave = length * 0.11 * s * s * state.beat * Math.sin(state.phase - TAU * s); state.points[k] = state.chain[k] - Math.sin(a) * wave; state.points[k + 1] = state.chain[k + 1] + Math.cos(a) * wave }
-      const spread = state.mode === 'loiter' && idleMode === 'hover' ? 1 : clamp(1 - state.speed / length, 0.12, 1); state.finL = spread * (0.8 + 0.3 * Math.sin(time * 4)); state.finR = spread * (0.8 - 0.3 * Math.sin(time * 4))
+      const spread = state.mode === 'loiter' && idleMode === 'hover' ? 1 : clamp(1 - state.speed / length, 0.12, 1); finPhase += (resting && input.rest?.calm ? 1.5 : 4) * H; state.finL = spread * (0.8 + 0.3 * Math.sin(finPhase)); state.finR = spread * (0.8 - 0.3 * Math.sin(finPhase))
       if (Math.floor((oldPhase - Math.PI / 2) / Math.PI) !== Math.floor((state.phase - Math.PI / 2) / Math.PI) && state.beat > 0.1) emit('beat', state.points[n * 2], state.points[n * 2 + 1])
     }
     return state

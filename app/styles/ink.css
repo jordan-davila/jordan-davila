@@ -294,3 +294,8 @@ html[data-ink='off'] [data-ink-media] {
   font: 500 11px/1.5 ui-monospace, monospace;
   color: #77777a;
 }
+
+/* A backed plate without the stage: its own ground hides what is behind it. */
+html[data-ink='off'] .ink-plate[data-ink-backing=''] {
+  background: var(--ground, var(--color-paper));
+}

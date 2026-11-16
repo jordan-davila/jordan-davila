@@ -8,6 +8,61 @@ page has one (the `[data-koi-night]` boxes below still work on pages without one
 mask are in `lib/ink/README.md`. Everything below still holds for the koi itself. `/koi-lab` shows its characters
 as title plates.
 
+## Page attributes (v26, 2026-11-16)
+
+The koi rests on spots and stays off text. Everything is set with attributes on page elements. Positions are the
+centre of the element's box.
+
+| Attribute | On | Meaning |
+|---|---|---|
+| `data-koi-anchor` | any element | A rest spot. The middle of the koi's body (47% of its length from the nose) sits on the centre of the box |
+| `data-koi-hold` | an anchor | The page's opening spot. The koi goes there first and stays, calm (slow fins, a third of the usual sway, no small shifts, no change of spot), until the visitor has scrolled 8% of the view. Then it is a normal spot. Feeding and darts still work while it holds. Each hold spot holds once per mount. If it is out of view for 1.5 s it is given up |
+| `data-koi-size` | an anchor | Length of the koi there, in vw. Default 30 |
+| `data-koi-size-phone` | an anchor | The same when `(width >= 64rem) and (height >= 36rem)` is false. Default 62 |
+| `data-koi-heading` | an anchor | Degrees the koi faces while it rests there. **0 faces right, 90 faces down, 180 faces left, 270 (or -90) faces up: screen degrees, clockwise.** Without it the koi keeps the heading it arrives with |
+| `data-koi-weight` | an anchor | How often the spot is chosen against the others in view. Default 1, 0 is never chosen by itself |
+| `data-koi-loiter` | an anchor | Radius in vw the koi's nose may wander from its place. Default 6 (it was 16) |
+| `data-koi-avoid` | any element | Text the koi must leave readable: a rectangle. The koi never chooses a rest pose over it and keeps its small shifts out of it. It may swim under it on the way somewhere, at full strength (the dive was removed on Jordan's word: the page outlines the text instead) |
+| `data-koi-space`, `data-koi-night`, `data-no-feed` | | As before, below |
+
+How a spot is used:
+
+- **Which spot.** To begin with: a hold spot if the page has one, else the heaviest spot in view (ties: nearest the
+  centre). While the page scrolls (12% of the view or more) the spot nearest the centre of the view wins, with the old
+  10% stickiness. At rest the koi stays 8 to 16 s (seeded), then swims to another spot in view, picked by weight.
+- **The pose.** A spot's own heading is kept within 30 degrees. Without one the koi faces the way it arrives. The
+  pose must clear every `data-koi-avoid` box by 6% of the koi's length through 20 degrees either side of its
+  heading. If it does not, the pose is turned (free spots) or moved up to 30% of a length away (spots with a heading)
+  until it does. If nothing is clear the least bad pose is used, and development builds warn once in the console:
+  `koi: no rest pose clear of [data-koi-avoid] text at this anchor`. An anchor whose centre is inside an avoid box
+  warns too.
+- **The arrival.** The koi swims in along the pose's axis and straightens as it glides, so the tail does not swing
+  over text as it settles. When it would, it goes round by the far end of its lane (at most twice). After a dot or
+  a dart it comes back the same way. On page load the koi enters from the edge behind the pose when the first spot
+  is a hold spot or has a heading, otherwise from the left.
+- **Resting.** Nose held on its place, body straight behind it, a slow sway, a short glide ahead every 5 to 9 s and
+  a drift back.
+- **Reduced motion.** The still sits on a hold spot in view, else on the spot nearest the centre.
+
+`lib/koi/manners.ts` holds all of it without touching the DOM (`MANNERS_TUNING`), `lib/koi/audit.ts` swims it without
+drawing. `/koi-lab?audit=1` runs five simulated minutes (seed 26, a dot every 23 s) over the lab's block of small
+text and three spots, and prints `koi audit {…}` to the console and to the corner of the page. Measured 2026-11-16:
+
+| Viewport | Resting under text | Gliding to a stop under text | Travelling under text | Resting | Hops |
+|---|---|---|---|---|---|
+| 1440 × 900 | 0% | 0% | 11.9% of the run | 46% | 13 |
+| 390 × 844 | 1.6% (longest 4.9 s) | 0.1% | 27% of the run | 47% | 13 |
+
+The 390 row was 0%, 0% and 17.8% until the page side began marking the lab's notes as `data-koi-avoid` too: with a
+note beside the lower spot there is no pose clear through 20 degrees either side, and the koi can lie on the edge
+of the text for a few seconds after it arrives.
+
+Resting is the hold on a spot below 0.1 BL/s. Forty other seeds at 1440 × 900, half of them without feeding: 0% resting
+and 0% gliding under text in every run, 7% travelling.
+
+`window.__koi` gained `hop(n)` (swim to the nth anchor in the document), `rate` (time scale of the stage, 0 holds the
+frame) and `info.spot`, `info.resting`, `info.arrived`, `info.holding`, `info.boxes`.
+
 ## Files
 
 | File | Does |
@@ -17,7 +72,9 @@ as title plates.
 | `lib/koi/mesh.ts` | The textured mesh bent along the spine: body strip, tail fan, four hinged fins. `MESH_TUNING` |
 | `lib/koi/renderer.ts` | WebGL2: fish, wash buffer, rings and dots, debug lines. `WATER_TUNING` |
 | `lib/koi/shaders.ts` | GLSL. The night flip, the ink shading, the wash and the ring strokes live here |
-| `lib/koi/sim.ts` | Copy of `builds/_koi/sim.ts` taken 2026-11-15 (source sha1 `c84202968719`), with three changes listed below |
+| `lib/koi/sim.ts` | Copy of `builds/_koi/sim.ts` taken 2026-11-15 (source sha1 `c84202968719`), with the changes listed below |
+| `lib/koi/manners.ts` | Spots, rest poses clear of text, the approach, hold spots. No DOM. `MANNERS_TUNING` |
+| `lib/koi/audit.ts` | Swims the manners without drawing and measures time under text |
 | `lib/koi/rig.ts`, `rig.gen.json` | The rig measurements the mesh and renderer read. The JSON is generated |
 | `lib/koi/tools/` | `measure-rig.mjs`, `rigs.mjs` (authored measurements), `prep-texture.mjs` |
 | `app/koi-lab/` | `/koi-lab` (sideways track) and `/koi-lab/tall` (vertical page). `?debug=1`, `?hud=0`, `?koi=off` |
@@ -37,20 +94,18 @@ as title plates.
   the space. So a track marked inside the sticky sheet wins over `<main data-koi-space>`. Without any, the document
   is the space. Simulation coordinates are pixels from that element's top-left corner, read from
   `getBoundingClientRect` every frame (transforms included).
-- **Anchors.** `[data-koi-anchor]`, centre of the box. `data-koi-size` (vw, default 30), `data-koi-size-phone`
-  (default 62, used when `(width >= 64rem) and (height >= 36rem)` is false), `data-koi-loiter` (vw, default 16).
-  The target is the anchor nearest the canvas centre. Another anchor must be 10% nearer before the koi leaves.
-  Without anchors the target is the canvas centre. The lists are rescanned every 20 frames.
+- **Anchors.** Rest spots, see "Page attributes" above. Without anchors the middle of the view is the spot. The
+  lists are rescanned every 20 frames.
 - **Night.** Up to four `[data-koi-night]` boxes, read every frame. `data-koi-night-feather` in vw (default 5): the
   flip line wanders about ±0.17 of it around the box edge and blends over 0.14 of it.
-- **Avoid.** `[data-koi-avoid]` boxes become circles. A long box becomes a row of up to six circles.
+- **Avoid.** `[data-koi-avoid]` boxes are rectangles of text, see "Page attributes" above. They no longer steer the koi while it travels.
 - **Feeding.** A `click` on the document whose target is not inside
   `a, button, input, select, textarea, label, summary, video, [data-no-feed]`, with no text selected, inside the
   canvas rectangle. Five dots at most (a sixth replaces the oldest), 12 s each. The first dot of a session drops by
   itself 1.5 s after the koi first settles (`sessionStorage` key `koi:first-dot`).
 - **Pointer.** Mouse and pen only, and only when `(hover: hover) and (pointer: fine)`.
-- **Reduced motion.** A still pose at the target anchor, taken from the engine swum with `calm: true` and frozen
-  mid-curve. A change of anchor cross-fades two stills in 0.5 s. No dots, wash, rings or pointer.
+- **Reduced motion.** A still pose at the spot (a hold spot in view, else the nearest), taken from the engine swum
+  with `calm: true` and frozen mid-curve. A change of anchor cross-fades two stills in 0.5 s. No dots, wash, rings or pointer.
 - **No WebGL2, a shader failure, a texture that fails to load, or a context not restored in 4 s:**
   `<html data-koi="off">` and a hidden canvas. A live stage sets `data-koi="on"`. `?koi=off` forces the off path.
   `public/art/koi/koi-d-still.webp` is a straight cut-out of the fish (nose up) for the page's fallback image.
@@ -86,14 +141,14 @@ as title plates.
 
 ## Texture prep
 
-Run from `builds/version-24`:
+Run from `builds/version-26`:
 
 ```sh
-node lib/koi/tools/measure-rig.mjs ../../catalog/version-24/art/koi/koi-rig-d.png 24   # row extents, to author rigs.mjs
+node lib/koi/tools/measure-rig.mjs ../../archive/catalog/version-24/art/koi/koi-rig-d.png 24   # row extents, to author rigs.mjs
 node lib/koi/tools/prep-texture.mjs koi-d                                             # textures and rig.gen.json
 ```
 
-`rigs.mjs` holds what was read from the painting `catalog/version-24/art/koi/koi-rig-d.png` (prompt beside it):
+`rigs.mjs` holds what was read from the painting `archive/catalog/version-24/art/koi/koi-rig-d.png` (prompt beside it):
 spine x 510, nose y 14, tail y 1535, the body half-width profile, the tail cut at s 0.672, the fin apexes and ray
 ranges. A new painting needs a new entry there. Nothing else changes.
 
@@ -101,8 +156,13 @@ ranges. A new painting needs a new entry there. Nothing else changes.
 
 | Where | Value | Meaning |
 |---|---|---|
-| stage | `travelDisc` 0.4 | Arrival disc while travelling, as a share of the loiter radius, so the koi stops inside it |
-| stage | `leadSeconds` 0.22, `leadMax` 0.6 | The target leads a moving page by velocity × seconds, capped at a share of the loiter radius |
+| manners | `disc` 0.06 BL | Arrival disc while travelling |
+| manners | `bodyAt` 0.47, `pad` 0.06 BL, `sway` 0.34 rad | Where the body sits on a spot, and the clearance and heading tolerance a rest pose needs |
+| manners | `lane` 2 BL, `follow` 0.6 BL, `aside` 0.3 BL | The approach: length of the lane behind a pose, the look-ahead along its axis, and how far off the axis sends the koi round |
+| manners | `dwellMin` 8 s, `dwellMax` 16 s, `shiftMin` 5 s, `shiftMax` 9 s | Stay at a spot, and time between small shifts |
+| manners | `holdScroll` 0.08, `holdWait` 1.5 s | Scroll that releases a hold spot, and how long it may be out of view |
+| stage | `leadSeconds` 0.22, `leadVw` 9.6 | The target leads a moving page by velocity × seconds, capped in vw |
+| stage | `preDot` 1.3, `preRing` 2.1 s, `preSpeed` 1.1 BL/s | The preloader's dot against a fed dot, seconds between its waiting rings, the koi's speed as it comes in |
 | stage | `anchorHysteresis` 0.9 | Stickiness of the current anchor |
 | stage | `sizeEase` 0.3 s | Time constant of a size change |
 | stage | `sinkScale` 0.035, `sinkLight` 0.12, 0.75 to 1.7 BL/s | Smaller and paler at speed |
@@ -121,7 +181,7 @@ ranges. A new painting needs a new entry there. Nothing else changes.
 ## Changes to the engine copy
 
 `builds/_koi/sim.ts` was unchanged between the first copy and the end of the build (same sha1). `lib/koi/sim.ts`
-differs in three places:
+differs in these places:
 
 1. An `eslint-disable prefer-const` line at the top.
 2. `setLength` scales the chain and points about the head. The shared version straightens the body, and the stage
@@ -129,3 +189,11 @@ differs in three places:
 3. Seek speed is multiplied by `0.35 + 0.65 × max(0, cos(angle to the pellet))`. A dot behind the koi now makes it
    turn before it accelerates. Over 64 pellets placed around a resting fish, the shared engine left 6 uneaten after
    15 s and took up to 5.4 s. This one eats all that are inside the view, in 3.1 s at most.
+4. `KoiInput.rest` (`{ heading, hold, calm }`): a new branch before the idle one. The koi creeps up to the target,
+   slips sideways and backwards onto it (at most 0.028 BL/s), faces `heading` with a slow sway and may pivot at 0.1 to
+   0.3 rad/s. `hold` replaces the fixed 0.6 BL beyond which it starts travelling again. `calm` slows the fins, the sway
+   and the tail. `KoiState.resting` says the branch is active.
+5. `KoiInput.straighten` (0 to 1): while travelling, and always while resting, the body keeps its own shape and
+   relaxes toward the head's heading instead of trailing like a rope. The stage turns it on for the last 1.6 BL of
+   an approach.
+6. View margins and obstacles no longer steer a resting koi. The stage passes no obstacles any more.

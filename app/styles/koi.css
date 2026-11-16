@@ -85,11 +85,37 @@
   background: linear-gradient(180deg, #8d8d90, #5f5f63);
 }
 
-.koi-lab__stone {
+.koi-lab__spot::after {
   position: absolute;
+  inset: -3px;
+  border: 1px solid var(--color-vermilion, #f73c3c);
   border-radius: 50%;
-  background: #d9d9db;
+  content: '';
+  opacity: 0.5;
 }
+
+.koi-lab__spot--a {
+  inset: 24% auto auto 15vw;
+}
+
+.koi-lab__spot--b {
+  inset: 76% auto auto 36vw;
+}
+
+.koi-lab__spot--c {
+  inset: 30% auto auto 57vw;
+}
+
+.koi-lab__text {
+  position: absolute;
+  z-index: 3;
+  inset: 41% auto auto 25vw;
+  inline-size: 23vw;
+  margin: 0;
+  font: 400 12px/1.55 var(--font-text, sans-serif);
+  color: var(--color-ink, #0e0e0f);
+}
+
 
 .koi-lab__note {
   position: absolute;
@@ -114,4 +140,28 @@
   border: 1px solid rgb(14 14 15 / 0.16);
   white-space: pre;
   pointer-events: none;
+}
+
+.koi-lab__hud.koi-lab__audit {
+  inset-inline: auto 12px;
+}
+
+/* Phones: the same block of text and three spots, stacked. */
+@media not ((width >= 64rem) and (height >= 36rem)) {
+  .koi-lab__spot--a {
+    inset: 19% auto auto 50vw;
+  }
+
+  .koi-lab__spot--b {
+    inset: 78% auto auto 50vw;
+  }
+
+  .koi-lab__spot--c {
+    inset: 32% auto auto 58vw;
+  }
+
+  .koi-lab__text {
+    inset: 44% auto auto 8vw;
+    inline-size: 84vw;
+  }
 }
