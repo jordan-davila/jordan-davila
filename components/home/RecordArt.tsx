@@ -6,102 +6,60 @@ import { SIDEWAYS_QUERY } from '@/lib/sideways'
 import { RECORD } from './Record'
 import { placement } from './placement'
 
-/** The ridge painting, viewport-gated mist loop and 96%-speed far layer. */
+/** Share of the track's movement each layer gives back: the sun and far ridge lag, the near mountain runs ahead. */
+const DEPTH = { sun: 0.3, far: 0.22, near: -0.1 }
+
+/** The record's three depths: sun and far ridge behind the koi, the near mountain in front of it. */
 export function RecordArt() {
   const root = useRef<HTMLDivElement>(null)
   const far = useRef<HTMLDivElement>(null)
-  const video = useRef<HTMLVideoElement>(null)
+  const near = useRef<HTMLDivElement>(null)
+  const sun = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const el = root.current
-    const clip = video.current
-    if (!el || !clip) return
+    if (!el) return
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const sideways = matchMedia(SIDEWAYS_QUERY)
-    let near = false
+    const layers = [
+      [sun, DEPTH.sun],
+      [far, DEPTH.far],
+      [near, DEPTH.near],
+    ] as const
     let frame = 0
-    const play = () => {
-      if (!near || reduced.matches || document.hidden) {
-        clip.pause()
-        return
-      }
-      if (!clip.getAttribute('src')) {
-        clip.src = '/art/ridge-mist.mp4'
-        clip.load()
-      }
-      void clip.play().catch(() => {
-        el.dataset.video = 'fallback'
-      })
-    }
-    const ready = () => {
-      el.dataset.video = 'playing'
-    }
-    const failed = () => {
-      el.dataset.video = 'fallback'
-    }
-    const apply = () => {
-      if (reduced.matches) {
-        clip.pause()
-        el.dataset.video = 'fallback'
-      } else play()
-      if (far.current) far.current.style.transform = 'none'
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        near = entry.isIntersecting
-        play()
-      },
-      { rootMargin: '300px' },
-    )
-    observer.observe(el)
     const drift = () => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
-        if (far.current && sideways.matches && !reduced.matches) {
-          const cell = el.parentElement
-          const x = cell ? -cell.getBoundingClientRect().left * 0.04 : 0
-          far.current.style.transform = `translateX(${x}px)`
+        const moving = sideways.matches && !reduced.matches
+        const left = el.parentElement?.getBoundingClientRect().left ?? 0
+        for (const [ref, depth] of layers) {
+          if (ref.current) ref.current.style.transform = moving ? `translateX(${-left * depth}px)` : 'none'
         }
       })
     }
-    clip.addEventListener('playing', ready)
-    clip.addEventListener('error', failed)
-    reduced.addEventListener('change', apply)
-    sideways.addEventListener('change', apply)
-    document.addEventListener('visibilitychange', play)
+    reduced.addEventListener('change', drift)
+    sideways.addEventListener('change', drift)
     window.addEventListener('scroll', drift, { passive: true })
+    window.addEventListener('resize', drift)
     drift()
     return () => {
-      observer.disconnect()
-      clip.pause()
       cancelAnimationFrame(frame)
-      clip.removeEventListener('playing', ready)
-      clip.removeEventListener('error', failed)
-      reduced.removeEventListener('change', apply)
-      sideways.removeEventListener('change', apply)
-      document.removeEventListener('visibilitychange', play)
+      reduced.removeEventListener('change', drift)
+      sideways.removeEventListener('change', drift)
       window.removeEventListener('scroll', drift)
+      window.removeEventListener('resize', drift)
     }
   }, [])
 
   return (
     <div ref={root} className="record-art" style={placement(RECORD)}>
+      <span ref={sun} className="record-art__sun" />
       <div ref={far} className="record-art__far">
         <InkPlate plate="paint-ridge-far" layer="under" reveal="enter" className="record-art__plate" />
       </div>
-      <div className="record-art__near">
-        <InkPlate plate="paint-ridge-near" layer="under" reveal="enter" className="record-art__plate" />
-        <video
-          ref={video}
-          muted
-          playsInline
-          loop
-          preload="none"
-          poster="/art/ridge-near.webp"
-          aria-hidden="true"
-        />
+      <div ref={near} className="record-art__near">
+        <InkPlate plate="paint-ridge-near" layer="over" reveal="enter" backing="shape" className="record-art__plate" />
       </div>
-      <span className="record-art__sun" />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { InkPlate } from '@/components/Plate'
+import { KoiSpot } from './KoiSpot'
 import { placement } from './placement'
 import Link from 'next/link'
 import { TallFrame } from '@/components/frame/TallFrame'
@@ -10,7 +11,7 @@ import { pad } from '@/lib/format'
 import type { CSSProperties } from 'react'
 
 /** The four frames of panel three: where each hangs (vh from the top) and which slice of its recording it shows. */
-const WORK = { stampW: 152, headingX: 36, headingY: 96, framesX: 500, frameGap: 64, anchorAX: 690, anchorAY: 540, anchorBX: 1770, anchorBY: 560, anchorRight: 40, anchorCY: 330 }
+const WORK = { stampW: 152, headingX: 36, headingY: 96, framesX: 500, frameGap: 64 }
 const frames = [
   { slug: 'zacapa-rum', drop: 166 },
   { slug: 'smirnoff', drop: 222 },
@@ -24,7 +25,7 @@ export function Work() {
     <div className="work" style={placement(WORK)}>
       <div className="work__head">
         <KanjiTitle captionSide="right" captionAlign="end" caption="selectedWork" title="work" />
-        <div className="work__title">
+        <div className="work__title" data-koi-avoid="">
           <h2 className="label">Selected work</h2>
           <p className="label stone">
             {pad(featured.length)} of {pad(projects.length)}
@@ -49,7 +50,7 @@ export function Work() {
                 label={project.name}
                 slug={project.slug}
               />
-              <div className="work-item__text">
+              <div className="work-item__text" data-koi-avoid="">
                 <KanjiNumber value={project.index} />
                 <h3 className="work-item__name t-name">
                   <Link href={href} tabIndex={-1}>
@@ -66,24 +67,9 @@ export function Work() {
         })}
       </ol>
 
-      <div
-        className="koi-anchor work__anchor work__anchor--a"
-        data-koi-anchor=""
-        data-koi-size="28"
-        aria-hidden="true"
-      />
-      <div
-        className="koi-anchor work__anchor work__anchor--b"
-        data-koi-anchor=""
-        data-koi-size="28"
-        aria-hidden="true"
-      />
-      <div
-        className="koi-anchor work__anchor work__anchor--c"
-        data-koi-anchor=""
-        data-koi-size="30"
-        aria-hidden="true"
-      />
+      <KoiSpot x={1420} y={724} phone={[26, 7]} weight={2} />
+      <KoiSpot x={1958} y={700} weight={2} />
+      <KoiSpot x={2646} y={700} size={30} weight={2} />
     </div>
   )
 }

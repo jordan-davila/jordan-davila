@@ -4,14 +4,14 @@ import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import { getProject } from '@/content/projects'
 
 /** A home project's frame and its adjacent record, using the panel-three type roles. */
-export function ProjectFrame({ slug, className }: { slug: string; className?: string }) {
+export function ProjectFrame({ slug, className, backing }: { slug: string; className?: string; backing?: boolean }) {
   const project = getProject(slug)
   if (!project) return null
   const href = `/work/${project.slug}`
   return (
     <div className={`home-project ${className ?? ''}`} data-no-feed="">
-      <TallFrame href={href} label={project.name} slug={project.slug} />
-      <div className="work-item__text" data-home-text="">
+      <TallFrame href={href} label={project.name} slug={project.slug} backing={backing} />
+      <div className="work-item__text" data-koi-avoid="">
         <KanjiNumber value={project.index} />
         <h3 className="work-item__name t-name">
           <Link href={href} tabIndex={-1}>

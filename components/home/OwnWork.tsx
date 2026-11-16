@@ -2,6 +2,7 @@ import { ArrowLink } from '@/components/ui/ArrowLink'
 import { Label } from '@/components/ui/Label'
 import { chapters } from '@/content/projects'
 import { ProjectFrame } from './ProjectFrame'
+import { KoiSpot } from './KoiSpot'
 import { placement, type Placement } from './placement'
 
 const OWN = {
@@ -15,8 +16,6 @@ const OWN = {
   auditsW: 380,
   allX: 935,
   allY: 600,
-  anchorX: 520,
-  anchorY: 700,
 } satisfies Placement
 const chapter = chapters.find(({ id }) => id === 'own')!
 
@@ -24,7 +23,7 @@ const chapter = chapters.find(({ id }) => id === 'own')!
 export function OwnWork() {
   return (
     <div className="home-panel own" style={placement(OWN)}>
-      <Label as="h2" className="own__heading">
+      <Label as="h2" avoid className="own__heading">
         {chapter.kicker} · {chapter.years}
       </Label>
       <ProjectFrame slug="lawt" className="own__frame" />
@@ -32,12 +31,8 @@ export function OwnWork() {
       <ArrowLink className="own__all" href="/work">
         All work
       </ArrowLink>
-      <div
-        className="koi-anchor home-anchor"
-        data-koi-anchor=""
-        data-koi-size="28"
-        aria-hidden="true"
-      />
+      <KoiSpot x={500} y={762} weight={2} />
+      <KoiSpot x={1136} y={792} phone={[50, 96]} weight={1} />
     </div>
   )
 }

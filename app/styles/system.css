@@ -4,6 +4,7 @@
 
 :root {
   --fg: var(--color-ink);
+  --ground: var(--color-paper);
   --fg-soft: var(--color-stone);
   --rule: var(--color-hair);
   --rule-strong: rgb(14 14 15 / 0.42);
@@ -32,7 +33,6 @@
   /* The tall frame. */
   --frame-w: calc(165 * var(--uw));
   --frame-h: calc(396 * var(--uw));
-  --frame-w-open: var(--frame-w);
 }
 
 @media (width >= 64rem) and (height >= 36rem) {
@@ -58,17 +58,24 @@
 
     --frame-w: calc(187 * var(--uw)); /* 13vw */
     --frame-h: calc(600 * var(--uh)); /* 66.7vh */
-    --frame-w-open: calc(432 * var(--uw)); /* 30vw */
   }
 }
 
 /* Night: any block that sets this attribute flips its type to paper on ink. */
 [data-tone='night'] {
   --fg: var(--color-night-paper);
+  --ground: var(--color-night);
   --fg-soft: var(--color-night-stone);
   --rule: var(--color-night-hair);
   --rule-strong: rgb(244 244 242 / 0.5);
   color: var(--fg);
+}
+
+[data-koi-avoid],
+[data-koi-avoid] * {
+  paint-order: stroke fill;
+  -webkit-text-stroke: var(--text-outline, 5px) var(--ground);
+  text-shadow: 0 0 6px var(--ground), 0 0 2px var(--ground);
 }
 
 /* ---------- Type roles ---------- */
@@ -380,7 +387,6 @@
   flex: none;
   width: var(--frame-w);
   height: var(--frame-h);
-  transition: width 0.5s var(--ease);
 }
 
 .frame:focus-visible {
@@ -436,8 +442,37 @@
     opacity 0.2s ease;
 }
 
-.frame[data-open] {
-  width: var(--frame-w-open);
+/* Hover and focus never move the layout: the dot lands, the rods firm up and the paper takes a breath of tone. */
+.frame__clip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(14 14 15 / 0.05);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+[data-tone='night'] .frame__clip::after {
+  background: rgb(244 244 242 / 0.08);
+}
+
+.frame::before,
+.frame::after {
+  transition: transform 0.4s var(--ease);
+}
+
+.frame[data-open] .frame__clip::after {
+  opacity: 1;
+}
+
+.frame[data-open]::before,
+.frame[data-open]::after {
+  transform: scaleY(1.75);
+}
+
+:is(.work-item, .home-project):has(.frame[data-open]) .work-item__name a {
+  background-size: 100% 1px;
 }
 
 .frame[data-open] .frame__dot {

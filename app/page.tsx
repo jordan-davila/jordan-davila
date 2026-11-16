@@ -29,11 +29,11 @@ export default function HomePage() {
           {
             id: 'checks',
             name: 'What I check',
-            width: 100,
+            width: 110,
             body: <Checks />,
             under: <ChecksArt />,
           },
-          { id: 'record', name: 'Record', width: 128, body: <Record />, under: <RecordArt /> },
+          { id: 'record', name: 'Record', width: 153, body: <Record />, under: <RecordArt /> },
           { id: 'contact', name: 'Contact', width: 100, body: <Contact /> },
         ]}
       />

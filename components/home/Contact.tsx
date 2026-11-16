@@ -4,11 +4,16 @@ import { Inscription } from '@/components/jp/Inscription'
 import { ArrowLink } from '@/components/ui/ArrowLink'
 import { BookButton } from '@/components/ui/BookButton'
 import { Label } from '@/components/ui/Label'
+import { SiteFooter } from '@/components/ui/SiteFooter'
 import { links, person } from '@/content/person'
+import { KoiSpot } from './KoiSpot'
 import { placement, type Placement } from './placement'
 
 const CONTACT = {
-  kanjiX: 1004,
+  kanjiX: 856,
+  footerColumnX: 1220,
+  footerColumnW: 188,
+  footerBottom: 100,
   kanjiY: 84,
   headingX: 120,
   headingY: 200,
@@ -25,19 +30,17 @@ const CONTACT = {
   detailsW: 420,
   footerX: 120,
   footerY: 809,
-  anchorX: 148,
-  anchorY: 334.55,
 } satisfies Placement
 
 /** Panel eight: the booking dot, direct contact links and the sheet's colophon. */
 export function Contact() {
   return (
     <div className="home-panel home-contact" style={placement(CONTACT)}>
-      <Label as="p" className="home-contact__heading">
+      <Label as="p" avoid className="home-contact__heading">
         Contact
       </Label>
       <KanjiTitle className="home-contact__kanji" title="contact" />
-      <h2 className="home-contact__book" data-home-text="">
+      <h2 className="home-contact__book">
         <BookButton large circle />
       </h2>
       <div className="home-contact__sign" aria-hidden="true">
@@ -48,7 +51,7 @@ export function Contact() {
         </div>
       </div>
       <InkPlate plate="tex-splatter-b" layer="under" className="home-contact__splatter" />
-      <ul className="home-contact__details">
+      <ul className="home-contact__details" data-koi-avoid="">
         {[{ label: person.email, href: `mailto:${person.email}` }, ...links].map((link) => (
           <li key={link.label}>
             <ArrowLink href={link.href} direction="out">
@@ -57,16 +60,15 @@ export function Contact() {
           </li>
         ))}
       </ul>
-      <footer className="home-contact__footer" data-no-feed="">
-        <Label>© 2026 {person.name}</Label>
-      </footer>
-      <div
-        className="koi-anchor home-anchor"
-        data-koi-anchor=""
-        data-koi-size="26"
-        data-koi-loiter="9"
-        aria-hidden="true"
-      />
+      <SiteFooter column>
+        <div className="home-contact__footer-plates" aria-hidden="true">
+          <Inscription plate="line-book" cell={13} />
+          <Inscription plate="line-colophon" cell={13} />
+          <InkPlate plate="stamp-seal" tone="vermilion" className="home-contact__seal" />
+        </div>
+      </SiteFooter>
+      <KoiSpot x={736} y={604} size={26} weight={2} />
+      <KoiSpot x={790} y={792} phone={[40, 72]} size={26} weight={1} />
     </div>
   )
 }

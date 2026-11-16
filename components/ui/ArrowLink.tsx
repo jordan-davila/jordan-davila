@@ -29,11 +29,11 @@ export function ArrowLink({ href, children, direction = 'right', className }: Pr
   )
   const classes = ['arrow-link', className].filter(Boolean).join(' ')
   return href.startsWith('/') && !href.startsWith('/resume') ? (
-    <Link href={href} className={classes} data-direction={direction}>
+    <Link href={href} className={classes} data-direction={direction} data-koi-avoid="">
       {inner}
     </Link>
   ) : (
-    <a href={href} className={classes} data-direction={direction}>
+    <a href={href} className={classes} data-direction={direction} data-koi-avoid="">
       {inner}
     </a>
   )

@@ -1,6 +1,7 @@
 import { InkPlate } from '@/components/Plate'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import { KanjiTitle } from '@/components/jp/KanjiTitle'
+import { KoiSpot } from './KoiSpot'
 import { placement } from './placement'
 import { Inscription } from '@/components/jp/Inscription'
 import { ArrowLink } from '@/components/ui/ArrowLink'
@@ -8,7 +9,7 @@ import { Dot } from '@/components/ui/Dot'
 import { person } from '@/content/person'
 import { highlights } from '@/content/record'
 
-const INTRO = { inscriptionX: 296, inscriptionY: 168, kanjiX: 58, kanjiY: 112, textX: 590, textY: 170, textW: 410, highlightsX: 1084, highlightsY: 170, highlightsW: 320, anchorX: 900, anchorY: 630, anchorW: 300, anchorH: 150, catRight: 40, catBottom: 74, catH: 410, reedsX: 336, reedsBottom: 78, reedsH: 250 }
+const INTRO = { inscriptionX: 296, inscriptionY: 168, kanjiX: 58, kanjiY: 112, textX: 590, textY: 170, textW: 410, highlightsX: 1084, highlightsY: 170, highlightsW: 320, catRight: 40, catBottom: 74, catH: 410, reedsX: 336, reedsBottom: 78, reedsH: 250 }
 
 /** Panel two: 自己紹介, the first paragraph of the bio set large, the four highlights and the way to /about. */
 export function Introduction() {
@@ -17,7 +18,7 @@ export function Introduction() {
       <Inscription className="intro__ja" plate="long-bio1" cell={21} />
       <KanjiTitle className="intro__kanji" title="about" />
 
-      <div className="intro__text">
+      <div className="intro__text" data-koi-avoid="">
         <h2 className="intro__label label">
           <Dot />
           Introduction
@@ -28,7 +29,7 @@ export function Introduction() {
         </ArrowLink>
       </div>
 
-      <ol className="intro__highlights">
+      <ol className="intro__highlights" data-koi-avoid="">
         {highlights.map((line, i) => (
           <li key={line} className="intro__highlight">
             <KanjiNumber value={i + 1} />
@@ -37,7 +38,8 @@ export function Introduction() {
         ))}
       </ol>
 
-      <div className="koi-anchor intro__anchor" data-koi-anchor="" data-koi-size="27" data-koi-loiter="10" aria-hidden="true" />
+      <KoiSpot x={850} y={745} phone={[24, 77]} size={27} weight={2} />
+      <KoiSpot x={1636} y={290} phone={[30, 93]} size={27} weight={2} />
     </div>
   )
 }

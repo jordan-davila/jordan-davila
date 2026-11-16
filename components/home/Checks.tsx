@@ -3,6 +3,7 @@ import { InkPlate } from '@/components/Plate'
 import { KanjiTitle } from '@/components/jp/KanjiTitle'
 import { Label } from '@/components/ui/Label'
 import { checks } from '@/content/record'
+import { KoiSpot } from './KoiSpot'
 import { placement, type Placement } from './placement'
 
 type Stone = { y: number; left: number; right: number }
@@ -25,8 +26,6 @@ const CHECKS = {
   stampY: 610,
   stampW: 104,
   tickW: 50,
-  anchorX: 420,
-  anchorY: 800,
   stones: [
     { y: 1244, left: 129, right: 879 },
     { y: 980, left: 188, right: 788 },
@@ -53,7 +52,7 @@ export function Checks() {
   return (
     <div className="home-panel checks" style={placement(map)}>
       <div className="home-checks__heading">
-        <Label as="h2">What I check</Label>
+        <Label as="h2" avoid>What I check</Label>
         <KanjiTitle title="checks" />
       </div>
       <ol className="home-checks__list">
@@ -75,7 +74,7 @@ export function Checks() {
               })}
             >
               <span className="check-label__rule" aria-hidden="true" />
-              <div className="check-label__copy" data-home-text="">
+              <div className="check-label__copy" data-koi-avoid="">
                 <span className="check-label__id"><InkPlate plate={`mark-tick-${i % 3 + 1}`} tone="vermilion" className="check-label__tick" /><Label soft>{check.id}</Label></span>
                 <h3 className="t-lead">{check.area}</h3>
                 <p className="t-body stone">{check.means}</p>
@@ -90,12 +89,7 @@ export function Checks() {
         ))}
       </div>
       <InkPlate plate="stamp-inspected" rotate={5} tone="vermilion" className="home-checks__stamp" />
-      <div
-        className="koi-anchor home-anchor"
-        data-koi-anchor=""
-        data-koi-size="26"
-        aria-hidden="true"
-      />
+      <KoiSpot x={776} y={108} phone={[36, 14]} size={26} />
     </div>
   )
 }
