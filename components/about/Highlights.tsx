@@ -11,7 +11,7 @@ export function Highlights() {
     <Section id="highlights" title="Highlights">
       <ul className="highlight-rows">
         {highlights.map((highlight, index) => (
-          <li key={highlight}><KanjiNumber value={index + 1} /><p className="t-lead">{highlight}</p></li>
+          <li key={highlight} data-koi-avoid=""><KanjiNumber value={index + 1} /><p className="t-lead" data-koi-avoid="">{highlight}</p></li>
         ))}
       </ul>
     </Section>

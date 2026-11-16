@@ -1,4 +1,7 @@
+import { ProjectRows } from '@/components/work/ProjectRows'
 import { Reveal } from '@/components/page/Reveal'
+import { PageSection } from '@/components/page/PageSection'
+import { ArrowLink } from '@/components/ui/ArrowLink'
 import { ProjectDoor } from '@/components/work/ProjectDoor'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -46,24 +49,27 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <article data-tier={project.tier} className="page inner-page project">
       <ProjectHeader project={project} total={projects.length} />
-      {media[0] ? <ProjectDoor index={project.index} item={media[0]} alt={alts[0] ?? project.name} /> : null}
+      <div className="project-facts grid-12"><ProjectResources project={project} note={project.category === 'diageo' ? diageoNote : null} /></div>
+      <section className="project-live" aria-label="Project links and recording">
+        {media[0] ? <><h2 className="project-live__label t-name" data-koi-avoid="">The site, recorded</h2><ProjectDoor index={project.index} item={media[0]} alt={alts[0] ?? project.name} /></> : null}
+        {project.links.length ? <div className="project-live__links" data-koi-avoid=""><h2 className="label">Links</h2><ul className="out-links">{project.links.map((link) => <li key={link.href}><ArrowLink href={link.href} direction="out">{link.label}</ArrowLink></li>)}</ul></div> : null}
+        {project.media.kind === 'clip' ? <p className="project-live__recording label" data-koi-avoid=""><a href={project.media.clip}>The full recording of {project.name} (MP4)</a></p> : null}
+      </section>
       <div className="project__body grid-12">
-        <ProjectResources project={project} note={project.category === 'diageo' ? diageoNote : null} />
         <Reveal className="project__copy">
         {project.tier === 'case' && project.study ? (
-          <CaseStudy study={project.study} />
+          <CaseStudy study={project.study} passed={project.slug === 'zacapa-rum'} />
         ) : project.tier === 'story' && project.story ? (
           <Story story={project.story} />
         ) : (
           <Entry project={project} />
         )}
-        <ProjectMedia
-          title={project.name}
-          stills={stills}
-          recording={project.media.kind === 'clip' ? project.media.clip : null}
-        />
+        {project.tier !== 'entry' && project.record.length ? <PageSection id="record" title="On record" headingClass="t-name"><ProjectRows items={project.record} /></PageSection> : null}
         </Reveal>
       </div>
+      <div className="project-stills grid-12"><ProjectMedia
+          stills={stills}
+        /></div>
       <NextProject project={next} />
     </article>
   )

@@ -7,7 +7,7 @@ export function Introduction() {
   return (
     <PageHead heading="Find what your website leaks, blocks or misses, before someone else does." label="Website audits" title="audits" caption="auditsFull">
       <div className="page-hero__lead">
-        <p className="t-lead">
+        <p className="t-lead" data-koi-avoid="">
           I build websites for Diageo&apos;s brands under their legal, accessibility and
           claims-review rules. I check other businesses&apos; sites the same way.
         </p>

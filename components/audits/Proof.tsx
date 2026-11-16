@@ -6,23 +6,23 @@ import { CircleArrow } from '@/components/ui/CircleArrow'
 export function Proof() {
   return (
     <section aria-labelledby="audit-proof" className="wall grid-12">
-      <h2 id="audit-proof" className="wall__label label"><KanjiNumber className="band-number" value={4} />
+      <h2 id="audit-proof" className="wall__label label" data-koi-avoid=""><KanjiNumber className="band-number" value={4} />
         Proof
       </h2>
       <ul className="out-links wall__text">
-        <li>
+        <li data-koi-avoid="">
           <Link href="/work/site-audits" prefetch={false}>
             <span>Site Audits</span>
             <CircleArrow />
           </Link>
         </li>
-        <li>
+        <li data-koi-avoid="">
           <Link href="/work/zacapa-rum" prefetch={false}>
             <span>Zacapa Rum</span>
             <CircleArrow />
           </Link>
         </li>
-        <li>
+        <li data-koi-avoid="">
           <Link href="/work/smirnoff" prefetch={false}>
             <span>Smirnoff</span>
             <CircleArrow />

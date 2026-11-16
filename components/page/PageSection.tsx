@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
 
-type Props = { id: string; title: string; children: ReactNode; number?: number }
+type Props = { id: string; title: string; children: ReactNode; number?: number; headingClass?: string }
 
 /** A numbered editorial band without a stacking context around its contents. */
-export function PageSection({ id, title, children, number }: Props) {
+export function PageSection({ id, title, children, number, headingClass = 'label' }: Props) {
   return <section aria-labelledby={id} className="wall grid-12">
-    <h2 id={id} className="wall__label label">{number ? <KanjiNumber value={number} /> : null}{title}</h2>
-    <div className="wall__text">{children}</div>
+    <h2 id={id} className={`wall__label ${headingClass}`} data-koi-avoid="">{number ? <KanjiNumber value={number} /> : null}{title}</h2>
+    <div className="wall__text" data-koi-avoid="">{children}</div>
   </section>
 }

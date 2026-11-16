@@ -7,13 +7,13 @@ export function Education() {
     <Section id="education" title="Education">
       <ul className="rows">
         {education.map((entry) => (
-          <li key={entry.school} className="rows__item">
-            <h3 className="rows__title">{entry.school}</h3>
-            <p className="rows__body">
+          <li key={entry.school} className="rows__item" data-koi-avoid="">
+            <h3 className="rows__title" data-koi-avoid="">{entry.school}</h3>
+            <p className="rows__body" data-koi-avoid="">
               {entry.study}
               <span className="stone"> · {entry.place}</span>
             </p>
-            <p className="rows__meta label stone">{entry.when}</p>
+            <p className="rows__meta label stone" data-koi-avoid="">{entry.when}</p>
           </li>
         ))}
       </ul>

@@ -1,3 +1,4 @@
+import { ProjectRows } from './ProjectRows'
 import { PageSection as Section } from '@/components/page/PageSection'
 import type { Project } from '@/content/types'
 
@@ -6,19 +7,13 @@ export function Entry({ project }: { project: Project }) {
   const record = project.record.filter((paragraph) => paragraph !== project.what)
   return (
     <>
-      <Section id="overview" title="Overview">
-        <p className="lead">{project.what}</p>
-        {record.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
+      <Section headingClass="t-name" id="overview" title="Overview" number={1}>
+        <p className="lead" data-koi-avoid="">{project.what}</p>
+        <ProjectRows items={record} />
       </Section>
       {project.built.length ? (
-        <Section id="built" title="What I built">
-          <ul className="dash-list">
-            {project.built.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+        <Section headingClass="t-name" id="built" title="What I built" number={2}>
+          <ProjectRows items={project.built} />
         </Section>
       ) : null}
     </>

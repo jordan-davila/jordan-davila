@@ -6,7 +6,7 @@ import { person } from '@/content/person'
 export function Contact() {
   return (
     <footer className="closing grid-12">
-      <h2 className="closing__title"><KanjiNumber className="band-number" value={5} />Book 15 minutes</h2>
+      <h2 className="closing__title" data-koi-avoid=""><KanjiNumber className="band-number" value={5} />Book 15 minutes</h2>
       <div className="closing__body">
         <div className="actions">
           <BookButton large />
@@ -14,7 +14,7 @@ export function Contact() {
             {person.email}
           </a>
         </div>
-        <p className="label stone">No legal advice.</p>
+        <p className="label stone" data-koi-avoid="">No legal advice.</p>
       </div>
     </footer>
   )

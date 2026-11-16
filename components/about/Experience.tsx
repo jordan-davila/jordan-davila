@@ -10,13 +10,13 @@ export function Experience() {
     <Section id="experience" title="Experience">
       <ol className="rows">
         {experience.map((entry) => (
-          <li key={entry.where + entry.when} className="rows__item">
-            <h3 className="rows__title">{entry.where}</h3>
-            <p className="rows__body">
+          <li key={entry.where + entry.when} className="rows__item" data-koi-avoid="">
+            <h3 className="rows__title" data-koi-avoid="">{entry.where}</h3>
+            <p className="rows__body" data-koi-avoid="">
               {entry.role}
               <span className="stone"> · {entry.place}</span>
             </p>
-            <p className="rows__meta label stone">{entry.when}</p>
+            <p className="rows__meta label stone" data-koi-avoid="">{entry.when}</p>
           </li>
         ))}
       </ol>

@@ -5,7 +5,7 @@ import { aiPractice } from '@/content/record'
 export function AIPractice() {
   return (
     <Section id="ai-practice" title="How I work with AI">
-      <p className="lead">{aiPractice}</p>
+      <p className="lead" data-koi-avoid="">{aiPractice}</p>
     </Section>
   )
 }

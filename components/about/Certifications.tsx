@@ -7,9 +7,9 @@ export function Certifications() {
     <Section id="certifications" title="Certifications">
       <ul className="rows">
         {certifications.map((certification) => (
-          <li key={certification.name} className="rows__item">
-            <p className="rows__title">{certification.name}</p>
-            <p className="rows__meta label stone">{certification.when}</p>
+          <li key={certification.name} className="rows__item" data-koi-avoid="">
+            <p className="rows__title" data-koi-avoid="">{certification.name}</p>
+            <p className="rows__meta label stone" data-koi-avoid="">{certification.when}</p>
           </li>
         ))}
       </ul>

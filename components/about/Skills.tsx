@@ -8,8 +8,8 @@ export function Skills() {
       <dl className="pairs">
         {skills.map((skill) => (
           <div key={skill.group} className="pairs__row">
-            <dt className="label stone">{skill.group}</dt>
-            <dd>{skill.items.join(', ')}</dd>
+            <dt className="label stone" data-koi-avoid="">{skill.group}</dt>
+            <dd data-koi-avoid="">{skill.items.join(', ')}</dd>
           </div>
         ))}
       </dl>
