@@ -1,0 +1,7 @@
+engine/
+tools/
+public/
+.venv/
+.next*/
+node_modules/
+pnpm-lock.yaml

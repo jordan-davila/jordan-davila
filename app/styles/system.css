@@ -1,0 +1,990 @@
+/* System: tokens, type roles, grid, rules, links, the Japanese components, the frame, the chrome and the sheet. */
+
+/* ---------- Tokens ---------- */
+
+:root {
+  --fg: var(--color-ink);
+  --fg-soft: var(--color-stone);
+  --rule: var(--color-hair);
+  --rule-strong: rgb(14 14 15 / 0.42);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --scale: var(--ui-text-scale, 1);
+
+  --gutter: calc(20 * var(--uw));
+  --grid-gap: calc(12 * var(--uw));
+
+  /* Type roles: a rem share that survives zoom plus a share of the canvas. Sizes in comments are at 390. */
+  --t-label: calc((0.4375rem + 4 * var(--uw)) * var(--scale)); /* 11 */
+  --t-body: calc((0.5rem + 7.5 * var(--uw)) * var(--scale)); /* 15.5 */
+  --t-lead: calc((0.75rem + 10 * var(--uw)) * var(--scale)); /* 22 */
+  --t-name: calc((0.875rem + 11 * var(--uw)) * var(--scale)); /* 25 */
+  --t-standfirst: calc((1rem + 15 * var(--uw)) * var(--scale)); /* 31 */
+  --t-title: calc((1.25rem + 26 * var(--uw)) * var(--scale)); /* 46 */
+
+  /* Giant kanji by character count. */
+  --kanji-1: calc(214 * var(--uw));
+  --kanji-2: calc(140 * var(--uw));
+  --kanji-3: calc(112 * var(--uw));
+  --kanji-4: calc(100 * var(--uw));
+  --kanji-5: calc(86 * var(--uw));
+  --kanji-6: calc(78 * var(--uw));
+
+  /* The tall frame. */
+  --frame-w: calc(165 * var(--uw));
+  --frame-h: calc(396 * var(--uw));
+  --frame-w-open: var(--frame-w);
+}
+
+@media (width >= 64rem) and (height >= 36rem) {
+  :root {
+    --gutter: calc(32 * var(--uw));
+    --grid-gap: calc(24 * var(--uw));
+
+    /* Sizes in comments are at 1440. */
+    --t-label: calc((0.4375rem + 4 * var(--uw)) * var(--scale)); /* 11 */
+      --t-body: calc((0.5rem + 7 * var(--uw)) * var(--scale)); /* 15 */
+      --t-lead: calc((0.75rem + 18 * var(--uw)) * var(--scale)); /* 30 */
+    --t-name: calc((0.875rem + 26 * var(--uw)) * var(--scale)); /* 40 */
+    --t-standfirst: calc((1rem + 32 * var(--uw)) * var(--scale)); /* 48 */
+    --t-title: calc((1.5rem + 60 * var(--uw)) * var(--scale)); /* 84 */
+
+    /* Plate widths: a brushed character fills about 83% of its cell, so these give 55vh, 32vh, 22vh, 17vh and less. */
+    --kanji-1: min(calc(600 * var(--uh)), calc(590 * var(--uw)));
+    --kanji-2: min(calc(344 * var(--uh)), calc(344 * var(--uw)));
+    --kanji-3: min(calc(240 * var(--uh)), calc(226 * var(--uw)));
+    --kanji-4: min(calc(176 * var(--uh)), calc(170 * var(--uw)));
+    --kanji-5: min(calc(146 * var(--uh)), calc(138 * var(--uw)));
+    --kanji-6: min(calc(124 * var(--uh)), calc(118 * var(--uw)));
+
+    --frame-w: calc(187 * var(--uw)); /* 13vw */
+    --frame-h: calc(600 * var(--uh)); /* 66.7vh */
+    --frame-w-open: calc(432 * var(--uw)); /* 30vw */
+  }
+}
+
+/* Night: any block that sets this attribute flips its type to paper on ink. */
+[data-tone='night'] {
+  --fg: var(--color-night-paper);
+  --fg-soft: var(--color-night-stone);
+  --rule: var(--color-night-hair);
+  --rule-strong: rgb(244 244 242 / 0.5);
+  color: var(--fg);
+}
+
+/* ---------- Type roles ---------- */
+
+.label,
+.t-label {
+  font-family: var(--font-text);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.t-body {
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+  max-width: 62ch;
+}
+
+.t-lead,
+.t-name,
+.t-standfirst,
+.t-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+}
+
+.t-lead {
+  font-size: var(--t-lead);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.t-name {
+  font-size: var(--t-name);
+}
+
+.t-standfirst {
+  font-size: var(--t-standfirst);
+}
+
+.t-title {
+  font-size: var(--t-title);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+/* The one word of emphasis in a display line. */
+.t-em {
+  font-style: italic;
+  font-weight: 300;
+}
+
+.stone {
+  color: var(--fg-soft);
+}
+
+.red {
+  color: var(--color-vermilion-text);
+}
+
+/* ---------- Grid and rules ---------- */
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  padding-inline: var(--gutter);
+}
+
+.rule {
+  display: block;
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--rule);
+}
+
+.rule-v {
+  display: block;
+  width: 1px;
+  align-self: stretch;
+  background: var(--rule);
+}
+
+/* ---------- Dot, seal ---------- */
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--color-vermilion);
+}
+
+.dot--ring {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-vermilion);
+}
+
+.dot--large {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+.seal {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-vermilion);
+}
+
+/* ---------- Links and buttons ---------- */
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--rule-strong);
+  transition: text-decoration-color 0.3s ease;
+}
+
+.link:hover {
+  text-decoration-color: var(--color-vermilion);
+}
+
+.arrow-link {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 1.1em;
+  color: var(--fg);
+}
+
+.arrow-link__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 1em;
+  padding-block: 0.15em;
+}
+
+.arrow-link__label {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  padding-bottom: 0.35em;
+  transition: background-size 0.5s var(--ease);
+}
+
+.arrow-link__arrow {
+  flex: none;
+  width: 2.75rem;
+  height: 0.625rem;
+  margin-bottom: 0.35em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  transition: transform 0.5s var(--ease);
+}
+
+.arrow-link[data-direction='down'] .arrow-link__arrow {
+  width: 0.625rem;
+  height: 2.75rem;
+}
+
+.arrow-link[data-direction='out'] .arrow-link__arrow {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+@media (hover: hover) {
+  .arrow-link:hover .arrow-link__label {
+    background-size: 100% 1px;
+  }
+
+  .arrow-link:hover .arrow-link__arrow {
+    transform: translateX(0.5rem);
+  }
+
+  .arrow-link[data-direction='down']:hover .arrow-link__arrow {
+    transform: translateY(0.5rem);
+  }
+
+  .arrow-link[data-direction='out']:hover .arrow-link__arrow {
+    transform: translate(0.2rem, -0.2rem);
+  }
+}
+
+.book {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--fg);
+}
+
+.book__dot {
+  position: relative;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--color-vermilion);
+  transition: transform 0.5s var(--ease);
+}
+
+.book__dot::after {
+  content: '';
+  position: absolute;
+  inset: -0.4rem;
+  border: 1px solid var(--color-vermilion);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.4s ease;
+}
+
+.book--large .book__dot {
+  width: min(calc(56 * var(--uh)), 3.5rem);
+  height: min(calc(56 * var(--uh)), 3.5rem);
+}
+
+.book--large .book__dot::after {
+  inset: -0.75rem;
+}
+
+.book__text {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+
+@media (hover: hover) {
+  .book:hover .book__dot {
+    transform: scale(1.12);
+  }
+
+  .book:hover .book__dot::after {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.book:focus-visible .book__dot::after {
+  opacity: 1;
+  transform: none;
+}
+
+.kanji-title {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  --kanji-size: var(--kanji-2);
+}
+
+.kanji-title[data-caption-side='right'] {
+  flex-direction: row;
+}
+
+.kanji-title[data-caption-align='end'] {
+  align-items: flex-end;
+}
+
+.kanji-title[data-count='1'] {
+  --kanji-size: var(--kanji-1);
+}
+
+.kanji-title[data-count='3'] {
+  --kanji-size: var(--kanji-3);
+}
+
+.kanji-title[data-count='4'] {
+  --kanji-size: var(--kanji-4);
+}
+
+.kanji-title[data-count='5'] {
+  --kanji-size: var(--kanji-5);
+}
+
+.kanji-title[data-count='6'] {
+  --kanji-size: var(--kanji-6);
+}
+
+.kanji-title__glyphs { display: block; flex: none; width: var(--kanji-size); height: auto; }
+
+.kanji-title__caption {
+  flex: none;
+  margin-right: calc(4 * var(--uw));
+  --cell-fit: 20;
+}
+
+.kanji-title[data-caption-side='right'] .kanji-title__caption {
+  margin: 0 0 0 calc(4 * var(--uw));
+}
+
+.kanji-number { display: inline-block; flex: none; line-height: 1; }
+
+/* ---------- The tall frame ---------- */
+
+.frame {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  transition: width 0.5s var(--ease);
+}
+
+.frame:focus-visible {
+  outline-offset: 0.5rem;
+}
+
+.frame__clip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* The frame hangs like a scroll: a rod above and below, a hair of paper edge at the sides. */
+.frame::before,
+.frame::after {
+  content: '';
+  position: absolute;
+  left: calc(-7 * var(--uw));
+  right: calc(-7 * var(--uw));
+  height: 2px;
+  background: var(--fg);
+  pointer-events: none;
+}
+
+.frame::before {
+  top: 0;
+}
+
+.frame::after {
+  bottom: 0;
+}
+
+.frame__clip {
+  box-shadow: inset 1px 0 0 var(--rule), inset -1px 0 0 var(--rule);
+}
+
+.frame__dot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: -0.3125rem 0 0 -0.3125rem;
+  border-radius: 50%;
+  background: var(--color-vermilion);
+  opacity: 0;
+  transform: translateY(-1.5rem) scale(0.4);
+  transition:
+    transform 0.3s ease-in,
+    opacity 0.2s ease;
+}
+
+.frame[data-open] {
+  width: var(--frame-w-open);
+}
+
+.frame[data-open] .frame__dot {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 0.12s,
+    opacity 0.2s ease 0.12s;
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: calc(22 * var(--uh)) var(--gutter) 0;
+  pointer-events: none;
+  transition: transform 0.6s var(--ease);
+}
+
+.site-header[data-hidden] {
+  transform: translateY(-110%);
+}
+
+.site-header__half {
+  pointer-events: auto;
+}
+
+.wordmark,
+.nav__link,
+.menu-toggle {
+  transition: color 0.5s ease;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--fg);
+}
+
+.wordmark__name {
+  letter-spacing: 0.3em;
+}
+
+.wordmark .seal {
+  transition: transform 0.6s var(--ease);
+}
+
+@media (hover: hover) {
+  .wordmark:hover .seal {
+    transform: rotate(-8deg) scale(1.05);
+  }
+}
+
+.nav {
+  display: none;
+}
+
+.nav__list {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(52 * var(--uw));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__link {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  row-gap: 0.7rem;
+  padding: 1.05rem 0.25rem 0.25rem;
+  color: var(--fg);
+}
+
+.nav__ja {
+  font-size: calc((0.5rem + 6 * var(--uw)) * var(--scale));
+  line-height: 1;
+  letter-spacing: 0.2em;
+  color: var(--fg);
+  transition:
+    color 0.4s ease,
+    transform 0.5s var(--ease),
+    opacity 0.4s ease;
+}
+
+.nav__dot {
+  position: absolute;
+  top: 0.25rem;
+  left: 50%;
+  width: 0.375rem;
+  height: 0.375rem;
+  margin-left: -0.1875rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--color-vermilion);
+  opacity: 0;
+  transform: translateY(-0.4rem);
+  transition:
+    transform 0.45s var(--ease),
+    opacity 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.nav__link[aria-current='page'] .nav__dot {
+  background: var(--color-vermilion);
+  opacity: 1;
+  transform: none;
+}
+
+.nav__link[aria-current='page'] .nav__ja {
+  color: var(--fg);
+}
+
+@media (hover: hover) {
+  .nav__link:hover .nav__dot {
+    opacity: 1;
+    transform: none;
+  }
+
+  .nav__link:hover .nav__ja {
+    color: var(--fg);
+    transform: translateY(0.25rem);
+  }
+}
+
+/* Past the first screen of a vertical page the hanging lines retract, so only the small row stays over the text. */
+.site-header[data-compact] .nav__ja {
+  opacity: 0;
+  transform: translateY(-0.4rem);
+  pointer-events: none;
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  color: var(--fg);
+}
+
+@media (width >= 64rem) {
+  .nav {
+    display: block;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+}
+
+/* ---------- Phone menu ---------- */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: calc(22 * var(--uh)) var(--gutter) calc(28 * var(--uh));
+  border: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  pointer-events: auto;
+  overflow: hidden auto;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 0.6s var(--ease),
+    display 0.6s allow-discrete,
+    overlay 0.6s allow-discrete;
+}
+
+.menu::backdrop {
+  background: none;
+}
+
+.menu[open] {
+  display: flex;
+  flex-direction: column;
+  clip-path: inset(0);
+}
+
+@starting-style {
+  .menu[open] {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+.menu__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.menu > nav {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+.menu__list {
+  display: grid;
+  gap: calc(26 * var(--uh));
+  margin: 0;
+  padding: calc(40 * var(--uh)) 0;
+  list-style: none;
+}
+
+.menu__link {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block: 0.25rem;
+}
+
+.menu__en {
+  font-family: var(--font-display);
+  font-size: calc((1.5rem + 28 * var(--uw)) * var(--scale));
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.menu__ja {
+  padding-top: 0.5rem;
+  line-height: 1;
+  color: var(--color-stone);
+}
+
+.menu__link[aria-current='page'] .menu__en::after {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-vermilion);
+  vertical-align: 0.55em;
+}
+
+.menu__item {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition:
+    opacity 0.5s ease,
+    transform 0.7s var(--ease);
+}
+
+.menu[open] .menu__item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.12s + var(--n) * 0.06s);
+}
+
+@starting-style {
+  .menu[open] .menu__item {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+.menu__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-hair);
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  padding: 1.5rem var(--gutter) 1.75rem;
+  border-top: 1px solid var(--rule);
+  color: var(--fg);
+}
+
+.site-footer__mark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+}
+
+.site-footer__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__list a {
+  display: inline-block;
+  padding-block: 0.35rem;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: background-size 0.5s var(--ease);
+}
+
+@media (hover: hover) {
+  .site-footer__list a:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* ---------- The sheet ---------- */
+
+/* Stacked (phone, portrait, short windows): one column, each painting cell under its own panel. */
+.sheet-run {
+  position: relative;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 640px;
+  margin-inline: auto;
+  overflow-x: clip;
+}
+
+/* The koi swims above the paper and the paintings and under the type and the frames. */
+.sheet__koi,
+.koi-under {
+  z-index: 1;
+}
+
+.sheet__track {
+  display: contents;
+}
+
+.sheet__cell,
+.panel {
+  position: relative;
+  grid-column: 1;
+  grid-row: var(--i);
+  min-width: 0;
+}
+
+.sheet__cell {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.panel {
+  z-index: 2;
+  color: var(--fg);
+}
+
+.sheet__cell[data-tone='night'] {
+  background: var(--color-night);
+}
+
+.sheet-progress {
+  display: none;
+}
+
+/* Sideways: the sheet sticks for the length of the track, and both tracks take the same translateX. */
+@media (width >= 64rem) and (height >= 36rem) {
+  .sheet-run {
+    height: calc(100svh + var(--sheet-travel, calc((var(--sheet-total) - 100) * 1vw)));
+  }
+
+  .sheet {
+    position: sticky;
+    top: 0;
+    display: block;
+    max-width: none;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  .sheet__track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .sheet__track--under {
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .sheet__track--over {
+    z-index: 2;
+  }
+
+  .sheet__cell,
+  .panel {
+    flex: none;
+    width: calc(var(--w) * 1vw);
+    height: 100%;
+  }
+
+  .sheet-progress {
+    position: absolute;
+    left: var(--gutter);
+    bottom: calc(30 * var(--uh));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--fg);
+    pointer-events: none;
+    transition: color 0.6s ease;
+  }
+
+  .sheet-progress__count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+    min-width: 3.4em;
+    font-family: var(--font-text);
+    font-size: calc((0.5rem + 8 * var(--uw)) * var(--scale));
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .sheet-progress__slash {
+    width: 1px;
+    height: 1.1em;
+    background: var(--rule-strong);
+    transform: rotate(24deg) translateY(0.12em);
+  }
+
+  .sheet-progress__total {
+    color: var(--fg-soft);
+  }
+
+  .sheet-progress__line {
+    position: relative;
+    width: calc(168 * var(--uw));
+    height: 1px;
+    background: var(--rule-strong);
+  }
+
+  .sheet-progress__tick {
+    position: absolute;
+    top: -2px;
+    width: 1px;
+    height: 5px;
+    background: var(--rule-strong);
+  }
+
+  .sheet-progress__dot {
+    position: absolute;
+    top: -0.1875rem;
+    left: -0.1875rem;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-vermilion);
+    will-change: transform;
+  }
+
+  .sheet-progress__name {
+    color: var(--fg-soft);
+  }
+}
+
+/* ---------- The feeding cursor ---------- */
+
+.feed-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.75rem 0 0 -0.75rem;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+
+.feed-cursor::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-vermilion);
+  border-radius: 50%;
+  transform: scale(0.6);
+  transition:
+    transform 0.45s var(--ease),
+    background-color 0.2s ease;
+}
+
+.feed-cursor[data-on] {
+  opacity: 1;
+}
+
+.feed-cursor[data-on]::before {
+  transform: none;
+}
+
+.feed-cursor[data-pressed]::before {
+  background: var(--color-vermilion);
+  transform: scale(0.42);
+}
+
+html[data-koi='off'] .feed-cursor {
+  display: none;
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .feed-cursor {
+    display: none;
+  }
+}
+
+/* Baked inscriptions and media are geometry, not live typography. */
+.inscription { display: block; flex: none; width: calc(var(--cell-fit, var(--cell)) * var(--cols) * var(--uw)); height: auto; max-width: 100%; }
+.frame__painting { display: block; width: 100%; height: 100%; }
+.book { position: relative; }
+.book__circle { position: absolute; left: 50%; top: 50%; width: 136%; translate: -50% -50%; pointer-events: none; }
+.sheet-progress [hidden] { display: none; }
+.site-footer__mark { align-items: center; }
+
+
+/* The phone dialog is in the browser's top layer, above the page canvas. */
+html[data-ink='on'] .menu[open] .ink-plate__img { display: block; }
+
+/* Without the stage, plates in a control that sits over the night are turned to paper white here. */
+:is(.site-header, .sheet-progress) [data-tone='night'] .ink-plate__img,
+.sheet-progress[data-tone='night'] .ink-plate__img { filter: invert(1); }

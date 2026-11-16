@@ -1,0 +1,133 @@
+// GLSL for ink plates. Positions are CSS pixels of the canvas, y down. Paper noise is fixed to the page (space pixels).
+import { COMMON } from '@/lib/koi/shaders'
+
+/** A plate quad at its DOM box, turned about the box centre. vL is the unturned position inside the box. */
+export const PLATE_VS = /* glsl */ `#version 300 es
+${COMMON}
+uniform vec4 uBox;
+uniform vec2 uRot;
+out vec2 vL;
+out vec2 vP;
+void main() {
+  vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1));
+  vec2 l = c * uBox.zw, d = l - uBox.zw * 0.5;
+  vec2 p = uBox.xy + uBox.zw * 0.5 + vec2(d.x * uRot.x - d.y * uRot.y, d.x * uRot.y + d.y * uRot.x);
+  vL = l; vP = p;
+  gl_Position = clipOf(p);
+}`
+
+/** The reveal: progress against the arrival map with a ragged, pooled, drying front. Ink plates and media plates. */
+export const PLATE_FS = /* glsl */ `#version 300 es
+${COMMON}
+uniform sampler2D uInk;
+uniform sampler2D uArrival;
+uniform sampler2D uMedia;
+uniform vec4 uImg;     // the plate image inside the box: x, y, w, h
+uniform vec4 uMediaR;  // the media inside the box: x, y, w, h
+uniform vec2 uSize;    // box size
+uniform vec2 uInner;   // box size as the plate sees it: sides swapped by a quarter turn
+uniform mat2 uTurn;    // box to plate, for quarter turns made inside the box
+uniform vec2 uFlip;
+uniform float uP;      // progress 0..1
+uniform float uWet;    // 1 while the progress is moving, falls to 0 at rest
+uniform float uLive;   // 0 when settled: the plate as baked
+uniform vec4 uFront;   // soft, ragged, pool, fresh
+uniform vec4 uBloom;   // halo, halo reach, blur while fresh, dry length
+uniform vec4 uGrain;   // noise weights blot, fibre, tooth, and granulation
+uniform vec4 uTone;    // density, vermilion, is the night ground, write coverage only
+uniform vec3 uKind;    // media plate, deckle of the box edge in pixels (0 for none), blur of the arrival map
+in vec2 vL;
+in vec2 vP;
+out vec4 frag;
+
+const vec3 WET = vec3(0.40, 0.45, 0.55);
+const vec3 WATER = vec3(0.33, 0.37, 0.45);
+
+// Fibres of the sheet: long curved hairs lying every way, three stretched noises on a slowly bent sheet.
+float fibres(vec2 q) {
+  const mat2 A = mat2(0.966, 0.259, -0.259, 0.966);
+  const mat2 B = mat2(0.174, 0.985, -0.985, 0.174);
+  const mat2 C = mat2(-0.766, 0.643, -0.643, -0.766);
+  const vec2 s = vec2(0.013, 0.36);
+  vec2 w = q + vec2(vnoise(q * 0.0057 + 2.7), vnoise(q * 0.0057 + 13.1)) * 90.0;
+  return (vnoise((A * w) * s) + vnoise((B * w) * s + 17.3) + vnoise((C * w) * s + 41.9)) * 0.3333;
+}
+
+void main() {
+  vec2 at = uTurn * (vL - 0.5 * uSize) + 0.5 * uInner;
+  vec2 uv = (at - uImg.xy) / uImg.zw;
+  vec2 border = min(uv, 1.0 - uv) * uImg.zw;
+  float clip = clamp(min(border.x, border.y) + 0.5, 0.0, 1.0);
+  if (clip <= 0.0) discard;
+  vec2 suv = mix(uv, 1.0 - uv, uFlip);
+  vec2 q = vP - uOrigin;
+  float media = uKind.x;
+
+  float inked = 1.0, pool = 0.0, fresh = 0.0, halo = 0.0, tooth = 0.5;
+  if (uLive > 0.5 || uKind.y > 0.0) tooth = vnoise(q * 1.15) * 0.6 + vnoise(q * 0.47 + 11.3) * 0.4;
+  if (uLive > 0.5) {
+    float soft = uFront.x, rag = uFront.y, dry = uBloom.w;
+    float blot = vnoise(q * 0.011) * 0.42 + vnoise(q * 0.027 + 5.1) * 0.28 + vnoise(q * 0.071 + 9.7) * 0.18 + vnoise(q * 0.19 + 3.3) * 0.12;
+    float n = (blot - 0.5) * uGrain.x + (fibres(q) - 0.5) * 1.7 * uGrain.y + (tooth - 0.5) * uGrain.z;
+    // The whole map is used: nothing is inked at 0, and at 1 even the last pixel has dried.
+    float lead = rag * 0.5 + soft, tail = rag * 0.5 + dry;
+    float age = uP * (1.0 + lead + tail) - lead - texture(uArrival, suv, uKind.z).r - n * rag;
+    inked = smoothstep(-soft, soft, age);
+    // Ink gathers unevenly along the wet edge: the pooled band swells and thins with the paper.
+    pool = smoothstep(-soft * 0.6, soft * 1.1, age) * (1.0 - smoothstep(soft * 1.1, soft * 1.1 + dry * 0.3, age)) * clamp(1.0 + n * 1.5, 0.35, 1.0);
+    fresh = 1.0 - smoothstep(dry * 0.12, dry, age);
+    halo = smoothstep(-uBloom.y, 0.0, age) * (1.0 - inked) * smoothstep(0.0, 0.04, uP);
+  }
+  // Fresh ink is strongest while the progress moves and keeps a trace at rest.
+  float wetness = fresh * (0.45 + 0.55 * uWet);
+
+  vec3 col; float d; float h = 0.0;
+  if (media > 0.5) {
+    vec3 film = texture(uMedia, (at - uMediaR.xy) / uMediaR.zw).rgb;
+    // The picture arrives as ink: grey-blue and pale behind the front, its colour develops as it dries.
+    float luma = dot(film, vec3(0.299, 0.587, 0.114));
+    vec3 wash = mix(vec3(0.13, 0.15, 0.20), vec3(0.76, 0.78, 0.82), luma);
+    col = mix(film, wash, wetness * uFront.w);
+    col = mix(col, INK, pool * uFront.z);
+    col *= 1.0 - (tooth - 0.5) * uGrain.w * fresh;
+    d = inked * (1.0 - wetness * 0.16);
+    h = halo * uBloom.x;
+  } else {
+    vec4 tex = texture(uInk, suv, fresh * uBloom.z);
+    float dens = tex.a;
+    col = dens > 0.002 ? tex.rgb / dens : INK;
+    col = mix(col, VERMILION, uTone.y);
+    // Pale and bluer while fresh, darker where it pools at the wet edge, pigment caught in the paper's tooth.
+    float pale = wetness * uFront.w * (1.0 - pool);
+    d = dens * inked * (1.0 - pale);
+    d *= 1.0 - (tooth - 0.5) * uGrain.w * fresh * (1.0 - pool);
+    d = min(1.0, d * (1.0 + pool * uFront.z));
+    col = mix(col, WET, pale * 0.6);
+    col = mix(col, col * 0.55, pool * uFront.z * 0.6);
+    if (uBloom.x > 0.0 && halo > 0.0) h = halo * uBloom.x * smoothstep(0.02, 0.5, textureLod(uInk, suv, 4.0).a);
+  }
+
+  vec3 water = WATER;
+  if (uTone.z < 0.5) {
+    float night = nightAt(vP);
+    if (night > 0.0 && media < 0.5) {
+      // In the night dark ink turns paper white and keeps its steps of grey. Light ink and colour stay.
+      float luma = dot(col, vec3(0.299, 0.587, 0.114));
+      float chroma = max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b));
+      float lit = max(luma, mix(0.953, 0.5, smoothstep(0.05, 0.5, luma)));
+      col = mix(col, mix(NIGHT_INK * (lit / 0.953), col, smoothstep(0.16, 0.4, chroma)), night);
+    }
+    water = mix(WATER, NIGHT_INK, night);
+  }
+
+  // The edge of a cropped box (footage, a frame onto a painting) is never ruler straight.
+  if (uKind.y > 0.0) {
+    vec2 rim = min(vL, uSize - vL);
+    float deckle = (vnoise(q * 0.19 + 3.3) - 0.5) * 2.6 + (tooth - 0.5) * 1.8;
+    clip *= smoothstep(-0.7, 0.7, min(rim.x, rim.y) - (1.3 + deckle) * uKind.y);
+  }
+  d *= uTone.x * clip;
+  h *= uTone.x * clip * (1.0 - d);
+  if (uTone.w > 0.5) { frag = vec4(d + h); return; }
+  frag = vec4(col * d + water * h, d + h);
+}`

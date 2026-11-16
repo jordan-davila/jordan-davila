@@ -1,0 +1,21 @@
+Roobert: trial files in the /studio font library
+
+Foundry: Displaay Type Foundry
+Trial terms: https://displaay.net/trials (clause: https://displaay.net/about/licenses/trial/)
+Pitch use: yes. Clause: "The aforementioned internal non-commercial trial purposes, in particular sketching or presenting to a client."
+
+Source: Jordan's download, a befonts archive of the foundry's own trial files, 2026-10-20
+Archive: ~/Downloads/fonts/roobert-font-family.zip. befonts' own Befonts-License.txt was not kept.
+Files: 37 woff2 (2668 KB), converted from the archive's OTF/TTF with fontTools; befonts' -BF... file-name suffix removed.
+Variable fonts kept variable: RoobertTRIALVF.woff2 (wght 300-900, ital 0-11, MONO 0-100).
+
+Cut-down character set: none
+
+Embedded licence fields, quoted verbatim from the font files:
+
+Files (37): RoobertMonoTRIAL-Bold.woff2, RoobertMonoTRIAL-BoldItalic.woff2, RoobertMonoTRIAL-Heavy.woff2, RoobertMonoTRIAL-HeavyItalic.woff2, RoobertMonoTRIAL-Light.woff2, RoobertMonoTRIAL-LightItalic.woff2, RoobertMonoTRIAL-Medium.woff2, RoobertMonoTRIAL-MediumItalic.woff2, RoobertMonoTRIAL-Regular.woff2, RoobertMonoTRIAL-RegularItalic.woff2, RoobertMonoTRIAL-SemiBold.woff2, RoobertMonoTRIAL-SemiBoldItalic.woff2, RoobertSemiMonoTRIAL-Bold.woff2, RoobertSemiMonoTRIAL-BoldItalic.woff2, RoobertSemiMonoTRIAL-Heavy.woff2, RoobertSemiMonoTRIAL-HeavyItalic.woff2, RoobertSemiMonoTRIAL-Light.woff2, RoobertSemiMonoTRIAL-LightItalic.woff2, RoobertSemiMonoTRIAL-Medium.woff2, RoobertSemiMonoTRIAL-MediumItalic.woff2, RoobertSemiMonoTRIAL-Regular.woff2, RoobertSemiMonoTRIAL-RegularItalic.woff2, RoobertSemiMonoTRIAL-SemiBold.woff2, RoobertSemiMonoTRIAL-SemiBoldItalic.woff2, RoobertTRIAL-Bold.woff2, RoobertTRIAL-BoldItalic.woff2, RoobertTRIAL-Heavy.woff2, RoobertTRIAL-HeavyItalic.woff2, RoobertTRIAL-Light.woff2, RoobertTRIAL-LightItalic.woff2, RoobertTRIAL-Medium.woff2, RoobertTRIAL-MediumItalic.woff2, RoobertTRIAL-Regular.woff2, RoobertTRIAL-RegularItalic.woff2, RoobertTRIAL-SemiBold.woff2, RoobertTRIAL-SemiBoldItalic.woff2, RoobertTRIALVF.woff2
+  Name ID 0 (copyright): "Copyright © 2017-2024 by Displaay Type Foundry. All rights reserved."
+  Name ID 13 (licence description): "Using the fonts or the data within the font files in a legal manner means you should not modify, reassemble, rename, store on publicly accessible servers, redistribute, or sell them. Engaging in any prohibited activities with this typographic software may lead to legal action."
+  Name ID 14 (licence URL): "https://displaay.net/about/licenses/"
+
+Use: concept builds and client pitches only, as the trial terms above allow. A public site needs the client to buy the licence.

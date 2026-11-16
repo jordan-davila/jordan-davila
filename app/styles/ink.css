@@ -1,0 +1,296 @@
+/* Ink stage and plates: the plate box, its fallback image, the debug overlay and the lab. Owner: the ink engine agent. */
+
+/* A plate is an empty box. The stage paints it on the canvas (components/ink/InkPlate.tsx). */
+.ink-plate {
+  position: relative;
+  display: block;
+}
+
+/* The plain image of a plate. It is the default, so a page without JavaScript or WebGL misses nothing. A running
+   stage removes it. While the stage is still starting it waits, so a plate never shows inked and then blank. */
+.ink-plate__img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  animation: ink-fallback 1ms 2.5s both;
+}
+
+.ink-plate__img--mark {
+  background: var(--color-vermilion, #f73c3c);
+}
+
+/* A quarter turn happens inside the box, so the image takes the box's swapped sides. */
+.ink-plate:is([data-ink-rotate='90'], [data-ink-rotate='-90'], [data-ink-rotate='270']) {
+  container-type: size;
+}
+
+.ink-plate:is([data-ink-rotate='90'], [data-ink-rotate='-90'], [data-ink-rotate='270']) > .ink-plate__img {
+  inset: 50% auto auto 50%;
+  inline-size: 100cqb;
+  block-size: 100cqi;
+  translate: -50% -50%;
+}
+
+/* Plates that sit on a night ground: without the stage their ink has to be turned white here. */
+:is(.ink-on-night.ink-plate, .ink-on-night .ink-plate):not([data-ink-night]) > .ink-plate__img {
+  filter: invert(1);
+}
+
+@keyframes ink-fallback {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+
+html[data-ink='on'] .ink-plate__img {
+  display: none;
+  animation: none;
+}
+
+html[data-ink='off'] .ink-plate__img {
+  animation: none;
+  visibility: visible;
+}
+
+@media (scripting: none) {
+  .ink-plate__img {
+    animation: none;
+    visibility: visible;
+  }
+}
+
+/* The DOM media of a bleed plate stays in place for assistive tech and for the path without the stage. Like the
+   fallback image it waits while the stage starts, so the bare picture never shows before its bleed. */
+[data-ink-media] {
+  animation: ink-fallback-media 1ms 2.5s both;
+}
+
+@keyframes ink-fallback-media {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html[data-ink='on'] [data-ink-media] {
+  animation: none;
+  opacity: 0;
+}
+
+html[data-ink='off'] [data-ink-media] {
+  animation: none;
+}
+
+@media (scripting: none) {
+  [data-ink-media] {
+    animation: none;
+  }
+}
+
+/* ?debug=1: the stage writes each plate's id and progress onto its box. */
+[data-ink-debug] {
+  outline: 1px dashed rgb(200 40 30 / 0.7);
+}
+
+[data-ink-debug]::after {
+  content: attr(data-ink-debug);
+  position: absolute;
+  z-index: 9;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  padding: 1px 5px;
+  font: 500 10px/1.5 ui-monospace, monospace;
+  white-space: nowrap;
+  color: #c8281e;
+  background: rgb(250 250 250 / 0.88);
+}
+
+/* Lab (/ink-lab). Not linked, not indexed. */
+.ink-lab {
+  position: relative;
+  background: var(--color-paper, #fafafa);
+  color: var(--color-ink, #0e0e0f);
+}
+
+.ink-lab__pin {
+  position: relative;
+  block-size: 720vh;
+}
+
+.ink-lab__sheet {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100svh;
+  overflow: clip;
+}
+
+.ink-lab__track {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 618vw;
+  will-change: transform;
+}
+
+.ink-lab__stage {
+  z-index: 1;
+}
+
+.ink-lab__item {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  inline-size: var(--w, auto);
+  block-size: var(--h, auto);
+}
+
+.ink-lab[data-mode='stacked'] .ink-lab__pin {
+  block-size: auto;
+}
+
+.ink-lab[data-mode='stacked'] .ink-lab__sheet {
+  position: relative;
+  block-size: auto;
+}
+
+.ink-lab[data-mode='stacked'] .ink-lab__track {
+  position: relative;
+  inline-size: 100%;
+  block-size: 720svh;
+  will-change: auto;
+}
+
+.ink-lab[data-mode='stacked'] .ink-lab__item {
+  inset-inline-start: var(--px);
+  inset-block-start: var(--py);
+  inline-size: var(--pw, auto);
+  block-size: var(--ph, auto);
+}
+
+.ink-lab__anchor {
+  inline-size: 2px;
+  block-size: 2px;
+}
+
+.ink-lab__title {
+  margin: 0;
+  font: 300 clamp(3.5rem, 9vw, 9rem) / 0.9 var(--ff-display, serif);
+  letter-spacing: -0.03em;
+}
+
+.ink-lab__title em {
+  font-style: italic;
+}
+
+.ink-lab__note {
+  margin: 0;
+  max-inline-size: 30ch;
+  font: 500 11px/1.6 var(--ff-text, sans-serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #77777a;
+}
+
+.ink-lab__fill {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto !important;
+}
+
+.ink-lab__frame {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  inline-size: 13vw;
+  transition: inline-size 480ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.ink-lab__frame:is(:hover, :focus-visible, [aria-pressed='true']) {
+  inline-size: 30vw;
+}
+
+.ink-lab__frame:focus-visible {
+  outline: 2px solid var(--color-vermilion-text, #c8281e);
+  outline-offset: 4px;
+}
+
+.ink-lab[data-mode='stacked'] .ink-lab__frame {
+  inline-size: 34vw;
+}
+
+.ink-lab[data-mode='stacked'] .ink-lab__frame:is(:hover, :focus-visible, [aria-pressed='true']) {
+  inline-size: 76vw;
+  inset-inline-start: 16vw;
+}
+
+.ink-lab__film {
+  aspect-ratio: 16 / 10;
+}
+
+.ink-lab__film > :is(video, img) {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.ink-lab__hud {
+  position: fixed;
+  z-index: 5;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
+  margin: 0;
+  padding: 6px 10px;
+  font: 500 11px/1.5 ui-monospace, monospace;
+  color: #0e0e0f;
+  background: rgb(250 250 250 / 0.85);
+  border: 1px solid rgb(14 14 15 / 0.16);
+  white-space: pre;
+  pointer-events: none;
+}
+
+/* Strip (/ink-lab/strip): one plate at five progress values. */
+.ink-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2vw;
+  align-items: center;
+  min-block-size: 100svh;
+  padding: 4vh 3vw;
+  background: var(--color-paper, #fafafa);
+}
+
+.ink-strip__cell {
+  position: relative;
+  z-index: 2;
+}
+
+.ink-strip__cell > .ink-plate {
+  inline-size: 100%;
+}
+
+.ink-strip__cell--film {
+  aspect-ratio: 16 / 10;
+}
+
+.ink-strip__cell--film > video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.ink-strip__label {
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-start: 0;
+  margin: 0;
+  font: 500 11px/1.5 ui-monospace, monospace;
+  color: #77777a;
+}

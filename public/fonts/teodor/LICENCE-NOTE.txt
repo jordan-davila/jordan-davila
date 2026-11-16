@@ -1,0 +1,21 @@
+Teodor: trial files in the /studio font library
+
+Foundry: Displaay Type Foundry (design by Martin Vácha)
+Trial terms: https://displaay.net/trials (clause: https://displaay.net/about/licenses/trial/)
+Pitch use: yes. Clause: "The aforementioned internal non-commercial trial purposes, in particular sketching or presenting to a client."
+
+Source: Jordan's download, a befonts archive of the foundry's own trial files, 2026-10-20
+Archive: ~/Downloads/fonts/teodor-font-family.zip. befonts' own Befonts-License.txt was not kept.
+Files: 18 woff2 (633 KB), converted from the archive's OTF/TTF with fontTools; befonts' -BF... file-name suffix removed.
+Variable fonts kept variable: TeodorTRIALVF-Italics.woff2 (wght 100-900); TeodorTRIALVF-Uprights.woff2 (wght 100-900).
+
+Cut-down character set: none
+
+Embedded licence fields, quoted verbatim from the font files:
+
+Files (18): TeodorTRIAL-Bold.woff2, TeodorTRIAL-BoldItalic.woff2, TeodorTRIAL-ExtraBold.woff2, TeodorTRIAL-ExtraBoldItalic.woff2, TeodorTRIAL-Heavy.woff2, TeodorTRIAL-HeavyItalic.woff2, TeodorTRIAL-Light.woff2, TeodorTRIAL-LightItalic.woff2, TeodorTRIAL-Medium.woff2, TeodorTRIAL-MediumItalic.woff2, TeodorTRIAL-Regular.woff2, TeodorTRIAL-RegularItalic.woff2, TeodorTRIAL-SemiBold.woff2, TeodorTRIAL-SemiBoldItalic.woff2, TeodorTRIAL-Thin.woff2, TeodorTRIAL-ThinItalic.woff2, TeodorTRIALVF-Italics.woff2, TeodorTRIALVF-Uprights.woff2
+  Name ID 0 (copyright): "Copyright © 2019 by Martin Vácha. All rights reserved."
+  Name ID 13 (licence description): (empty)
+  Name ID 14 (licence URL): (empty)
+
+Use: concept builds and client pitches only, as the trial terms above allow. A public site needs the client to buy the licence.

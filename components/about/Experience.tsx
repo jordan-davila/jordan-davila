@@ -1,0 +1,27 @@
+import { PageArt } from '@/components/page/PageArt'
+import { PageSection as Section } from '@/components/page/PageSection'
+import { experience } from '@/content/record'
+
+/** Verified roles, employers, locations and dates in résumé order. */
+export function Experience() {
+  return (
+    <div className="about-experience">
+    <div className="about-ridges" aria-hidden="true"><PageArt name="ridge-far" /><PageArt name="ridge-near" /></div>
+    <Section id="experience" title="Experience">
+      <ol className="rows">
+        {experience.map((entry) => (
+          <li key={entry.where + entry.when} className="rows__item">
+            <h3 className="rows__title">{entry.where}</h3>
+            <p className="rows__body">
+              {entry.role}
+              <span className="stone"> · {entry.place}</span>
+            </p>
+            <p className="rows__meta label stone">{entry.when}</p>
+          </li>
+        ))}
+      </ol>
+    </Section>
+    <div className="section-anchor section-anchor--right" data-koi-anchor="" data-koi-size="26" aria-hidden="true" />
+    </div>
+  )
+}

@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+@import '@jordandavila/fluid-canvas/v4/canvas.css';
+@import './styles/base.css';
+@import './styles/koi.css';
+@import './styles/ink.css';
+@import './styles/system.css';
+@import './styles/home.css';
+@import './styles/pages.css';
+
+@theme static {
+  --color-paper: #fafafa;
+  --color-ink: #0e0e0f;
+  --color-stone: #6b6b6e;
+  --color-mist: #b9b9bb;
+  --color-hair: rgb(14 14 15 / 0.16);
+  --color-vermilion: #f73c3c;
+  --color-vermilion-text: #c8281e;
+  --color-night: #0e0e0f;
+  --color-night-paper: #f4f4f2;
+  --color-night-stone: #a9a9ab;
+  --color-night-hair: rgb(244 244 242 / 0.24);
+}
+
+@theme inline static {
+  --font-display: var(--ff-display), serif;
+  --font-text: var(--ff-text), sans-serif;
+}

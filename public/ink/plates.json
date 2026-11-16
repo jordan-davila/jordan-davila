@@ -1,0 +1,723 @@
+{
+  "title-koi": {
+    "kind": "kanji",
+    "ink": "/ink/title-koi.webp",
+    "arrival": "/ink/title-koi.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "title-work": {
+    "kind": "kanji",
+    "ink": "/ink/title-work.webp",
+    "arrival": "/ink/title-work.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "title-about": {
+    "kind": "kanji",
+    "ink": "/ink/title-about.webp",
+    "arrival": "/ink/title-about.arrival.webp",
+    "w": 768,
+    "h": 3072
+  },
+  "title-audits": {
+    "kind": "kanji",
+    "ink": "/ink/title-audits.webp",
+    "arrival": "/ink/title-audits.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "title-auditsFull": {
+    "kind": "kanji",
+    "ink": "/ink/title-auditsFull.webp",
+    "arrival": "/ink/title-auditsFull.arrival.webp",
+    "w": 768,
+    "h": 3840
+  },
+  "title-healthcare": {
+    "kind": "kanji",
+    "ink": "/ink/title-healthcare.webp",
+    "arrival": "/ink/title-healthcare.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "title-contact": {
+    "kind": "kanji",
+    "ink": "/ink/title-contact.webp",
+    "arrival": "/ink/title-contact.arrival.webp",
+    "w": 682,
+    "h": 4092
+  },
+  "title-record": {
+    "kind": "kanji",
+    "ink": "/ink/title-record.webp",
+    "arrival": "/ink/title-record.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "title-checks": {
+    "kind": "kanji",
+    "ink": "/ink/title-checks.webp",
+    "arrival": "/ink/title-checks.arrival.webp",
+    "w": 768,
+    "h": 3072
+  },
+  "title-galaxy": {
+    "kind": "kanji",
+    "ink": "/ink/title-galaxy.webp",
+    "arrival": "/ink/title-galaxy.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "title-milkyWay": {
+    "kind": "kanji",
+    "ink": "/ink/title-milkyWay.webp",
+    "arrival": "/ink/title-milkyWay.arrival.webp",
+    "w": 768,
+    "h": 2304
+  },
+  "title-lost": {
+    "kind": "kanji",
+    "ink": "/ink/title-lost.webp",
+    "arrival": "/ink/title-lost.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "title-notFound": {
+    "kind": "kanji",
+    "ink": "/ink/title-notFound.webp",
+    "arrival": "/ink/title-notFound.arrival.webp",
+    "w": 372,
+    "h": 4092
+  },
+  "title-home": {
+    "kind": "kanji",
+    "ink": "/ink/title-home.webp",
+    "arrival": "/ink/title-home.arrival.webp",
+    "w": 768,
+    "h": 2304
+  },
+  "num-1": {
+    "kind": "kanji",
+    "ink": "/ink/num-1.webp",
+    "arrival": "/ink/num-1.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "num-2": {
+    "kind": "kanji",
+    "ink": "/ink/num-2.webp",
+    "arrival": "/ink/num-2.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "num-3": {
+    "kind": "kanji",
+    "ink": "/ink/num-3.webp",
+    "arrival": "/ink/num-3.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "num-4": {
+    "kind": "kanji",
+    "ink": "/ink/num-4.webp",
+    "arrival": "/ink/num-4.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "num-5": {
+    "kind": "kanji",
+    "ink": "/ink/num-5.webp",
+    "arrival": "/ink/num-5.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "num-6": {
+    "kind": "kanji",
+    "ink": "/ink/num-6.webp",
+    "arrival": "/ink/num-6.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "num-7": {
+    "kind": "kanji",
+    "ink": "/ink/num-7.webp",
+    "arrival": "/ink/num-7.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "num-8": {
+    "kind": "kanji",
+    "ink": "/ink/num-8.webp",
+    "arrival": "/ink/num-8.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "num-9": {
+    "kind": "kanji",
+    "ink": "/ink/num-9.webp",
+    "arrival": "/ink/num-9.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "num-10": {
+    "kind": "kanji",
+    "ink": "/ink/num-10.webp",
+    "arrival": "/ink/num-10.arrival.webp",
+    "w": 768,
+    "h": 768
+  },
+  "num-11": {
+    "kind": "kanji",
+    "ink": "/ink/num-11.webp",
+    "arrival": "/ink/num-11.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "num-12": {
+    "kind": "kanji",
+    "ink": "/ink/num-12.webp",
+    "arrival": "/ink/num-12.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "num-13": {
+    "kind": "kanji",
+    "ink": "/ink/num-13.webp",
+    "arrival": "/ink/num-13.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "num-14": {
+    "kind": "kanji",
+    "ink": "/ink/num-14.webp",
+    "arrival": "/ink/num-14.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "num-15": {
+    "kind": "kanji",
+    "ink": "/ink/num-15.webp",
+    "arrival": "/ink/num-15.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "num-16": {
+    "kind": "kanji",
+    "ink": "/ink/num-16.webp",
+    "arrival": "/ink/num-16.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "num-17": {
+    "kind": "kanji",
+    "ink": "/ink/num-17.webp",
+    "arrival": "/ink/num-17.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "num-18": {
+    "kind": "kanji",
+    "ink": "/ink/num-18.webp",
+    "arrival": "/ink/num-18.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "num-19": {
+    "kind": "kanji",
+    "ink": "/ink/num-19.webp",
+    "arrival": "/ink/num-19.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "num-20": {
+    "kind": "kanji",
+    "ink": "/ink/num-20.webp",
+    "arrival": "/ink/num-20.arrival.webp",
+    "w": 768,
+    "h": 1536
+  },
+  "num-21": {
+    "kind": "kanji",
+    "ink": "/ink/num-21.webp",
+    "arrival": "/ink/num-21.arrival.webp",
+    "w": 768,
+    "h": 2304
+  },
+  "num-22": {
+    "kind": "kanji",
+    "ink": "/ink/num-22.webp",
+    "arrival": "/ink/num-22.arrival.webp",
+    "w": 768,
+    "h": 2304
+  },
+  "num-23": {
+    "kind": "kanji",
+    "ink": "/ink/num-23.webp",
+    "arrival": "/ink/num-23.arrival.webp",
+    "w": 768,
+    "h": 2304
+  },
+  "num-24": {
+    "kind": "kanji",
+    "ink": "/ink/num-24.webp",
+    "arrival": "/ink/num-24.arrival.webp",
+    "w": 768,
+    "h": 2304
+  },
+  "line-name": {
+    "kind": "inscription",
+    "ink": "/ink/line-name.webp",
+    "arrival": "/ink/line-name.arrival.webp",
+    "w": 134,
+    "h": 896
+  },
+  "line-title": {
+    "kind": "inscription",
+    "ink": "/ink/line-title.webp",
+    "arrival": "/ink/line-title.arrival.webp",
+    "w": 134,
+    "h": 1088
+  },
+  "line-place": {
+    "kind": "inscription",
+    "ink": "/ink/line-place.webp",
+    "arrival": "/ink/line-place.arrival.webp",
+    "w": 134,
+    "h": 1376
+  },
+  "line-standfirst": {
+    "kind": "inscription",
+    "ink": "/ink/line-standfirst.webp",
+    "arrival": "/ink/line-standfirst.arrival.webp",
+    "w": 268,
+    "h": 2240
+  },
+  "line-selectedWork": {
+    "kind": "inscription",
+    "ink": "/ink/line-selectedWork.webp",
+    "arrival": "/ink/line-selectedWork.arrival.webp",
+    "w": 134,
+    "h": 416
+  },
+  "line-moreWork": {
+    "kind": "inscription",
+    "ink": "/ink/line-moreWork.webp",
+    "arrival": "/ink/line-moreWork.arrival.webp",
+    "w": 134,
+    "h": 800
+  },
+  "line-moreAbout": {
+    "kind": "inscription",
+    "ink": "/ink/line-moreAbout.webp",
+    "arrival": "/ink/line-moreAbout.arrival.webp",
+    "w": 134,
+    "h": 992
+  },
+  "line-sixChecks": {
+    "kind": "inscription",
+    "ink": "/ink/line-sixChecks.webp",
+    "arrival": "/ink/line-sixChecks.arrival.webp",
+    "w": 134,
+    "h": 704
+  },
+  "line-feed": {
+    "kind": "inscription",
+    "ink": "/ink/line-feed.webp",
+    "arrival": "/ink/line-feed.arrival.webp",
+    "w": 134,
+    "h": 608
+  },
+  "line-scroll": {
+    "kind": "inscription",
+    "ink": "/ink/line-scroll.webp",
+    "arrival": "/ink/line-scroll.arrival.webp",
+    "w": 134,
+    "h": 512
+  },
+  "line-book": {
+    "kind": "inscription",
+    "ink": "/ink/line-book.webp",
+    "arrival": "/ink/line-book.arrival.webp",
+    "w": 134,
+    "h": 1088
+  },
+  "line-resume": {
+    "kind": "inscription",
+    "ink": "/ink/line-resume.webp",
+    "arrival": "/ink/line-resume.arrival.webp",
+    "w": 134,
+    "h": 512
+  },
+  "line-present": {
+    "kind": "inscription",
+    "ink": "/ink/line-present.webp",
+    "arrival": "/ink/line-present.arrival.webp",
+    "w": 134,
+    "h": 224
+  },
+  "line-colophon": {
+    "kind": "inscription",
+    "ink": "/ink/line-colophon.webp",
+    "arrival": "/ink/line-colophon.arrival.webp",
+    "w": 134,
+    "h": 992
+  },
+  "check-E1": {
+    "kind": "inscription",
+    "ink": "/ink/check-E1.webp",
+    "arrival": "/ink/check-E1.arrival.webp",
+    "w": 134,
+    "h": 992
+  },
+  "check-E2": {
+    "kind": "inscription",
+    "ink": "/ink/check-E2.webp",
+    "arrival": "/ink/check-E2.arrival.webp",
+    "w": 134,
+    "h": 1184
+  },
+  "check-E3": {
+    "kind": "inscription",
+    "ink": "/ink/check-E3.webp",
+    "arrival": "/ink/check-E3.arrival.webp",
+    "w": 134,
+    "h": 800
+  },
+  "check-E4": {
+    "kind": "inscription",
+    "ink": "/ink/check-E4.webp",
+    "arrival": "/ink/check-E4.arrival.webp",
+    "w": 134,
+    "h": 336
+  },
+  "check-E5": {
+    "kind": "inscription",
+    "ink": "/ink/check-E5.webp",
+    "arrival": "/ink/check-E5.arrival.webp",
+    "w": 134,
+    "h": 608
+  },
+  "check-E6": {
+    "kind": "inscription",
+    "ink": "/ink/check-E6.webp",
+    "arrival": "/ink/check-E6.arrival.webp",
+    "w": 134,
+    "h": 980
+  },
+  "long-bio1": {
+    "kind": "inscription",
+    "ink": "/ink/long-bio1.webp",
+    "arrival": "/ink/long-bio1.arrival.webp",
+    "w": 1340,
+    "h": 1568
+  },
+  "long-bio2": {
+    "kind": "inscription",
+    "ink": "/ink/long-bio2.webp",
+    "arrival": "/ink/long-bio2.arrival.webp",
+    "w": 1340,
+    "h": 1568
+  },
+  "long-highlight-1": {
+    "kind": "inscription",
+    "ink": "/ink/long-highlight-1.webp",
+    "arrival": "/ink/long-highlight-1.arrival.webp",
+    "w": 804,
+    "h": 1664
+  },
+  "long-highlight-2": {
+    "kind": "inscription",
+    "ink": "/ink/long-highlight-2.webp",
+    "arrival": "/ink/long-highlight-2.arrival.webp",
+    "w": 536,
+    "h": 1658
+  },
+  "long-highlight-3": {
+    "kind": "inscription",
+    "ink": "/ink/long-highlight-3.webp",
+    "arrival": "/ink/long-highlight-3.arrival.webp",
+    "w": 536,
+    "h": 1524
+  },
+  "long-highlight-4": {
+    "kind": "inscription",
+    "ink": "/ink/long-highlight-4.webp",
+    "arrival": "/ink/long-highlight-4.arrival.webp",
+    "w": 536,
+    "h": 1568
+  },
+  "stamp-passed": {
+    "kind": "stamp",
+    "ink": "/ink/stamp-passed.webp",
+    "arrival": "/ink/stamp-passed.arrival.webp",
+    "w": 396,
+    "h": 590
+  },
+  "stamp-inspected": {
+    "kind": "stamp",
+    "ink": "/ink/stamp-inspected.webp",
+    "arrival": "/ink/stamp-inspected.arrival.webp",
+    "w": 396,
+    "h": 798
+  },
+  "stamp-done": {
+    "kind": "stamp",
+    "ink": "/ink/stamp-done.webp",
+    "arrival": "/ink/stamp-done.arrival.webp",
+    "w": 396,
+    "h": 384
+  },
+  "stamp-finalProof": {
+    "kind": "stamp",
+    "ink": "/ink/stamp-finalProof.webp",
+    "arrival": "/ink/stamp-finalProof.arrival.webp",
+    "w": 396,
+    "h": 590
+  },
+  "stamp-firstProof": {
+    "kind": "stamp",
+    "ink": "/ink/stamp-firstProof.webp",
+    "arrival": "/ink/stamp-firstProof.arrival.webp",
+    "w": 396,
+    "h": 590
+  },
+  "stamp-seal": {
+    "kind": "stamp",
+    "ink": "/ink/stamp-seal.webp",
+    "arrival": "/ink/stamp-seal.arrival.webp",
+    "w": 768,
+    "h": 448
+  },
+  "mark-circle-1": {
+    "kind": "stamp",
+    "ink": "/ink/mark-circle-1.webp",
+    "arrival": "/ink/mark-circle-1.arrival.webp",
+    "w": 1024,
+    "h": 448
+  },
+  "mark-circle-2": {
+    "kind": "stamp",
+    "ink": "/ink/mark-circle-2.webp",
+    "arrival": "/ink/mark-circle-2.arrival.webp",
+    "w": 768,
+    "h": 640
+  },
+  "mark-circle-3": {
+    "kind": "stamp",
+    "ink": "/ink/mark-circle-3.webp",
+    "arrival": "/ink/mark-circle-3.arrival.webp",
+    "w": 1024,
+    "h": 352
+  },
+  "mark-tick-1": {
+    "kind": "stamp",
+    "ink": "/ink/mark-tick-1.webp",
+    "arrival": "/ink/mark-tick-1.arrival.webp",
+    "w": 512,
+    "h": 512
+  },
+  "mark-tick-2": {
+    "kind": "stamp",
+    "ink": "/ink/mark-tick-2.webp",
+    "arrival": "/ink/mark-tick-2.arrival.webp",
+    "w": 512,
+    "h": 512
+  },
+  "mark-tick-3": {
+    "kind": "stamp",
+    "ink": "/ink/mark-tick-3.webp",
+    "arrival": "/ink/mark-tick-3.arrival.webp",
+    "w": 512,
+    "h": 512
+  },
+  "mark-underline-1": {
+    "kind": "stamp",
+    "ink": "/ink/mark-underline-1.webp",
+    "arrival": "/ink/mark-underline-1.arrival.webp",
+    "w": 1024,
+    "h": 160
+  },
+  "mark-underline-2": {
+    "kind": "stamp",
+    "ink": "/ink/mark-underline-2.webp",
+    "arrival": "/ink/mark-underline-2.arrival.webp",
+    "w": 1024,
+    "h": 128
+  },
+  "paint-cat": {
+    "kind": "painting",
+    "ink": "/ink/paint-cat.webp",
+    "arrival": "/ink/paint-cat.arrival.webp",
+    "w": 1024,
+    "h": 1536
+  },
+  "paint-stones": {
+    "kind": "painting",
+    "ink": "/ink/paint-stones.webp",
+    "arrival": "/ink/paint-stones.arrival.webp",
+    "w": 1024,
+    "h": 1536
+  },
+  "paint-ridge-far": {
+    "kind": "painting",
+    "ink": "/ink/paint-ridge-far.webp",
+    "arrival": "/ink/paint-ridge-far.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "paint-ridge-near": {
+    "kind": "painting",
+    "ink": "/ink/paint-ridge-near.webp",
+    "arrival": "/ink/paint-ridge-near.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "paint-reeds": {
+    "kind": "painting",
+    "ink": "/ink/paint-reeds.webp",
+    "arrival": "/ink/paint-reeds.arrival.webp",
+    "w": 1024,
+    "h": 1536
+  },
+  "paint-crane": {
+    "kind": "painting",
+    "ink": "/ink/paint-crane.webp",
+    "arrival": "/ink/paint-crane.arrival.webp",
+    "w": 1024,
+    "h": 1536
+  },
+  "project-zacapa-rum": {
+    "kind": "painting",
+    "ink": "/ink/project-zacapa-rum.webp",
+    "arrival": "/ink/project-zacapa-rum.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "project-smirnoff": {
+    "kind": "painting",
+    "ink": "/ink/project-smirnoff.webp",
+    "arrival": "/ink/project-smirnoff.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "project-guinness": {
+    "kind": "painting",
+    "ink": "/ink/project-guinness.webp",
+    "arrival": "/ink/project-guinness.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "project-donjulio": {
+    "kind": "painting",
+    "ink": "/ink/project-donjulio.webp",
+    "arrival": "/ink/project-donjulio.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "project-galaxy-asset-management": {
+    "kind": "painting",
+    "ink": "/ink/project-galaxy-asset-management.webp",
+    "arrival": "/ink/project-galaxy-asset-management.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "project-galaxy-gravity": {
+    "kind": "painting",
+    "ink": "/ink/project-galaxy-gravity.webp",
+    "arrival": "/ink/project-galaxy-gravity.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "project-lawt": {
+    "kind": "painting",
+    "ink": "/ink/project-lawt.webp",
+    "arrival": "/ink/project-lawt.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "project-site-audits": {
+    "kind": "painting",
+    "ink": "/ink/project-site-audits.webp",
+    "arrival": "/ink/project-site-audits.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "tex-splatter-a": {
+    "kind": "texture",
+    "ink": "/ink/tex-splatter-a.webp",
+    "arrival": "/ink/tex-splatter-a.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "tex-splatter-b": {
+    "kind": "texture",
+    "ink": "/ink/tex-splatter-b.webp",
+    "arrival": "/ink/tex-splatter-b.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "tex-splatter-c": {
+    "kind": "texture",
+    "ink": "/ink/tex-splatter-c.webp",
+    "arrival": "/ink/tex-splatter-c.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "tex-wash-a": {
+    "kind": "texture",
+    "ink": "/ink/tex-wash-a.webp",
+    "arrival": "/ink/tex-wash-a.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "tex-wash-b": {
+    "kind": "texture",
+    "ink": "/ink/tex-wash-b.webp",
+    "arrival": "/ink/tex-wash-b.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "ground-night": {
+    "kind": "ground",
+    "ink": "/ink/ground-night.webp",
+    "arrival": "/ink/ground-night.arrival.webp",
+    "w": 2048,
+    "h": 1024
+  },
+  "tex-stars": {
+    "kind": "texture",
+    "ink": "/ink/tex-stars.webp",
+    "arrival": "/ink/tex-stars.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "bleed-1": {
+    "kind": "bleed",
+    "ink": null,
+    "arrival": "/ink/bleed-1.arrival.webp",
+    "w": 1024,
+    "h": 640
+  },
+  "bleed-2": {
+    "kind": "bleed",
+    "ink": null,
+    "arrival": "/ink/bleed-2.arrival.webp",
+    "w": 1024,
+    "h": 640
+  },
+  "bleed-3": {
+    "kind": "bleed",
+    "ink": null,
+    "arrival": "/ink/bleed-3.arrival.webp",
+    "w": 1024,
+    "h": 640
+  },
+  "bleed-4": {
+    "kind": "bleed",
+    "ink": null,
+    "arrival": "/ink/bleed-4.arrival.webp",
+    "w": 1024,
+    "h": 640
+  }
+}

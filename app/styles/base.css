@@ -1,0 +1,284 @@
+/* Base: the canvas, the reset, element defaults and the plain column the undesigned pages stand on. */
+
+/* Canvas. One switch for the frame and for the sideways sheet: 1440 x 900 when the window is at least 64rem wide
+   and 36rem tall, 390 x 844 otherwise (capped at 640px). `lib/sideways.ts` holds the same query for scripts. */
+/* Registered, so the unit is computed once on the root: `cqi` follows the writing mode, and vertical text would
+   otherwise read the window's height. */
+@property --uw {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 1px;
+}
+
+:root {
+  --canvas: phone;
+  --canvas-w: 390;
+  --canvas-h: 844;
+  --grid-columns: 6;
+  --uw: calc(min(100cqi, 640px) / 390);
+  --uh: calc(100svh / 844);
+}
+
+@media (width >= 64rem) and (height >= 36rem) {
+  :root {
+    --canvas: desktop;
+    --canvas-w: 1440;
+    --canvas-h: 900;
+    --grid-columns: 12;
+    --uw: calc(min(100cqi, 2560px) / 1440);
+    --uh: calc(100svh / 900);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.55;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* A breath of fibre on the paper: two soft tones, far below the type. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .32' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--t-title);
+}
+
+h2 {
+  font-size: var(--t-name);
+}
+
+h3 {
+  font-size: var(--t-lead);
+  line-height: 1.2;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--fg);
+  outline-offset: 0.35em;
+}
+
+::selection {
+  background: var(--color-vermilion);
+  color: var(--color-ink);
+}
+
+main {
+  display: block;
+}
+
+main:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  padding: 0.75rem 1rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  transform: translateY(-300%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: var(--color-vermilion);
+}
+
+/* The plain column. Pages that are not designed yet (everything but the home) stand on this until
+   `pages.css` replaces it. Type and frames sit above the koi, which swims at z-index 1. */
+main > article:not(.home) {
+  position: relative;
+  z-index: 2;
+  max-width: calc(46rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: calc(13rem + 4 * var(--uh)) var(--gutter) 6rem;
+}
+
+main > article:not(.home) > * + *,
+main > article:not(.home) section > * + * {
+  margin-top: 1.25em;
+}
+
+main > article:not(.home) > section + section,
+main > article:not(.home) > * + section {
+  margin-top: clamp(3rem, 8vw, 6rem);
+}
+
+main > article:not(.home) :is(p, li, dd) a:not([class]) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: var(--rule-strong);
+}
+
+.nav ul,
+.site-footer ul,
+.filters ul,
+.inline-list,
+.out-links,
+.contact-links,
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.run__list,
+.work-list,
+.record__list,
+.checks__list,
+.check-list,
+.rows,
+.still-run,
+.panels__grid {
+  padding: 0;
+  list-style: none;
+}
+
+.work-list > li + li,
+.checks__list > li + li,
+.check-list > li + li,
+.panels__grid > li + li {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+main > article:not(.home) button {
+  padding: 0.3em 0.8em;
+  border: 1px solid var(--rule-strong);
+}
+
+main > article:not(.home) button[aria-pressed='true'] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.circle-arrow {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin-left: 0.4em;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.circle-arrow__draw {
+  display: none;
+}

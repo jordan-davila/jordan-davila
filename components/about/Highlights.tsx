@@ -1,0 +1,21 @@
+import { KanjiNumber } from '@/components/jp/KanjiNumber'
+import { PageArt } from '@/components/page/PageArt'
+import { PageSection as Section } from '@/components/page/PageSection'
+import { highlights } from '@/content/record'
+
+/** The recorded career highlights. */
+export function Highlights() {
+  return (
+    <div className="about-highlights">
+    <PageArt name="cat" className="about-cat" />
+    <Section id="highlights" title="Highlights">
+      <ul className="highlight-rows">
+        {highlights.map((highlight, index) => (
+          <li key={highlight}><KanjiNumber value={index + 1} /><p className="t-lead">{highlight}</p></li>
+        ))}
+      </ul>
+    </Section>
+    <div className="section-anchor section-anchor--left" data-koi-anchor="" data-koi-size="26" aria-hidden="true" />
+    </div>
+  )
+}

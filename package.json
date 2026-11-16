@@ -1,0 +1,37 @@
+{
+  "name": "jordandavila-v26",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3426",
+    "build": "next build",
+    "start": "next start -p 3426",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "ink": "python3 scripts/ink-bake/bake.py"
+  },
+  "dependencies": {
+    "@gsap/react": "2.1.2",
+    "@jordandavila/fluid-canvas": "1.0.0",
+    "gsap": "3.15.0",
+    "lenis": "1.3.26",
+    "next": "16.3.8",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "22.20.4",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.3.8",
+    "eslint-config-prettier": "10.1.8",
+    "prettier": "3.9.9",
+    "sharp": "^0.35.5",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "pnpm@10.29.3"
+}
