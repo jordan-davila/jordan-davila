@@ -19,6 +19,8 @@ import { Entrances } from './Entrances'
 import { Hero } from './Hero'
 import { KoiPoint } from './KoiPoint'
 
+const NEXT_SHARE = 0.56
+
 type Part = { id: string; title: string; hidden?: boolean; accent?: boolean; className?: string; body: ReactNode }
 
 /** A paragraph of a chapter: short ones as a centred statement, long ones in the reading column. */
@@ -43,7 +45,7 @@ export function Project({ project }: { project: ProjectContent }) {
   const night = NIGHT_PROJECTS.includes(project.slug)
   const next = nextProject(project.slug)
   const focus = paintings[project.slug] ?? [0.5, 0.5]
-  const nextFocus = paintings[next.slug] ?? [0.5, 0.5]
+  const nextCrop = A_CROPS[next.slug] ?? { at: paintings[next.slug] ?? [0.5, 0.5], share: 1 }
   const art = projectPainting(project.slug, project.index, focus[0])
   const crop = A_CROPS[project.slug] ?? { at: [focus[0], 0.5] as [number, number], share: 1 }
   const facts: (readonly [string, string])[] = [
@@ -175,7 +177,7 @@ export function Project({ project }: { project: ProjectContent }) {
           <p className="a-next__kicker">Next · <KanjiNumber value={next.index} className="a-next__number" /></p>
           <p className="a-next__name">
             <Link className="a-next__link" href={`/work/${next.slug}`}>
-              <span className="a-next__art" aria-hidden="true"><InkPlate plate={`project-${next.slug}`} layer="over" reveal="enter" fit="cover" focus={[nextFocus[0], Math.min(nextFocus[1], 0.5)]} style={{ aspectRatio: 'auto' }} /></span>
+              <span className="a-next__art" aria-hidden="true"><InkPlate plate={`project-${next.slug}`} layer="over" reveal="enter" fit="cover" focus={[nextCrop.at[0], cropFocusY({ at: nextCrop.at, share: NEXT_SHARE })]} style={{ aspectRatio: 'auto' }} /></span>
               <StaggerTitle as="span" title={next.name} />
             </Link>
           </p>

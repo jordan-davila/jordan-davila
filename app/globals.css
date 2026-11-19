@@ -9,12 +9,7 @@
 @import './styles/system.css';
 @import './styles/home.css';
 @import './styles/pages.css';
-@import './styles/leaves.css';
-@import './styles/project.css';
-@import './styles/variants.css';
 @import './styles/body-a.css';
-@import './styles/body-b.css';
-@import './styles/body-c.css';
 
 @theme static {
   --color-paper: #fafafa;

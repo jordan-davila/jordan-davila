@@ -44,6 +44,9 @@ const TITLE_LINES: Record<string, readonly string[]> = {
   'Result': ['Result'],
   'The site': ['The site'],
   'What I built': ['What I', 'built'],
+  'Start with the evidence. The first check is free.': ['Start with', 'the evidence.', 'The first', 'check is free.'],
+  'From finding to fix': ['From finding', 'to fix'],
+  'Let’s look at the finding.': ['Let’s look', 'at the', 'finding.'],
 }
 
 /** A chapter counter as a Roman numeral. */

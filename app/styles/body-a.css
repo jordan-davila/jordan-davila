@@ -35,6 +35,7 @@
   --a-measure: 32em;
   --a-header: calc(22 * var(--uh) * var(--tw-header-top, 1) + 3.25rem);
   --a-art: 50svh;
+  --a-drop: 9svh;
   --a-hu: var(--uw);
   --a-ease: var(--ease);
   --a-t1: 0.25s;
@@ -57,6 +58,7 @@
     --a-title-hero-long: calc(1.25rem + 38 * var(--a-hu));
     --a-fold: calc(9.1rem + 245 * var(--a-hu) + 36 * var(--uw));
     --a-art-max: 45svh;
+    --a-drop: 3svh;
     --a-track: 0.16em;
     --a-air: calc(21 * var(--a-canvas-space));
     --a-gap: var(--a-space-13);
@@ -69,10 +71,11 @@
 
 /* ---------- The hero: the painting alone, then the title on paper ---------- */
 
-.body-a .a-hero { position: relative; display: block; padding-top: var(--a-header); }
+.body-a .a-hero { position: relative; display: block; padding-top: calc(var(--a-header) + var(--a-drop)); }
 .body-a .a-hero__art { position: relative; height: var(--a-art); min-height: 15rem; --sun-size: calc(24 * var(--uw)); pointer-events: none; }
 .body-a .a-hero__art::before { content: ''; position: absolute; z-index: 3; inset: -1.5rem 0 auto; height: 6.5rem; background: linear-gradient(to bottom, transparent, var(--ground) 1.5rem, transparent); pointer-events: none; }
 .body-a[data-tone='night'] .a-hero__art::before { content: none; }
+@media not ((width >= 64rem) and (height >= 36rem)) { .body-a .a-hero__art::before { inset: 0 0 auto; height: 5rem; background: linear-gradient(to bottom, var(--ground), transparent); } }
 .body-a .a-hero__art .painted__art { left: 0; top: 0; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
 .body-a .painted__layer { transform: none !important; }
 .body-a .a-hero__art[data-a-crop] { overflow: clip; }
@@ -106,15 +109,15 @@
   .body-a .a-koi[data-desktop] { display: block; }
   .body-a .a-hero__art[data-a-crop][data-a-sun] .painted__sun { left: var(--a-sun-x); top: var(--a-sun-y); }
   .body-a .a-hero__art[data-a-crop] .painted__layer--near .painted__plate { --a-crop-w: calc(100cqh * 1.5 / var(--a-crop-share)); }
-  .body-a .a-hero__text { padding-top: calc(16 * var(--a-hu)); }
-  .body-a .a-hero__plate { margin-bottom: calc(14 * var(--a-hu)); }
+  .body-a .a-hero__text { padding-top: calc(6 * var(--a-hu)); }
+  .body-a .a-hero__plate { margin-bottom: calc(10 * var(--a-hu)); }
   .body-a .a-hero__plate .ink-plate { width: calc(24 * var(--a-hu)); }
   .body-a.a-page--about .a-hero__plate .ink-plate { width: calc(17 * var(--a-hu)); }
   .body-a.a-page--project .a-hero__plate .ink-plate { width: calc(28 * var(--a-hu)); }
-  .body-a .a-hero__label { margin-bottom: calc(16 * var(--a-hu)); }
-  .body-a .a-hero__text > .a-head__mark { margin-top: var(--a-space-6); }
+  .body-a .a-hero__label { margin-bottom: calc(12 * var(--a-hu)); }
+  .body-a .a-hero__text > .a-head__mark { margin-top: calc(18 * var(--a-hu)); }
   .body-a .a-hero__sentence { font-size: calc(0.75rem + 44 * var(--a-hu)); line-height: 1.06; }
-  .body-a .a-hero__lead { margin-top: calc(26 * var(--a-hu)); }
+  .body-a .a-hero__lead { margin-top: calc(20 * var(--a-hu)); }
 }
 
 /* ---------- Titles: spaced capitals on staggered centred lines ---------- */
@@ -319,8 +322,22 @@
 
 /* ---------- Night pages: the star field stays with the painting, the title sits on plain night ---------- */
 
-.body-a.a-page .night-page__stars { height: calc(var(--a-header) + var(--a-art)); min-height: 15rem; }
+.body-a.a-page .night-page__stars { height: calc(var(--a-header) + var(--a-drop) + var(--a-art)); min-height: 15rem; }
 
 /* ---------- Text boxes stay as narrow as their text, so the koi's margin is free ---------- */
 
 .body-a .a-lines, .body-a .a-out, .body-a .a-out__full, .body-a .a-media__caption { max-width: min(100%, 46rem); margin-inline: auto; }
+
+/* ---------- Healthcare, Contact and the 404 ---------- */
+
+.body-a .a-hero__more { margin-top: var(--a-space-5); }
+.body-a .a-hero__more a, .body-a .a-note a { display: inline-block; padding-block: 0.55em; }
+.body-a.a-page--contact .a-hero__art[data-a-crop] .painted__layer--near .painted__plate { --a-crop-w: calc(100cqh * 1.5 / 0.62); }
+@media (width >= 64rem) and (height >= 36rem) { .body-a.a-page--contact .a-hero__art[data-a-crop] .painted__layer--near .painted__plate { --a-crop-w: calc(100cqh * 1.5 / var(--a-crop-share)); } }
+.body-a.a-page--contact .a-hero__plate .ink-plate { width: calc(13 * var(--a-hu)); }
+.body-a.a-page .a-close > .a-out { margin-top: var(--a-space-9); }
+.body-a.a-page .a-close > .a-hero__count { margin-top: var(--a-space-9); }
+.body-a .a-hero__home { margin-top: var(--a-space-9); }
+.body-a.a-page--missing { padding-bottom: var(--a-air); }
+.body-a .a-out .arrow-link[data-direction='down'] .arrow-link__arrow { width: 0.3em; height: 0.8em; align-self: center; }
+.body-a.a-page--missing .a-hero__art::after { content: ''; position: absolute; z-index: 3; inset: auto 0 0; height: var(--a-space-10); background: linear-gradient(to top, var(--ground), transparent); pointer-events: none; }

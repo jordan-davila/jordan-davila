@@ -5,12 +5,12 @@ import { InkPlate } from '@/components/Plate'
 import { getLenis, SCROLL_TUNING } from '@/lib/scroll'
 import type { SheetPoint } from './paintings'
 
-type Props = { far: string; near: string; focus: SheetPoint; sun: SheetPoint; sunPhone: SheetPoint; nearFit?: 'cover' | 'contain'; nearClassName?: string; children?: ReactNode }
+type Props = { far: string; near: string; focus: SheetPoint; farFocus?: SheetPoint; sun: SheetPoint; sunPhone: SheetPoint; nearFit?: 'cover' | 'contain'; nearClassName?: string; children?: ReactNode }
 
 const FILL: CSSProperties = { aspectRatio: 'auto' }
 
 /** The opening painting in three depths that part on vertical scroll: the sun and the far wash under the koi, the near subject over it. */
-export function PaintedArt({ far, near, focus, sun, sunPhone, nearFit = 'cover', nearClassName = '', children }: Props) {
+export function PaintedArt({ far, near, focus, farFocus, sun, sunPhone, nearFit = 'cover', nearClassName = '', children }: Props) {
   const sunRef = useRef<HTMLDivElement>(null)
   const farRef = useRef<HTMLDivElement>(null)
   const nearRef = useRef<HTMLDivElement>(null)
@@ -68,7 +68,7 @@ export function PaintedArt({ far, near, focus, sun, sunPhone, nearFit = 'cover',
         <span className="painted__sun" />
       </div>
       <div ref={farRef} className="painted__layer painted__layer--far">
-        <InkPlate plate={far} layer="under" reveal="load" delay={0.1} duration={2.4} fit="cover" focus={focus} className="painted__plate" style={FILL} />
+        <InkPlate plate={far} layer="under" reveal="load" delay={0.1} duration={2.4} fit="cover" focus={farFocus ?? focus} className="painted__plate" style={FILL} />
       </div>
       <div ref={nearRef} className="painted__layer painted__layer--near">
         <InkPlate plate={near} layer="over" reveal="load" delay={0.55} duration={2.8} fit={nearFit} focus={focus} backing="shape" className={`painted__plate ${nearClassName}`} style={FILL} />

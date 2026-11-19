@@ -1,21 +1,30 @@
-import { PaintedHead } from '@/components/page/PaintedHead'
 import type { Metadata } from 'next'
-import { WorkIndex } from '@/components/work/WorkIndex'
+import { InkPlate } from '@/components/Plate'
+import { Entrances } from '@/components/body-a/Entrances'
+import { Hero } from '@/components/body-a/Hero'
+import { WorkList } from '@/components/body-a/WorkList'
+import { PAGE_CROPS, cropFocusY } from '@/components/body-a/crops'
+import { PAINTED } from '@/components/page/paintings'
 import { clientFilters, entryOf, projects, tagFilters, tagLabels } from '@/content/projects'
 import { pad } from '@/lib/format'
 
 /** Work index metadata. */
 export const metadata: Metadata = { title: 'Work' }
 
-/** Every project in order, as a filterable list. */
+/** Work: the painting alone on top, the title on paper, then the filters and every project as one centred column of rows. */
 export default function WorkPage() {
   const rows = projects.map((project) => ({ ...entryOf(project), client: project.client }))
+  const art = PAINTED.work
+  const crop = PAGE_CROPS.work
   return (
-    <article className="page inner-page work-page">
-      <PaintedHead page="work" heading="Work" title="work" caption="selectedWork">
-        <p className="painted__count label stone">{pad(projects.length)} projects</p>
-      </PaintedHead>
-      <WorkIndex rows={rows} clientFilters={clientFilters} tagFilters={tagFilters} tagLabels={tagLabels} />
+    <article className="page inner-page body-a a-page a-page--work">
+      <Entrances />
+      <Hero far={art.far} near={art.near} focus={[crop.at[0], cropFocusY(crop)]} farFocus={[0.5, 0.5]} crop={crop} sun={art.sun} sunPhone={art.sunPhone} sunAt={[68, 22]} mark={<InkPlate plate="title-work" reveal="load" delay={0.6} duration={1.2} />} title="Work" koi={{ from: [28, 40], to: [74, 80], heading: 26 }}>
+        <p className="a-hero__count">{pad(projects.length)} projects</p>
+      </Hero>
+      <div className="a-body">
+        <WorkList rows={rows} clientFilters={clientFilters} tagFilters={tagFilters} tagLabels={tagLabels} />
+      </div>
     </article>
   )
 }
