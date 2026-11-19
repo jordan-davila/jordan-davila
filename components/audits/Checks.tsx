@@ -1,30 +1,29 @@
-import { PagePathPoint, PathSpots } from '@/components/page/PagePathPoint'
+import { InkPlate } from '@/components/Plate'
+import { Leaf } from '@/components/leaf/Leaf'
+import { LeafKoi } from '@/components/leaf/LeafKoi'
+import { LeafMark } from '@/components/leaf/LeafMark'
+import { Lines } from '@/components/leaf/Lines'
+import { Rule } from '@/components/leaf/Rule'
 import { KOI_PATHS } from '@/components/page/paths'
-import { PageArt } from '@/components/page/PageArt'
-import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import { checks } from '@/content/record'
 
-/** Original audits checks copy, set as six numbered panels. */
+/** L7: the six checks advance with the scroll while the cairn stays and gains a stone per check. */
 export function Checks() {
   return (
-    <section aria-labelledby="audit-checks" className="panels grid-12">
-      <h2 id="audit-checks" className="section-title label" data-koi-avoid=""><KanjiNumber className="band-number" value={1} />
-        What I check
-      </h2>
-      <ul className="panels__grid">
+    <Leaf id="audit-checks" kind="index" className="leaf--steps">
+      <LeafMark id="audit-checks" title="What I check" number={1} />
+      <ol className="steps-list" role="list">
         {checks.map((check, i) => (
-          <li key={check.area} className="panels__item" data-koi-avoid="">
-            <KanjiNumber className="panels__num" value={i + 1} />
-            <h3 className="panels__title" data-koi-avoid="">{check.area}</h3>
-            <p className="panels__body" data-koi-avoid="">{check.means}</p>
+          <li key={check.area} className="steps-list__item">
+            <Rule />
+            <span className="steps-list__number"><InkPlate plate={`num-${i + 1}`} layer="over" reveal="enter" window={[0.96, 0.7]} /></span>
+            <Lines as="h3" className="steps-list__name">{check.area}</Lines>
+            <Lines className="steps-list__text">{check.means}</Lines>
           </li>
         ))}
-      </ul>
-      <PageArt name="stones" className="service-art" />
-      <PagePathPoint x={87} y={34} at={0.5} size={22} />
-      <PagePathPoint x={86} y={75} at={0.5} />
-      <PathSpots spots={KOI_PATHS.audits.checks} />
-      <div className="section-anchor section-anchor--left" data-koi-anchor="" data-koi-size="26" aria-hidden="true" />
-    </section>
+      </ol>
+      <div className="leaf__cairn" data-leaf-ink="" aria-hidden="true"><InkPlate plate="paint-stones" layer="under" reveal="manual" /></div>
+      <LeafKoi spots={KOI_PATHS.audits.checks} rest={{ x: 12, y: 58, phone: [84, 97] }} />
+    </Leaf>
   )
 }

@@ -1,4 +1,3 @@
-import { Reveal } from '@/components/page/Reveal'
 import type { Metadata } from 'next'
 import { Introduction } from '@/components/audits/Introduction'
 import { Checks } from '@/components/audits/Checks'
@@ -19,13 +18,11 @@ export default function AuditsPage() {
   return (
     <article className="page inner-page page--audits">
       <Introduction />
-      <Reveal className="page-sections">
       <Checks />
       <Audience />
       <Process />
       <Proof />
       <Contact />
-      </Reveal>
     </article>
   )
 }

@@ -1,24 +1,19 @@
-import { PathSpots } from '@/components/page/PagePathPoint'
+import { IndexRow, IndexRows } from '@/components/leaf/IndexRows'
+import { Leaf } from '@/components/leaf/Leaf'
+import { LeafKoi } from '@/components/leaf/LeafKoi'
+import { LeafMark } from '@/components/leaf/LeafMark'
 import { KOI_PATHS } from '@/components/page/paths'
-import { PageSection as Section } from '@/components/page/PageSection'
 import { education } from '@/content/record'
 
-/** The recorded school, location, qualification and dates. */
+/** The recorded school, location, qualification and dates, on the same sheet as the certifications. */
 export function Education() {
   return (
-    <Section id="education" title="Education" koi={<PathSpots spots={KOI_PATHS.about.education} />}>
-      <ul className="rows">
-        {education.map((entry) => (
-          <li key={entry.school} className="rows__item" data-koi-avoid="">
-            <h3 className="rows__title" data-koi-avoid="">{entry.school}</h3>
-            <p className="rows__body" data-koi-avoid="">
-              {entry.study}
-              <span className="stone"> · {entry.place}</span>
-            </p>
-            <p className="rows__meta label stone" data-koi-avoid="">{entry.when}</p>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <Leaf id="education" kind="index" className="leaf--education">
+      <LeafMark id="education" title="Education" number={5} />
+      <IndexRows>
+        {education.map((entry) => <IndexRow key={entry.school} when={entry.when} name={entry.school} meta={entry.study} place={entry.place} />)}
+      </IndexRows>
+      <LeafKoi spots={KOI_PATHS.about.education} />
+    </Leaf>
   )
 }

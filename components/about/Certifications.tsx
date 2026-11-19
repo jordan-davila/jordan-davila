@@ -1,20 +1,21 @@
-import { PathSpots } from '@/components/page/PagePathPoint'
+import { IndexRow, IndexRows } from '@/components/leaf/IndexRows'
+import { Leaf } from '@/components/leaf/Leaf'
+import { LeafArt } from '@/components/leaf/LeafArt'
+import { LeafKoi } from '@/components/leaf/LeafKoi'
+import { LeafMark } from '@/components/leaf/LeafMark'
 import { KOI_PATHS } from '@/components/page/paths'
-import { PageSection as Section } from '@/components/page/PageSection'
 import { certifications } from '@/content/record'
 
-/** Certifications with the content record's validity dates. */
+/** Certifications with the content record's validity dates, under the plum branch. */
 export function Certifications() {
   return (
-    <Section id="certifications" title="Certifications" koi={<PathSpots spots={KOI_PATHS.about.certifications} />}>
-      <ul className="rows">
-        {certifications.map((certification) => (
-          <li key={certification.name} className="rows__item" data-koi-avoid="">
-            <p className="rows__title" data-koi-avoid="">{certification.name}</p>
-            <p className="rows__meta label stone" data-koi-avoid="">{certification.when}</p>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <Leaf id="certifications" kind="index" className="leaf--certifications">
+      <LeafArt plate="leaf-plum" anchor="tr" width={520} phone={280} className="leaf__art--raised" />
+      <LeafMark id="certifications" title="Certifications" number={4} />
+      <IndexRows>
+        {certifications.map((certification) => <IndexRow key={certification.name} when={certification.when} name={certification.name} />)}
+      </IndexRows>
+      <LeafKoi spots={KOI_PATHS.about.certifications} rest={{ x: 82, y: 66, phone: [78, 96] }} />
+    </Leaf>
   )
 }

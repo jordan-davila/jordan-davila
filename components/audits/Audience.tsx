@@ -1,26 +1,24 @@
-import { PagePathPoint, PathSpots } from '@/components/page/PagePathPoint'
-import { KOI_PATHS } from '@/components/page/paths'
-import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import Link from 'next/link'
+import { Leaf } from '@/components/leaf/Leaf'
+import { LeafArt } from '@/components/leaf/LeafArt'
+import { LeafKoi } from '@/components/leaf/LeafKoi'
+import { LeafMark } from '@/components/leaf/LeafMark'
+import { Lines } from '@/components/leaf/Lines'
+import { Strip, Strips } from '@/components/leaf/Strips'
+import { KOI_PATHS } from '@/components/page/paths'
 
-/** Original audits audience copy. */
+/** The audits audience as three hanging strips beside the mountain. */
 export function Audience() {
   return (
-    <section aria-labelledby="audit-who" className="wall grid-12">
-      <h2 id="audit-who" className="wall__label label" data-koi-avoid=""><KanjiNumber className="band-number" value={2} />
-        Who it’s for
-      </h2>
-      <ul className="inline-list wall__text">
-        <li data-koi-avoid="">Spirits and beverage brands</li>
-        <li data-koi-avoid="">
-          <Link href="/healthcare" prefetch={false}>
-            Medical groups
-          </Link>
-        </li>
-        <li data-koi-avoid="">Other regulated businesses</li>
-      </ul>
-      <PagePathPoint x={88} y={50} at={0.5} />
-      <PathSpots spots={KOI_PATHS.audits.audience} />
-    </section>
+    <Leaf id="audit-who" kind="strips" wide={false} className="leaf--audience">
+      <LeafArt plate="leaf-mountain" anchor="bl" width={680} phone={300} />
+      <LeafMark id="audit-who" title="Who it’s for" number={2} />
+      <Strips>
+        <Strip number={1}><Lines className="strip__lead">Spirits and beverage brands</Lines></Strip>
+        <Strip number={2}><Lines className="strip__lead"><Link href="/healthcare" prefetch={false}>Medical groups</Link></Lines></Strip>
+        <Strip number={3}><Lines className="strip__lead">Other regulated businesses</Lines></Strip>
+      </Strips>
+      <LeafKoi spots={KOI_PATHS.audits.audience} rest={{ x: 72, y: 72, phone: [78, 96] }} />
+    </Leaf>
   )
 }

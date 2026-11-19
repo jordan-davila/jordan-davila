@@ -1,20 +1,21 @@
-import { PathSpots } from '@/components/page/PagePathPoint'
+import { Leaf } from '@/components/leaf/Leaf'
+import { LeafArt } from '@/components/leaf/LeafArt'
+import { LeafKoi } from '@/components/leaf/LeafKoi'
+import { LeafMark } from '@/components/leaf/LeafMark'
+import { Strip, Strips } from '@/components/leaf/Strips'
 import { KOI_PATHS } from '@/components/page/paths'
-import { PageSection as Section } from '@/components/page/PageSection'
 import { skills } from '@/content/record'
 
-/** Original skill groups and their items. */
+/** The skill groups as seven hanging strips under the willow. */
 export function Skills() {
   return (
-    <Section id="skills" title="Skills" koi={<PathSpots spots={KOI_PATHS.about.skills} />}>
-      <dl className="pairs">
-        {skills.map((skill) => (
-          <div key={skill.group} className="pairs__row">
-            <dt className="label stone" data-koi-avoid="">{skill.group}</dt>
-            <dd data-koi-avoid="">{skill.items.join(', ')}</dd>
-          </div>
-        ))}
-      </dl>
-    </Section>
+    <Leaf id="skills" kind="strips" className="leaf--skills">
+      <LeafArt plate="leaf-willow" anchor="tr" flip="x" width={470} phone={250} />
+      <LeafMark id="skills" title="Skills" number={3} />
+      <Strips className="strips--dense">
+        {skills.map((skill, index) => <Strip key={skill.group} number={index + 1} title={skill.group}>{skill.items.join(', ')}</Strip>)}
+      </Strips>
+      <LeafKoi spots={KOI_PATHS.about.skills} rest={{ x: 50, y: 88, phone: [24, 97] }} />
+    </Leaf>
   )
 }

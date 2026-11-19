@@ -56,6 +56,15 @@ PROJECTS = {
     'lawt': {'sweep': (0.0, 1.0)},
     'site-audits': {'sweep': (1.0, 0.4)},
 }
+LEAVES = {
+    'pine': {'sweep': (1.0, 0.5)},
+    'geese': {'sweep': (-1.0, 0.6)},
+    'mountain': {'sweep': (0.3, -1.0)},
+    'bamboo': {'sweep': (0.0, -1.0)},
+    'plum': {'sweep': (-1.0, 0.6)},
+    'willow': {'sweep': (0.1, 1.0)},
+    'boat': {'sweep': (1.0, 0.0)},
+}
 TEXTURES = {
     'tex-splatter-a': ('splatter-a.png', 'outward'),
     'tex-splatter-b': ('splatter-b.png', 'outward'),
@@ -125,6 +134,8 @@ def jobs(text):
         faded = os.path.join(ART26, 'projects', 'plate', file)
         source = faded if os.path.exists(faded) else os.path.join(ART26, 'projects', file)
         out.append((f'project-{slug}', 'painting', 'painting', (source, how, 1536)))
+    for key, how in LEAVES.items():
+        out.append((f'leaf-{key}', 'painting', 'painting', (os.path.join(ART26, 'leaves', f'leaf-{key}.png'), how, None)))
     for key, (file, how) in TEXTURES.items():
         out.append((key, 'texture', 'painting', (os.path.join(ART26, 'texture', file), how, None)))
     out.append(('ground-night', 'ground', 'night', ()))

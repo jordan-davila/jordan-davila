@@ -1,25 +1,25 @@
-import { PagePathPoint, PathSpots } from '@/components/page/PagePathPoint'
+import { Leaf } from '@/components/leaf/Leaf'
+import { LeafArt } from '@/components/leaf/LeafArt'
+import { LeafKoi } from '@/components/leaf/LeafKoi'
+import { Lines } from '@/components/leaf/Lines'
+import { Rule } from '@/components/leaf/Rule'
 import { KOI_PATHS } from '@/components/page/paths'
-import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import { BookButton } from '@/components/ui/BookButton'
 import { person } from '@/content/person'
 
-/** Original audits contact copy: the closing call to book. */
+/** The audits closing call as the seal leaf: the line alone at title size, the red button under it, bamboo at the edge. */
 export function Contact() {
   return (
-    <footer className="closing grid-12">
-      <h2 className="closing__title" data-koi-avoid=""><KanjiNumber className="band-number" value={5} />Book 15 minutes</h2>
-      <div className="closing__body">
-        <div className="actions">
-          <BookButton large />
-          <a href={`mailto:${person.email}`} className="label actions__mail">
-            {person.email}
-          </a>
-        </div>
-        <p className="label stone" data-koi-avoid="">No legal advice.</p>
+    <Leaf id="audit-book" kind="seal" side="centre" className="leaf--book">
+      <LeafArt plate="leaf-bamboo" anchor="br" width={560} phone={250} />
+      <Rule />
+      <Lines as="h2" id="audit-book" className="leaf__seal-line">Book 15 minutes</Lines>
+      <div className="actions leaf__actions" data-leaf-rise="">
+        <BookButton large />
+        <a href={`mailto:${person.email}`} className="label actions__mail" data-koi-avoid="">{person.email}</a>
       </div>
-      <PagePathPoint x={75} y={40} at={0.6} />
-      <PathSpots spots={KOI_PATHS.audits.contact} />
-    </footer>
+      <p className="label stone" data-koi-avoid="">No legal advice.</p>
+      <LeafKoi spots={KOI_PATHS.audits.contact} rest={{ x: 22, y: 55, phone: [40, 88], sizePhone: 26 }} />
+    </Leaf>
   )
 }

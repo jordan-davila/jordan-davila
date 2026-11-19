@@ -1,4 +1,3 @@
-import { Reveal } from '@/components/page/Reveal'
 import type { Metadata } from 'next'
 import { AIPractice } from '@/components/about/AIPractice'
 import { Bio } from '@/components/about/Bio'
@@ -22,7 +21,6 @@ export default function AboutPage() {
   return (
     <article className="page inner-page page--about">
       <Bio />
-      <Reveal className="page-sections">
       <Highlights />
       <Experience />
       <Skills />
@@ -31,7 +29,6 @@ export default function AboutPage() {
       <Checks />
       <AIPractice />
       <Resume />
-      </Reveal>
     </article>
   )
 }

@@ -641,3 +641,6 @@ body:has(.project--night) .site-footer {
 }
 html[data-ink='off'] body:has(.project--night) .site-footer .ink-plate__img { filter: invert(1); }
 html[data-ink='off'] .project--night .painted__layer--far .ink-plate__img { opacity: 0.4; }
+
+/* A shifted project painting never widens the page. */
+.inner-page .painted--project { overflow-x: clip; }

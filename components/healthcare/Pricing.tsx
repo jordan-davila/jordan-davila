@@ -1,35 +1,26 @@
-import { KanjiNumber } from '@/components/jp/KanjiNumber'
-/** Original healthcare pricing copy. */
+import { Leaf } from '@/components/leaf/Leaf'
+import { LeafArt } from '@/components/leaf/LeafArt'
+import { LeafKoi } from '@/components/leaf/LeafKoi'
+import { LeafMark } from '@/components/leaf/LeafMark'
+import { Strip, Strips } from '@/components/leaf/Strips'
+
+const TERMS = [
+  ['The first check is free', 'The finding in my email, with screenshots and the captured requests.'],
+  ['Quoted for your site', 'Audits and fixes are quoted after that check.'],
+  ['Payment', 'Half up front and half on delivery.'],
+  ['Not included', 'Legal advice, BAA tool subscriptions (the practice pays the vendor), PDF forms (quoted per document), changes inside third-party booking tools, and new copywriting or photos.'],
+]
+
+/** Original healthcare pricing copy as four hanging strips under the plum branch. */
 export function Pricing() {
   return (
-    <section id="healthcare-pricing" aria-labelledby="pricing-title" className="split grid-12">
-      <div className="split__head">
-        <h2 id="pricing-title" className="section-title label" data-koi-avoid=""><KanjiNumber className="band-number" value={4} />
-          Pricing
-        </h2>
-        <p className="stone" data-koi-avoid="">Flat fees, agreed before any work starts.</p>
-      </div>
-      <ul className="numbered numbered--plain">
-        <li data-koi-avoid="">
-          <h3 data-koi-avoid="">The first check is free</h3>
-          <p data-koi-avoid="">The finding in my email, with screenshots and the captured requests.</p>
-        </li>
-        <li data-koi-avoid="">
-          <h3 data-koi-avoid="">Quoted for your site</h3>
-          <p data-koi-avoid="">Audits and fixes are quoted after that check.</p>
-        </li>
-        <li data-koi-avoid="">
-          <h3 data-koi-avoid="">Payment</h3>
-          <p data-koi-avoid="">Half up front and half on delivery.</p>
-        </li>
-        <li data-koi-avoid="">
-          <h3 data-koi-avoid="">Not included</h3>
-          <p data-koi-avoid="">
-            Legal advice, BAA tool subscriptions (the practice pays the vendor), PDF forms (quoted per
-            document), changes inside third-party booking tools, and new copywriting or photos.
-          </p>
-        </li>
-      </ul>
-    </section>
+    <Leaf id="pricing-title" anchor="healthcare-pricing" kind="strips" className="leaf--hc-pricing">
+      <LeafArt plate="leaf-plum" anchor="tr" width={480} phone={250} />
+      <LeafMark id="pricing-title" title="Pricing" number={4} caption="Flat fees, agreed before any work starts." />
+      <Strips>
+        {TERMS.map(([title, text]) => <Strip key={title} title={title}>{text}</Strip>)}
+      </Strips>
+      <LeafKoi spots={[]} rest={{ x: 40, y: 90, phone: [80, 97] }} />
+    </Leaf>
   )
 }

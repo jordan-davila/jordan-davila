@@ -1,30 +1,21 @@
-import { PathSpots } from '@/components/page/PagePathPoint'
+import { IndexRow, IndexRows } from '@/components/leaf/IndexRows'
+import { Leaf } from '@/components/leaf/Leaf'
+import { LeafArt } from '@/components/leaf/LeafArt'
+import { LeafKoi } from '@/components/leaf/LeafKoi'
+import { LeafMark } from '@/components/leaf/LeafMark'
 import { KOI_PATHS } from '@/components/page/paths'
-import { PageArt } from '@/components/page/PageArt'
-import { PageSection as Section } from '@/components/page/PageSection'
 import { experience } from '@/content/record'
 
-/** Verified roles, employers, locations and dates in résumé order. */
+/** Verified roles, employers, locations and dates in résumé order, as an index leaf over the ridge. */
 export function Experience() {
   return (
-    <div className="about-experience">
-    <div className="about-ridges" aria-hidden="true"><PageArt name="ridge-far" /><PageArt name="ridge-near" /></div>
-    <Section id="experience" title="Experience">
-      <ol className="rows">
-        {experience.map((entry) => (
-          <li key={entry.where + entry.when} className="rows__item" data-koi-avoid="">
-            <h3 className="rows__title" data-koi-avoid="">{entry.where}</h3>
-            <p className="rows__body" data-koi-avoid="">
-              {entry.role}
-              <span className="stone"> · {entry.place}</span>
-            </p>
-            <p className="rows__meta label stone" data-koi-avoid="">{entry.when}</p>
-          </li>
-        ))}
-      </ol>
-    </Section>
-    <PathSpots spots={KOI_PATHS.about.experience} />
-    <div className="section-anchor section-anchor--right" data-koi-anchor="" data-koi-size="26" aria-hidden="true" />
-    </div>
+    <Leaf id="experience" kind="index" className="leaf--experience">
+      <LeafArt plate="paint-ridge-near" anchor="bl" width={640} phone={300} />
+      <LeafMark id="experience" title="Experience" number={2} />
+      <IndexRows>
+        {experience.map((entry) => <IndexRow key={entry.where + entry.when} when={entry.when} name={entry.where} meta={entry.role} place={entry.place} />)}
+      </IndexRows>
+      <LeafKoi spots={KOI_PATHS.about.experience} rest={{ x: 13, y: 46, phone: [78, 97] }} />
+    </Leaf>
   )
 }

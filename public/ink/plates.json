@@ -818,6 +818,55 @@
     "w": 1536,
     "h": 1024
   },
+  "leaf-pine": {
+    "kind": "painting",
+    "ink": "/ink/leaf-pine.webp",
+    "arrival": "/ink/leaf-pine.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "leaf-geese": {
+    "kind": "painting",
+    "ink": "/ink/leaf-geese.webp",
+    "arrival": "/ink/leaf-geese.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "leaf-mountain": {
+    "kind": "painting",
+    "ink": "/ink/leaf-mountain.webp",
+    "arrival": "/ink/leaf-mountain.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "leaf-bamboo": {
+    "kind": "painting",
+    "ink": "/ink/leaf-bamboo.webp",
+    "arrival": "/ink/leaf-bamboo.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "leaf-plum": {
+    "kind": "painting",
+    "ink": "/ink/leaf-plum.webp",
+    "arrival": "/ink/leaf-plum.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "leaf-willow": {
+    "kind": "painting",
+    "ink": "/ink/leaf-willow.webp",
+    "arrival": "/ink/leaf-willow.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "leaf-boat": {
+    "kind": "painting",
+    "ink": "/ink/leaf-boat.webp",
+    "arrival": "/ink/leaf-boat.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
   "tex-splatter-a": {
     "kind": "texture",
     "ink": "/ink/tex-splatter-a.webp",

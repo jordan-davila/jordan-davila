@@ -1,17 +1,17 @@
-import { KanjiNumber } from '@/components/jp/KanjiNumber'
-/** Original healthcare evidence copy. */
+import { Leaf } from '@/components/leaf/Leaf'
+import { LeafArt } from '@/components/leaf/LeafArt'
+import { LeafKoi } from '@/components/leaf/LeafKoi'
+import { LeafMark } from '@/components/leaf/LeafMark'
+import { Lines } from '@/components/leaf/Lines'
+
+/** Original healthcare evidence copy as a statement leaf under geese. */
 export function Evidence() {
   return (
-    <section aria-labelledby="evidence-title" className="statement grid-12">
-      <h2 id="evidence-title" className="section-title label" data-koi-avoid=""><KanjiNumber className="band-number" value={1} />
-        Start with the evidence.
-        <br />
-        The first check is free.
-      </h2>
-      <p className="statement__body" data-koi-avoid="">
-        If you came from my email, I’ll check that finding with you. You get screenshots and the
-        captured requests so you can see what the website sends.
-      </p>
-    </section>
+    <Leaf id="evidence-title" kind="statement" className="leaf--evidence">
+      <LeafArt plate="leaf-geese" anchor="tr" width={620} phone={280} />
+      <LeafMark id="evidence-title" title="Start with the evidence. The first check is free." number={1} />
+      <Lines className="leaf__statement">If you came from my email, I’ll check that finding with you. You get screenshots and the captured requests so you can see what the website sends.</Lines>
+      <LeafKoi spots={[]} rest={{ x: 80, y: 80, phone: [78, 95] }} />
+    </Leaf>
   )
 }

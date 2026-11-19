@@ -1,4 +1,3 @@
-import { Reveal } from '@/components/page/Reveal'
 import type { Metadata } from 'next'
 import { Introduction } from '@/components/healthcare/Introduction'
 import { Evidence } from '@/components/healthcare/Evidence'
@@ -19,13 +18,11 @@ export default function HealthcarePage() {
   return (
     <article id="healthcare-top" className="page inner-page page--healthcare">
       <Introduction />
-      <Reveal className="page-sections">
       <Evidence />
       <Checks />
       <Process />
       <Pricing />
       <Contact />
-      </Reveal>
     </article>
   )
 }
