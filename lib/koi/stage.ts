@@ -1,9 +1,16 @@
-import { createInk, type InkFrame, type InkLayer } from '@/lib/ink/plates'
-import { preload } from '@/lib/ink/preload'
-import { createManners, MANNERS_TUNING, type Box, type MannersInput, type Spot } from './manners'
+import gsap from 'gsap'
+import { createInk, INK_GPU, type InkFrame, type InkLayer } from '@/lib/ink/plates'
+import { SCROLL_TUNING, refreshScrollTuning, getLenis, frameClock } from '@/lib/scroll'
+import { INK_TUNING } from '@/lib/ink/tuning'
+import { NIGHT_TUNING } from '@/lib/ink/night'
+import { preload, PRELOAD_TUNING } from '@/lib/ink/preload'
+import { bodyReach, bodyUnder, createManners, MANNERS_TUNING, type Box, type MannersInput, type Spot } from './manners'
+import { autoPoints, bodyCost, buildPath, PATH_TUNING, type KoiPath, type PathPoint, type PathSample } from './path'
+import { createRide, type RideOutput } from './ride'
 import { createKoiMesh, type KoiMesh, type KoiPose } from './mesh'
 import { createRenderer, MAX_MARKS, MAX_NIGHTS, MAX_STAMPS, type FrameView, type KoiRenderer } from './renderer'
 import { rig } from './rig'
+import { KOI_TUNING } from './tuning'
 import { createKoi, type KoiInput, type KoiState } from './sim'
 
 /** Caller-side tuning of the stage. Lengths in body lengths (BL) unless named otherwise. */
@@ -49,6 +56,8 @@ export const STAGE_TUNING = {
 }
 
 const NO_FEED = 'a, button, input, select, textarea, label, summary, video, [data-no-feed]'
+// Right presses here keep the browser's menu: everything feeding refuses, plus pictures and text.
+const NO_LURE = `${NO_FEED}, img:not(.ink-plate__img), picture, svg, iframe, p, h1, h2, h3, h4, h5, h6, li, dt, dd, figcaption, blockquote, pre, code, [contenteditable], [data-koi-avoid], [data-frame]`
 const DESKTOP = '(width >= 64rem) and (height >= 36rem)'
 const FIRST_DOT_KEY = 'koi:first-dot'
 
@@ -63,9 +72,13 @@ export type KoiApi = {
   feed(x: number, y: number): boolean
   readonly state: KoiState | null
   readonly perf: { ms: number; max: number; frame: number }
-  readonly info: { length: number; pellets: number; reduced: boolean; anchors: number; nights: number; target: number[]; loiter: number; view: number[]; spot: number; resting: boolean; arrived: boolean; holding: boolean; boxes: number }
+  readonly info: { length: number; pellets: number; reduced: boolean; anchors: number; nights: number; target: number[]; loiter: number; view: number[]; spot: number; resting: boolean; arrived: boolean; holding: boolean; boxes: number; mode: 'path' | 'spots'; path: { points: number; total: number; minRadius: number; minRadiusBL: number; monotonic: boolean; axis: string; auto: boolean } | null; ride: { mode: string; s: number; sT: number; standby: number; dir: number; station: number } | null; under: boolean; lure: boolean; underBy: number; underBox: number[] | null }
+  /** The last frame, for measurements: sim steps, the scroll-mapped target in space pixels, the space origin in canvas pixels, the mode. */
+  readonly frame: { steps: number; tx: number; ty: number; ox: number; oy: number; mode: string; u: number }
   /** Send the koi to the nth anchor in the document (tests and the lab). */
   hop(index: number): void
+  scatter(): void
+  home(): void
   /** Time scale of the whole stage: 1 runs, 0 holds the frame (review captures). */
   rate: number
   /** Called after each drawn frame while the drawing buffer still holds it (captures in the lab). */
@@ -73,16 +86,16 @@ export type KoiApi = {
 }
 
 declare global {
-  interface Window { __koi?: KoiApi }
+  interface Window { __koi?: KoiApi; __tune?: { ink: typeof INK_TUNING; gpu: typeof INK_GPU; koi: typeof KOI_TUNING; stage: typeof STAGE_TUNING; path: typeof PATH_TUNING; scroll: typeof SCROLL_TUNING; night: typeof NIGHT_TUNING; preloader: typeof PRELOAD_TUNING; lenis: typeof getLenis; refreshScroll(): void; refreshPreloader(): void } }
 }
 
 type Pellet = { id: number; x: number; y: number; born: number; held: boolean }
 type Meta = { size: number; sizePhone: number; loiter: number; weight: number; heading: number | null; hold: boolean }
 type Ripple = { live: boolean; x: number; y: number; t0: number; dur: number; r0: number; r1: number; alpha: number; width: number; seed: number }
-type Still = { mesh: KoiMesh; pose: KoiPose; local: Float32Array; localChain: Float32Array; x: number; y: number; alpha: number; anchor: object | null }
+type Still = { mesh: KoiMesh; pose: KoiPose; local: Float32Array; localChain: Float32Array; x: number; y: number; alpha: number; anchor: object | null; turn: number }
 
 const clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x))
-const smooth = (a: number, b: number, x: number): number => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+const smooth = (a: number, b: number, x: number): number => { const t = b === a ? (x >= b ? 1 : 0) : clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 
 /** Run the koi on a canvas: measures the page, steps the swimmer, draws, and cleans up on destroy. */
 export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {}): Stage {
@@ -113,7 +126,8 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
 
   // Page elements, rescanned a few times a second so hover behaviours can add and remove them.
   let space: Element = root
-  let anchors: HTMLElement[] = [], nights: HTMLElement[] = [], avoids: HTMLElement[] = []
+  let anchors: HTMLElement[] = [], nights: HTMLElement[] = [], avoids: HTMLElement[] = [], pathEls: HTMLElement[] = []
+  let holdEl: HTMLElement | null = null
   let scanIn = 0, active = true, scanned = false
   const metas = new Map<HTMLElement, Meta>()
   const numberOf = (value: string | undefined, fallback: number): number => { const n = parseFloat(value ?? ''); return Number.isFinite(n) ? n : fallback }
@@ -133,6 +147,8 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     anchors = Array.from(document.querySelectorAll<HTMLElement>('[data-koi-anchor]'))
     nights = Array.from(document.querySelectorAll<HTMLElement>('[data-koi-night]')).slice(0, MAX_NIGHTS)
     avoids = Array.from(document.querySelectorAll<HTMLElement>('[data-koi-avoid]'))
+    pathEls = Array.from(space.querySelectorAll<HTMLElement>('[data-koi-path]'))
+    holdEl = space.querySelector<HTMLElement>('[data-koi-anchor][data-koi-hold]')
     metas.clear()
     for (const el of anchors) {
       const d = el.dataset, heading = numberOf(d.koiHeading, NaN)
@@ -149,7 +165,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
   let manners = createManners(((Math.floor(performance.now()) % 7919) + 1) * 2654435761)
   const spots: Spot[] = [], spotPool: Spot[] = [], boxes: Box[] = [], boxPool: Box[] = []
   const virtual: Spot = { key: canvas, x: 0, y: 0, size: 0, loiter: 0, weight: 1, heading: null, hold: false, inView: true, centre: 0 }
-  let virtualSet = false, wanted = 0, preDot = 0, preRingAt = 0
+  let virtualSet = false, wanted = 0, preDot = 0, preRingAt = 0, preBitten = false
   const mannersInput: MannersInput = { dt: 0, spots, boxes, viewX: 0, viewY: 0, viewW: 1, viewH: 1, scrolled: 0, state: null, length: 0, busy: false }
   let mannersOut: ReturnType<typeof manners.update> | null = null
   const warned = new WeakSet<object>()
@@ -172,15 +188,150 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
   const debugBuffer = new Float32Array(512)
   let stills: Still[] = []
 
+  // Path mode: the built path, its signature, the ride that moves the koi on it, and the lure.
+  let koiPath: KoiPath | null = null, pathKey = '', pathIn = 0, pathAuto = false, wasPath = false
+  let ride = createRide(1), rideOut: RideOutput | null = null
+  const rideInput = { dt: 0, path: null as unknown as KoiPath, u: 0, view: input.view, boxes, state: null as unknown as KoiState, length: 0, excursion: null as 'feed' | 'lure' | null, lure: null as { x: number; y: number } | null }
+  const scratch: PathSample = { x: 0, y: 0, tx: 1, ty: 0 }
+  let settleU = 0, settleFor = 0, stillS = 0
+  let lureOn = false, lurePaper = false, lureX = 0, lureY = 0, warnedHuge = false
+  const lurePoint = { x: 0, y: 0 }, noPellets: Pellet[] = []
+  const trace = { steps: 0, tx: 0, ty: 0, ox: 0, oy: 0, mode: '', u: 0 }
+  const warnedPath = new Set<string>()
+  const allBoxes: Box[] = []
+
+  /** Measure the page's path points (or build the automatic path) and rebuild when they moved. False when there is no path here. */
+  const preparePath = (cr: DOMRect, sr: DOMRect, axisX: boolean, phone: boolean, vw: number, u: number): boolean => {
+    if (koiPath && --pathIn > 0) return true
+    pathIn = 12
+    const points: PathPoint[] = []
+    let size = (phone ? T.sizePhoneVw : T.sizeVw) * vw * KOI_TUNING.size
+    for (const el of pathEls) {
+      const r = el.getBoundingClientRect()
+      if (r.width === 0 && r.height === 0) continue
+      const d = el.dataset, at = parseFloat((phone ? d.koiAtPhone ?? d.koiAt : d.koiAt) ?? ''), heading = parseFloat((phone ? d.koiHeadingPhone ?? d.koiHeading : d.koiHeading) ?? ''), vwSize = parseFloat((phone ? d.koiSizePhone : d.koiSize) ?? '')
+      if (Number.isFinite(vwSize) && vwSize > 0) size = clamp(vwSize * vw * KOI_TUNING.size, 40, 4000)
+      points.push({ x: r.left + r.width / 2 - sr.left, y: r.top + r.height / 2 - sr.top, at: Number.isFinite(at) ? at : null, size, heading: Number.isFinite(heading) ? heading * Math.PI / 180 : null })
+    }
+    const view = axisX ? cr.width : cr.height, scroll0 = u - window.scrollY
+    let auto = false
+    if (!points.length) {
+      // No authored points: the opening (hold) spot, then a gentle S down the widest free corridor. Vertical pages only.
+      if (axisX) { koiPath = null; return false }
+      auto = true
+      let first: PathPoint | null = null
+      if (holdEl) {
+        const r = holdEl.getBoundingClientRect(), m = metas.get(holdEl), h = parseFloat(holdEl.dataset.koiHeading ?? '0') * Math.PI / 180 || 0
+        const L = clamp((phone ? m?.sizePhone ?? T.sizePhoneVw : m?.size ?? T.sizeVw) * vw * KOI_TUNING.size, 40, 4000)
+        if (r.width || r.height) first = { x: r.left + r.width / 2 - sr.left + Math.cos(h) * M.bodyAt * L, y: r.top + r.height / 2 - sr.top + Math.sin(h) * M.bodyAt * L, at: null, size: L, heading: h }
+      }
+      allBoxes.length = 0
+      for (const el of avoids) { const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && !el.closest('.site-header, [data-site-header]')) allBoxes.push({ l: r.left - sr.left, t: r.top - sr.top, r: r.right - sr.left, b: r.bottom - sr.top }) }
+      const autoSize = clamp((phone ? T.sizePhoneVw : 26) * vw * KOI_TUNING.size, 40, 4000)
+      let swing = PATH_TUNING.autoSwing
+      for (let k = 0; k < 4; k++) {
+        points.length = 0
+        points.push(...autoPoints(first, allBoxes, sr.width, sr.height, view, autoSize, swing))
+        const key = `${points.map((p) => `${p.x.toFixed(0)},${p.y.toFixed(0)},${p.size.toFixed(0)}`).join(';')}|${view}|${scroll0.toFixed(0)}`
+        if (key === pathKey && koiPath) return true
+        const built = buildPath(points, 'y', view, scroll0)
+        if (built.minRadiusBL >= PATH_TUNING.minRadius || k === 3) { pathKey = key; koiPath = built; break }
+        swing *= 0.5
+      }
+    } else {
+      const key = `${points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)},${p.at},${p.size.toFixed(0)},${p.heading}`).join(';')}|${axisX}|${view}|${scroll0.toFixed(0)}`
+      if (key === pathKey && koiPath) return true
+      pathKey = key
+      koiPath = buildPath(points, axisX ? 'x' : 'y', view, scroll0)
+    }
+    pathAuto = auto
+    const built = koiPath
+    if (built && process.env.NODE_ENV !== 'production') {
+      const tag = `${location.pathname}|${phone}`
+      if (!built.monotonic && !warnedPath.has(`m${tag}`)) { warnedPath.add(`m${tag}`); console.warn('koi: [data-koi-path] points reach the koi out of scroll order; later points were moved on to keep it monotonic', Array.from(built.pointU)) }
+      if (built.minRadiusBL < PATH_TUNING.minRadius && !warnedPath.has(`r${tag}`)) { warnedPath.add(`r${tag}`); console.warn(`koi: the path bends to ${built.minRadius.toFixed(0)} px (${built.minRadiusBL.toFixed(2)} body lengths) at ${built.minRadiusAt.toFixed(0)} px of arc, tighter than ${PATH_TUNING.minRadius}`) }
+    }
+    return !!koiPath
+  }
+
+  // Debug: the path, its points with the koi's length there, where each point will sit on screen when the koi reaches it, the scroll-mapped place.
+  let polyline: Float32Array | null = null, polylineOf: KoiPath | null = null
+  const drawPath = (P: KoiPath, ox: number, oy: number, cr: DOMRect, u: number, axisX: boolean): void => {
+    if (!renderer) return
+    if (polylineOf !== P) { polyline = P.polyline(); polylineOf = P }
+    const line = polyline as Float32Array, d = debugBuffer, count = line.length / 2
+    const l = -ox - 200, r = -ox + cr.width + 200, t = -oy - 200, b = -oy + cr.height + 200
+    let from = -1
+    const flush = (to: number): void => { if (from < 0) return; for (let k = from; k < to; k += 249) { const n = Math.min(250, to - k + 1); if (n > 1) renderer?.lines(line.subarray(k * 2, (k + n) * 2), n, 'strip', 0.95, 0.25, 0.1, 0.85) } from = -1 }
+    for (let k = 0; k < count; k++) { const x = line[k * 2], y = line[k * 2 + 1], inside = x > l && x < r && y > t && y < b; if (inside && from < 0) from = k; if (!inside && from >= 0) flush(k) }
+    flush(count - 1)
+    for (let i = 0; i < P.points.length; i++) {
+      const p = P.points[i]
+      P.sample(P.pointS[i], scratch)
+      d[0] = p.x - 12; d[1] = p.y - 12; d[2] = p.x + 12; d[3] = p.y + 12; d[4] = p.x - 12; d[5] = p.y + 12; d[6] = p.x + 12; d[7] = p.y - 12
+      d[8] = p.x; d[9] = p.y; d[10] = p.x - scratch.tx * p.size; d[11] = p.y - scratch.ty * p.size
+      renderer.lines(d, 6, 'lines', 0.1, 0.35, 0.9, 1)
+      // Where this point will be on screen when the koi reaches it, joined to the point (points within a viewport of scroll).
+      const shift = P.pointU[i] - u
+      if (Math.abs(shift) > P.view) continue
+      const gx = axisX ? p.x - shift : p.x, gy = axisX ? p.y : p.y - shift
+      d[0] = p.x; d[1] = p.y; d[2] = gx; d[3] = gy; d[4] = gx - (axisX ? 0 : 18); d[5] = gy - (axisX ? 18 : 0); d[6] = gx + (axisX ? 0 : 18); d[7] = gy + (axisX ? 18 : 0)
+      renderer.lines(d, 4, 'lines', 0.1, 0.65, 0.3, 0.7)
+    }
+    if (rideOut) {
+      P.sample(rideOut.sT, scratch)
+      for (let i = 0; i <= 32; i++) { d[i * 2] = scratch.x + Math.cos(i / 32 * Math.PI * 2) * 22; d[i * 2 + 1] = scratch.y + Math.sin(i / 32 * Math.PI * 2) * 22 }
+      renderer.lines(d, 33, 'strip', 0.1, 0.65, 0.3, 1)
+      P.sample(rideOut.sT + rideOut.station, scratch)
+      d[0] = scratch.x - 10; d[1] = scratch.y; d[2] = scratch.x + 10; d[3] = scratch.y; d[4] = scratch.x; d[5] = scratch.y - 10; d[6] = scratch.x; d[7] = scratch.y + 10
+      renderer.lines(d, 4, 'lines', 0.8, 0.1, 0.8, 1)
+    }
+  }
+
+  // The lure: a right press on empty paper (the feeding test, and not on a picture or on text). Its menu is suppressed.
+  const onPaper = (event: MouseEvent): boolean => {
+    if (!(event.target instanceof Element) || event.target.closest(NO_LURE) || !event.target.closest('main')) return false
+    if (window.getSelection()?.toString()) return false
+    const cr = canvas.getBoundingClientRect()
+    if (event.clientX < cr.left || event.clientX > cr.right || event.clientY < cr.top || event.clientY > cr.bottom) return false
+    // Loose text (a text node straight inside a box) under the pointer keeps its menu too.
+    const caret = document.caretRangeFromPoint?.(event.clientX, event.clientY)
+    if (caret && caret.startContainer.nodeType === 3) {
+      const text = caret.startContainer as Text, range = document.createRange(), at = Math.min(caret.startOffset, Math.max(0, text.length - 1))
+      range.setStart(text, at); range.setEnd(text, Math.min(text.length, at + 1))
+      for (const box of range.getClientRects()) if (event.clientX >= box.left - 2 && event.clientX <= box.right + 2 && event.clientY >= box.top - 2 && event.clientY <= box.bottom + 2) return false
+    }
+    return true
+  }
+  const onPointerDown = (event: PointerEvent): void => {
+    if (event.button !== 2 || event.pointerType === 'touch') return
+    lurePaper = PATH_TUNING.lure && PATH_TUNING.mode !== 'spots' && !reduced && !!koi && active && preload.phase === 'off' && onPaper(event)
+    if (!lurePaper) return
+    lureOn = true; lureX = event.clientX; lureY = event.clientY
+  }
+  const onPointerUp = (event: PointerEvent): void => { if (event.button === 2 || (event.buttons & 2) === 0) lureOn = false }
+  const onContextMenu = (event: MouseEvent): void => { if (lurePaper && (lureOn || event.button === 2)) event.preventDefault(); lurePaper = lureOn }
+  const onLureEnd = (): void => { lureOn = false; lurePaper = false }
+  // Tests: how deep the body reaches into the deepest text box (px, 0 when clear) and that box in space pixels.
+  const overlap = (): { underBy: number; underBox: number[] | null } => {
+    let by = 0, box: Box | null = null
+    if (koi) for (let i = 0; i <= N; i++) {
+      const x = koi.state.points[i * 2], y = koi.state.points[i * 2 + 1], r = bodyReach(i / N) * length
+      for (const b of boxes) { const dx = x < b.l ? b.l - x : x > b.r ? x - b.r : 0, dy = y < b.t ? b.t - y : y > b.b ? y - b.b : 0, d = dx < r && dy < r ? r - Math.hypot(dx, dy) : 0; if (d > by) { by = d; box = b } }
+    }
+    return { underBy: Math.round(by), underBox: box ? [Math.round(box.l), Math.round(box.t), Math.round(box.r), Math.round(box.b)] : null }
+  }
+
   const ripple = (x: number, y: number, r0: number, r1: number, dur: number, alpha: number, width: number, delay = 0): void => {
+    if (!KOI_TUNING.ripples) return
     let slot = ripples[0]
     for (const r of ripples) { if (!r.live) { slot = r; break } if (r.t0 < slot.t0) slot = r }
-    slot.live = true; slot.x = x; slot.y = y; slot.t0 = time + delay; slot.dur = dur; slot.r0 = r0; slot.r1 = r1; slot.alpha = alpha; slot.width = width; slot.seed = (nextPellet * 0.37 + time * 1.618 + x * 0.013) % 1
+    slot.live = true; slot.x = x; slot.y = y; slot.t0 = time + delay; slot.dur = dur / KOI_TUNING.rippleSpeed; slot.r0 = r0 * KOI_TUNING.rippleSize; slot.r1 = r1 * KOI_TUNING.rippleSize; slot.alpha = alpha * KOI_TUNING.rippleStrength; slot.width = width; slot.seed = (nextPellet * 0.37 + time * 1.618 + x * 0.013) % 1
   }
 
   /** Drop a dot at viewport coordinates. Returns false when the stage cannot take it. */
   function feed(clientX: number, clientY: number): boolean {
-    if (reduced || !koi || destroyed || !active || preload.phase !== 'off') return false
+    if (!KOI_TUNING.feeding || reduced || !koi || destroyed || !active || preload.phase !== 'off') return false
     const cr = canvas.getBoundingClientRect()
     if (clientX < cr.left || clientX > cr.right || clientY < cr.top || clientY > cr.bottom) return false
     const sr = space.getBoundingClientRect()
@@ -202,6 +353,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     if (event.pointerType === 'touch') return
     pointerX = event.clientX; pointerY = event.clientY
     if (!pointerSeen) { pointerLastX = pointerX; pointerLastY = pointerY }
+    if (lureOn) { lureX = event.clientX; lureY = event.clientY; if ((event.buttons & 2) === 0) lureOn = false }
     pointerSeen = true; pointerFresh = true
   }
   const onPointerGone = (): void => { pointerSeen = false }
@@ -236,7 +388,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
   let stillShape: { local: Float32Array; localChain: Float32Array; heading: number } | null = null
   const makeStill = (el: object | null): Still => {
     stillShape ??= stillLocal()
-    return { mesh: createKoiMesh(rig), pose: { points: new Float32Array(2 * (N + 1)), chain: new Float32Array(2 * (N + 1)), segments: N, length: 1, finL: 1, finR: 1, heading: stillShape.heading }, local: stillShape.local, localChain: stillShape.localChain, x: 0, y: 0, alpha: 0, anchor: el }
+    return { mesh: createKoiMesh(rig), pose: { points: new Float32Array(2 * (N + 1)), chain: new Float32Array(2 * (N + 1)), segments: N, length: 1, finL: 1, finR: 1, heading: stillShape.heading }, local: stillShape.local, localChain: stillShape.localChain, x: 0, y: 0, alpha: 0, anchor: el, turn: 0 }
   }
 
   const finish = (started: number, dt: number): void => {
@@ -251,7 +403,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     if (!marks) return 0
     let markCount = 0
     for (const r of ripples) {
-      if (!r.live) continue
+      if (!r.live || !KOI_TUNING.ripples) continue
       const p = (time - r.t0) / r.dur
       if (p >= 1) { r.live = false; continue }
       if (p < 0 || markCount >= MAX_MARKS) continue
@@ -279,7 +431,6 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
   }
 
   function frame(now: number): void {
-    raf = window.requestAnimationFrame(frame)
     const started = performance.now()
     const dt = (last ? clamp((now - last) / 1000, 0, 0.1) : 0) * api.rate
     last = now
@@ -288,6 +439,8 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     if (!active) return
     const cr = canvas.getBoundingClientRect()
     if (cr.width < 2 || cr.height < 2) return
+    // A canvas laid out far larger than the window (the sheet between its sideways and stacked layouts) waits a frame.
+    if (cr.width > window.innerWidth * 1.5 + 2 || cr.height > window.innerHeight * 1.5 + 2) { if (process.env.NODE_ENV !== 'production' && !warnedHuge) { warnedHuge = true; console.warn(`koi: canvas laid out at ${Math.round(cr.width)}x${Math.round(cr.height)}, larger than the window; frame skipped`) } return }
     if (!space.isConnected) scan()
     const sr = space.getBoundingClientRect()
     const ox = sr.left - cr.left, oy = sr.top - cr.top
@@ -307,28 +460,28 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
       if (!m || r.width === 0 && r.height === 0) continue
       const s = spotPool[spots.length] ?? (spotPool[spots.length] = { key: el, x: 0, y: 0, size: 0, loiter: 0, weight: 1, heading: null, hold: false, inView: false, centre: 0 })
       const cx = r.left + r.width / 2 - cr.left, cy = r.top + r.height / 2 - cr.top
-      s.key = el; s.x = cx - ox; s.y = cy - oy; s.size = clamp((phone ? m.sizePhone : m.size) * vw, 40, 4000); s.loiter = m.loiter * vw; s.weight = m.weight; s.heading = m.heading; s.hold = m.hold
+      s.key = el; s.x = cx - ox; s.y = cy - oy; s.size = clamp((phone ? m.sizePhone : m.size) * vw * KOI_TUNING.size, 40, 4000); s.loiter = m.loiter * vw * KOI_TUNING.loiter; s.weight = m.weight; s.heading = m.heading; s.hold = m.hold
       s.inView = cx > cr.width * 0.03 && cx < cr.width * 0.97 && cy > cr.height * 0.03 && cy < cr.height * 0.97
       s.centre = Math.hypot(cx - midX, cy - midY)
       spots.push(s)
     }
     if (!spots.length) {
       if (!virtualSet || Math.hypot(virtual.x - (midX - ox), virtual.y - (midY - oy)) > 0.25 * Math.min(cr.width, cr.height)) { virtual.x = midX - ox; virtual.y = midY - oy; virtualSet = true }
-      virtual.size = clamp((phone ? T.sizePhoneVw : T.sizeVw) * vw, 40, 4000); virtual.loiter = M.loiterVw * vw
+      virtual.size = clamp((phone ? T.sizePhoneVw : T.sizeVw) * vw * KOI_TUNING.size, 40, 4000); virtual.loiter = M.loiterVw * vw * KOI_TUNING.loiter
       virtual.centre = Math.hypot(virtual.x + ox - midX, virtual.y + oy - midY)
       spots.push(virtual)
     }
     // Text boxes near the view, as rectangles in the space.
     boxes.length = 0
     const reach = Math.max(length, 200)
-    for (const el of avoids) {
+    for (const el of KOI_TUNING.avoidText ? avoids : []) {
       const r = el.getBoundingClientRect()
       if (r.width === 0 || r.height === 0 || r.right < cr.left - reach || r.left > cr.right + reach || r.bottom < cr.top - reach || r.top > cr.bottom + reach) continue
       const b = boxPool[boxes.length] ?? (boxPool[boxes.length] = { l: 0, t: 0, r: 0, b: 0 })
       b.l = r.left - sr.left; b.t = r.top - sr.top; b.r = r.right - sr.left; b.b = r.bottom - sr.top
       boxes.push(b)
     }
-    if (scanned && process.env.NODE_ENV !== 'production' && time > 1) {
+    if (scanned && process.env.NODE_ENV !== 'production' && time > 1 && !wasPath) {
       scanned = false
       for (const s of spots) for (const b of boxes) if (!warned.has(s.key) && s.x > b.l && s.x < b.r && s.y > b.t && s.y < b.b) { warned.add(s.key); console.warn('koi: this [data-koi-anchor] sits inside a [data-koi-avoid] box, so the koi cannot rest on it', s.key) }
     }
@@ -345,29 +498,60 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     }
     view.width = cr.width; view.height = cr.height; view.originX = ox; view.originY = oy
     const dpr = Math.min(window.devicePixelRatio || 1, T.dprMax)
+    // Path mode: the page's path and the scroll position along its axis. Without a path here the spots run.
+    const axisX = sr.width > cr.width * 1.2 && sr.height < cr.height * 1.5
+    const u = axisX ? -ox : -oy
+    const pathMode = PATH_TUNING.mode !== 'spots' && preparePath(cr, sr, axisX, phone, vw, u)
+    if (pathMode !== wasPath) { wasPath = pathMode; if (pathMode) ride.rejoin(); else { manners.reset(); lureOn = false } }
+    const P = pathMode ? koiPath : null
 
     if (reduced) {
-      // Still painting at the spot nearest the centre (a hold spot in view first), its body's middle on it. A change of spot cross-fades two stills.
-      let best = spots[0], kept: Spot | null = null
-      for (const s of spots) { const opens = s.hold && s.inView, opened = best.hold && best.inView; if (opens !== opened ? opens : s.centre < best.centre) best = s; if (s.key === anchor) kept = s }
-      if (kept && best !== kept && !(best.hold && best.inView) && best.centre > kept.centre * T.anchorHysteresis) best = kept
-      anchor = best.key
+      // A still painting: at the path place for this scroll (moved with a cross-fade once the scroll settles somewhere
+      // else), or at the spot nearest the centre (a hold spot in view first). Its body's middle sits on a spot.
+      let follow: Spot | null = null
+      if (P) {
+        settleFor = Math.abs(u - settleU) < 0.5 ? settleFor + dt : 0
+        settleU = u
+        const sT = P.target(u)
+        if (!stills.length || stills[stills.length - 1].anchor !== anchor || settleFor > 0.25 && Math.abs(sT - stillS) > 2) {
+          stillS = sT
+          const size = P.sizeAt(sT), viewBox = { x: -ox, y: -oy, w: cr.width, h: cr.height }
+          let at = sT
+          for (let k = 0; k < 200; k++) { const c = sT + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.05 * size; if (Math.abs(c - sT) > PATH_TUNING.avoidWindow * P.view) continue; if (bodyCost(P, c, 1, size, boxes, viewBox, PATH_TUNING.avoidPad, scratch) === 0) { at = c; break } }
+          P.sample(at, scratch)
+          anchor = {}
+          const still = makeStill(anchor), turn = Math.atan2(scratch.ty, scratch.tx) - still.pose.heading, cos = Math.cos(turn), sin = Math.sin(turn)
+          still.turn = turn; still.pose.length = size
+          still.x = scratch.x - (still.local[0] * cos - still.local[1] * sin) * size; still.y = scratch.y - (still.local[0] * sin + still.local[1] * cos) * size
+          stills.push(still); if (stills.length > 2) stills.shift()
+        }
+      } else {
+        let best = spots[0], kept: Spot | null = null
+        for (const s of spots) { const opens = s.hold && s.inView, opened = best.hold && best.inView; if (opens !== opened ? opens : s.centre < best.centre) best = s; if (s.key === anchor) kept = s }
+        if (kept && best !== kept && !(best.hold && best.inView) && best.centre > kept.centre * T.anchorHysteresis) best = kept
+        anchor = best.key; follow = best
+        if (!stills.length || stills[stills.length - 1].anchor !== anchor) { stills.push(makeStill(anchor)); if (stills.length > 2) stills.shift() }
+      }
       view.time = 0
-      if (!stills.length || stills[stills.length - 1].anchor !== anchor) { stills.push(makeStill(anchor)); if (stills.length > 2) stills.shift() }
       const k = dt / T.fadeSeconds
       renderer.begin(view, dpr)
       ink.mask(); ink.draw('under')
       for (let i = 0; i < stills.length; i++) {
         const s = stills[i], current = i === stills.length - 1
         s.alpha = clamp(s.alpha + (current ? k : -k), 0, 1)
-        if (current) { s.x = best.x; s.y = best.y; s.pose.length = best.size }
-        for (let j = 0; j < 2 * (N + 1); j++) { const at = j % 2 ? s.y : s.x; s.pose.points[j] = at + s.local[j] * s.pose.length; s.pose.chain[j] = at + s.localChain[j] * s.pose.length }
+        if (current && follow) { s.x = follow.x; s.y = follow.y; s.pose.length = follow.size }
+        const cos = Math.cos(s.turn), sin = Math.sin(s.turn)
+        for (let j = 0; j <= N; j++) {
+          const lx = s.local[j * 2], ly = s.local[j * 2 + 1], cx = s.localChain[j * 2], cy = s.localChain[j * 2 + 1]
+          s.pose.points[j * 2] = s.x + (lx * cos - ly * sin) * s.pose.length; s.pose.points[j * 2 + 1] = s.y + (lx * sin + ly * cos) * s.pose.length
+          s.pose.chain[j * 2] = s.x + (cx * cos - cy * sin) * s.pose.length; s.pose.chain[j * 2 + 1] = s.y + (cx * sin + cy * cos) * s.pose.length
+        }
         s.mesh.update(s.pose, 0, 0)
         renderer.drawFish(s.mesh, s.alpha * s.alpha * (3 - 2 * s.alpha), 1, 1)
       }
       if (stills.length > 1 && stills[0].alpha <= 0) stills.shift()
       ink.draw('over')
-      length = best.size
+      length = stills[stills.length - 1].pose.length
       const spent = performance.now() - started
       perf.ms += (spent - perf.ms) * 0.05; perf.max = Math.max(perf.max * 0.995, spent); perf.frame = dt * 1000
       api.afterFrame?.(canvas)
@@ -379,15 +563,20 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     const shiftX = hasOrigin ? ox - prevOx : 0, shiftY = hasOrigin ? oy - prevOy : 0
     prevOx = ox; prevOy = oy; hasOrigin = true
 
-    // Manners: the spot and the pose that keeps the body off the text.
-    const mi = mannersInput
-    mi.dt = dt; mi.viewX = -ox; mi.viewY = -oy; mi.viewW = cr.width; mi.viewH = cr.height; mi.scrolled = Math.abs(shiftX) / cr.width + Math.abs(shiftY) / cr.height; mi.state = koi ? koi.state : null; mi.length = length; mi.busy = pellets.length > 0
-    const m = mannersOut = manners.update(mi)
-    wanted = m.size || spots[0].size
-    if (process.env.NODE_ENV !== 'production' && m.spot && m.arrived && !m.clear && !warned.has(m.spot.key)) { warned.add(m.spot.key); console.warn('koi: no rest pose clear of [data-koi-avoid] text at this anchor', m.spot.key) }
+    // Manners (spots): the spot and the pose that keeps the body off the text. Path mode: the size at the koi's place.
+    let m: ReturnType<typeof manners.update> | null = null
+    if (!P) {
+      const mi = mannersInput
+      mi.dt = dt; mi.viewX = -ox; mi.viewY = -oy; mi.viewW = cr.width; mi.viewH = cr.height; mi.scrolled = Math.abs(shiftX) / cr.width + Math.abs(shiftY) / cr.height; mi.state = koi ? koi.state : null; mi.length = length; mi.busy = pellets.length > 0
+      m = mannersOut = manners.update(mi)
+      wanted = m.size || spots[0].size
+      if (process.env.NODE_ENV !== 'production' && m.spot && m.arrived && !m.clear && !warned.has(m.spot.key)) { warned.add(m.spot.key); console.warn('koi: no rest pose clear of [data-koi-avoid] text at this anchor', m.spot.key) }
+    } else wanted = rideOut ? rideOut.size : P.sizeAt(P.target(u))
 
     // The preloader's dot: dropped where the preloader says, kept until the koi eats it.
-    if (pre !== 'off' && preload.dot && !preDot) {
+    // A load that shows the preloader has already fed the koi once: no automatic first dot after it.
+    if (pre !== 'off') firstDotDone = true
+    if (pre !== 'off' && preload.dot && !preDot && !preBitten) {
       const x = preload.dot.x - sr.left, y = preload.dot.y - sr.top, age = Math.min(2, (performance.now() - preload.dot.born) / 1000)
       preDot = nextPellet++
       pellets.push({ id: preDot, x, y, born: time - age, held: true })
@@ -414,12 +603,12 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
       return
     }
 
-    // Create the swimmer off the left edge, or ease its size.
+    // Create the swimmer off the left edge (to the preloader's dot), along its path from outside the view, or ease its size.
     if (!koi) {
       length = wanted
       const dot = pre === 'koi' ? pellets.find((p) => p.held) : undefined
-      let startX = -ox - length * 0.06, startY = dot ? dot.y + cr.height * 0.07 : clamp(m.y + cr.height * 0.16, -oy + cr.height * 0.2, -oy + cr.height * 0.8), startHeading = dot ? -0.1 : -0.22
-      if (!dot && m.spot && (m.spot.hold || m.spot.heading !== null)) {
+      let startX = -ox - length * 0.06, startY = dot ? dot.y + cr.height * 0.07 : m ? clamp(m.y + cr.height * 0.16, -oy + cr.height * 0.2, -oy + cr.height * 0.8) : -oy + cr.height / 2, startHeading = dot ? -0.1 : -0.22
+      if (!dot && m && m.spot && (m.spot.hold || m.spot.heading !== null)) {
         // A spot with its own heading, or the page's opening spot: the koi comes in along the pose from the edge behind it.
         const cos = Math.cos(m.poseHeading), sin = Math.sin(m.poseHeading)
         const reachX = cos > 1e-3 ? (m.poseX + ox) / cos : cos < -1e-3 ? (m.poseX + ox - cr.width) / cos : Infinity, reachY = sin > 1e-3 ? (m.poseY + oy) / sin : sin < -1e-3 ? (m.poseY + oy - cr.height) / sin : Infinity
@@ -429,23 +618,40 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
       koi = createKoi({ length, segments: N, seed: (Math.floor(performance.now()) % 9973) + 1 }, { x: startX, y: startY }, startHeading)
       if (dot) koi.state.speed = length * T.preSpeed
       mesh.reset(); hasTips = false; arrivedAt = -1
+      ride = createRide(((Math.floor(performance.now()) % 6151) + 1) * 2246822519)
+      if (P && !dot) ride.enter(-1)
     } else if (Math.abs(length - wanted) > 0.5) {
       length += (wanted - length) * (1 - Math.exp(-dt / T.sizeEase))
       koi.setLength(length)
     }
 
-    if (dt > 0) {
-      const cap = T.leadVw * vw, ease = 1 - Math.exp(-dt * 5)
-      leadX += (clamp(-shiftX / dt * T.leadSeconds, -cap, cap) - leadX) * ease
-      leadY += (clamp(-shiftY / dt * T.leadSeconds, -cap, cap) - leadY) * ease
-    }
-
     input.dt = dt
-    input.target.x = m.x + leadX; input.target.y = m.y + leadY
-    // While it travels the disc is tight, so the koi comes to rest on its pose and not on a rim.
-    input.loiter = koi.state.mode === 'travel' ? m.disc : m.loiter
-    input.rest = m.rest; input.straighten = m.straighten
     input.view.x = -ox; input.view.y = -oy; input.view.w = cr.width; input.view.h = cr.height
+    input.pellets = pellets
+    if (m) {
+      if (dt > 0) {
+        const cap = T.leadVw * vw, ease = 1 - Math.exp(-dt * 5)
+        leadX += (clamp(-shiftX / dt * T.leadSeconds, -cap, cap) - leadX) * ease
+        leadY += (clamp(-shiftY / dt * T.leadSeconds, -cap, cap) - leadY) * ease
+      }
+      input.target.x = m.x + leadX; input.target.y = m.y + leadY
+      // While it travels the disc is tight, so the koi comes to rest on its pose and not on a rim.
+      input.loiter = koi.state.mode === 'travel' ? m.disc : m.loiter
+      input.rest = m.rest; input.straighten = m.straighten; input.drive = null; input.cap = 0
+    } else if (P) {
+      // The path decides: drive the head along the curve, or let the swimmer steer (a dot, the lure, the way back).
+      let seen = false
+      for (const p of pellets) if (p.x >= -ox && p.x <= -ox + cr.width && p.y >= -oy && p.y <= -oy + cr.height) { seen = true; break }
+      const luring = lureOn && PATH_TUNING.lure && pre === 'off'
+      if (luring) { lurePoint.x = lureX - sr.left; lurePoint.y = lureY - sr.top }
+      rideInput.dt = dt; rideInput.path = P; rideInput.u = u; rideInput.view = input.view; rideInput.boxes = boxes; rideInput.state = koi.state; rideInput.length = length
+      rideInput.excursion = luring ? 'lure' : seen ? 'feed' : null; rideInput.lure = luring ? lurePoint : null
+      const r = rideOut = ride.update(rideInput)
+      if (r.place) { koi.place(r.place.x, r.place.y, r.place.heading); mesh.reset(); hasTips = false }
+      input.drive = r.drive; input.target.x = r.target.x; input.target.y = r.target.y; input.loiter = r.drive ? 0 : r.loiter; input.cap = r.cap
+      input.rest = null; input.straighten = r.mode === 'free' ? 0.6 : 0
+      if (luring) input.pellets = noPellets
+    }
     if (pointerSeen && fineQuery.matches && dt > 0 && pre === 'off') {
       const k = pointerFresh ? 0.6 : 0.35
       pointer.vx += ((pointerX - pointerLastX) / dt - pointer.vx) * k; pointer.vy += ((pointerY - pointerLastY) / dt - pointer.vy) * k
@@ -453,7 +659,6 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
       pointer.x = pointerX - sr.left; pointer.y = pointerY - sr.top
       input.pointer = pointer
     } else input.pointer = null
-    input.pellets = pellets
 
     const state = koi.step(input)
     for (const e of state.events) {
@@ -467,9 +672,9 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
         eaten.push({ x: e.x, y: e.y, t0: time, size: first ? T.preDot : 1 })
         ripple(e.x, e.y, length * 0.015, length * 0.085, 1.1, 0.3, 1.3)
         if (first) {
-          // The bite that opens the page: two wide rings, the page is told, and the koi leaves for its first spot.
+          // The bite that opens the page: two wide rings, the page is told, and the koi leaves for its first spot (or its path).
           ripple(e.x, e.y, length * 0.03, length * 0.3, 2.2, 0.26, 1.5, 0.05); ripple(e.x, e.y, length * 0.03, length * 0.52, 3.2, 0.15, 1.2, 0.2)
-          preDot = 0; manners.reset(); firstDotDone = true
+          preDot = 0; preBitten = true; manners.reset(); firstDotDone = true
           try { window.sessionStorage.setItem(FIRST_DOT_KEY, '1') } catch { /* private mode */ }
           preload.onBite?.()
         }
@@ -479,8 +684,11 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
       } else if (e.type === 'reenter') { mesh.reset(); hasTips = false }
     }
     for (let i = pellets.length - 1; i >= 0; i--) if (!pellets[i].held && time - pellets[i].born > T.pelletLife) pellets.splice(i, 1)
-    if (arrivedAt < 0 && state.mode === 'loiter' && time > 0.6) arrivedAt = time
-    if (!firstDotDone && pre === 'off' && arrivedAt >= 0 && time - arrivedAt > T.firstFeedDelay && pellets.length === 0) firstDot(state, sr, cr)
+    if (arrivedAt < 0 && time > 0.6 && (P ? !!rideOut && rideOut.mode === 'ride' && rideOut.standby > 0.9 : state.mode === 'loiter')) arrivedAt = time
+    if (query.get('koi') !== 'hidden' && KOI_TUNING.automaticDot && !firstDotDone && pre === 'off' && arrivedAt >= 0 && time - arrivedAt > T.firstFeedDelay && pellets.length === 0) firstDot(state, sr, cr)
+
+    trace.steps = state.steps; trace.ox = ox; trace.oy = oy; trace.u = u; trace.mode = P && rideOut ? rideOut.mode : state.mode
+    if (P && rideOut) { P.sample(rideOut.sT, scratch); trace.tx = scratch.x; trace.ty = scratch.y } else { trace.tx = input.target.x; trace.ty = input.target.y }
 
     pose.points = state.points; pose.chain = state.chain; pose.length = length; pose.finL = state.finL; pose.finR = state.finR; pose.heading = state.heading
     mesh.update(pose, dt, time)
@@ -488,7 +696,7 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     // Wash: the tail lobes stamp pale ink along the path they travelled this frame.
     stampCount = 0
     const stamps = renderer.stampData
-    if (hasTips && dt > 0) {
+    if (KOI_TUNING.wash && hasTips && dt > 0) {
       for (let p = 0; p < 3; p++) {
         const x0 = prevTips[p * 2], y0 = prevTips[p * 2 + 1], x1 = mesh.tips[p * 2], y1 = mesh.tips[p * 2 + 1]
         const dist = Math.hypot(x1 - x0, y1 - y0), speed = dist / (dt * length)
@@ -520,32 +728,35 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     renderer.drawFish(mesh, 1, 1 - T.sinkScale * sink, 1 - T.sinkLight * sink)
     ink.draw('over')
 
-    if (options.debug) {
+    if (options.debug || KOI_TUNING.debug) {
       const d = debugBuffer
       renderer.wire(mesh)
       renderer.lines(state.chain, N + 1, 'strip', 0, 0.5, 1, 0.9)
       renderer.lines(state.points, N + 1, 'strip', 1, 0.6, 0.2, 0.7)
       renderer.lines(mesh.spine(), N + 1, 'strip', 1, 0.2, 0.2, 1)
       renderer.lines(mesh.spine(), N + 1, 'points', 1, 0.2, 0.2, 1)
-      const tx = input.target.x, ty = input.target.y, ring = m.rest ? m.rest.hold : m.disc
+      const tx = input.target.x, ty = input.target.y, ring = m ? m.rest ? m.rest.hold : m.disc : input.loiter
       d[0] = tx - 14; d[1] = ty; d[2] = tx + 14; d[3] = ty; d[4] = tx; d[5] = ty - 14; d[6] = tx; d[7] = ty + 14
       renderer.lines(d, 4, 'lines', 0.1, 0.6, 0.2, 1)
       for (let i = 0; i <= 64; i++) { d[i * 2] = tx + Math.cos(i / 64 * Math.PI * 2) * ring; d[i * 2 + 1] = ty + Math.sin(i / 64 * Math.PI * 2) * ring }
       renderer.lines(d, 65, 'strip', 0.1, 0.6, 0.2, 0.6)
-      if (m.rest) { d[0] = tx; d[1] = ty; d[2] = tx - Math.cos(m.rest.heading) * length; d[3] = ty - Math.sin(m.rest.heading) * length; renderer.lines(d, 2, 'lines', 0.1, 0.6, 0.2, 0.8) }
-      for (const s of spots) { d[0] = s.x - 8; d[1] = s.y - 8; d[2] = s.x + 8; d[3] = s.y + 8; d[4] = s.x - 8; d[5] = s.y + 8; d[6] = s.x + 8; d[7] = s.y - 8; renderer.lines(d, 4, 'lines', 0.9, 0.2, 0.2, s === m.spot ? 1 : 0.4) }
+      if (m && m.rest) { d[0] = tx; d[1] = ty; d[2] = tx - Math.cos(m.rest.heading) * length; d[3] = ty - Math.sin(m.rest.heading) * length; renderer.lines(d, 2, 'lines', 0.1, 0.6, 0.2, 0.8) }
+      if (m) for (const s of spots) { d[0] = s.x - 8; d[1] = s.y - 8; d[2] = s.x + 8; d[3] = s.y + 8; d[4] = s.x - 8; d[5] = s.y + 8; d[6] = s.x + 8; d[7] = s.y - 8; renderer.lines(d, 4, 'lines', 0.9, 0.2, 0.2, s === m.spot ? 1 : 0.4) }
       for (const b of boxes) { d[0] = b.l; d[1] = b.t; d[2] = b.r; d[3] = b.t; d[4] = b.r; d[5] = b.b; d[6] = b.l; d[7] = b.b; d[8] = b.l; d[9] = b.t; renderer.lines(d, 5, 'strip', 0.7, 0.3, 0.9, 0.7) }
     }
+    if (P && (options.debug || KOI_TUNING.debug || PATH_TUNING.debug)) drawPath(P, ox, oy, cr, u, axisX)
 
     finish(started, dt)
   }
 
-  // Loop control: run only while the tab is visible and the canvas is on screen.
-  let raf = 0, onScreen = true
+  // Loop control: one callback on GSAP's ticker, which runs after Lenis has scrolled and the sheet has moved (ScrollRoot
+  // registers first), so the koi is drawn against the page of this frame. Only while the tab is visible and the canvas on screen.
+  let running = false, onScreen = true
+  const tick = (): void => { frame(frameClock()) }
   const sync = (): void => {
     const run = !destroyed && onScreen && !document.hidden && root.dataset.koi !== 'off'
-    if (run && !raf) { last = 0; raf = window.requestAnimationFrame(frame) }
-    else if (!run && raf) { window.cancelAnimationFrame(raf); raf = 0 }
+    if (run && !running) { last = 0; running = true; gsap.ticker.add(tick) }
+    else if (!run && running) { running = false; gsap.ticker.remove(tick) }
   }
   const observer = new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; sync() })
   observer.observe(canvas)
@@ -568,6 +779,11 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
   document.addEventListener('visibilitychange', sync)
   document.addEventListener('click', onClick)
   window.addEventListener('pointermove', onPointerMove, { passive: true })
+  window.addEventListener('pointerdown', onPointerDown, { passive: true })
+  window.addEventListener('pointerup', onPointerUp, { passive: true })
+  window.addEventListener('pointercancel', onLureEnd, { passive: true })
+  window.addEventListener('blur', onLureEnd)
+  document.addEventListener('contextmenu', onContextMenu)
   root.addEventListener('pointerleave', onPointerGone)
   window.addEventListener('blur', onPointerGone)
   reducedQuery.addEventListener('change', onReduced)
@@ -576,11 +792,15 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
     feed,
     get state() { return koi ? koi.state : null },
     perf,
-    get info() { return { length, pellets: pellets.length, reduced, anchors: anchors.length, nights: view.nightCount, target: [input.target.x, input.target.y], loiter: input.loiter, view: [input.view.x, input.view.y, input.view.w, input.view.h], spot: mannersOut?.spot ? anchors.indexOf(mannersOut.spot.key as HTMLElement) : -1, resting: !!koi?.state.resting, arrived: !!mannersOut?.arrived, holding: !!mannersOut?.holding, boxes: boxes.length } },
+    get info() { return { length, pellets: pellets.length, reduced, anchors: anchors.length, nights: view.nightCount, target: [input.target.x, input.target.y], loiter: input.loiter, view: [input.view.x, input.view.y, input.view.w, input.view.h], spot: mannersOut?.spot ? anchors.indexOf(mannersOut.spot.key as HTMLElement) : -1, resting: !!koi?.state.resting, arrived: !!mannersOut?.arrived, holding: !!mannersOut?.holding, boxes: boxes.length, mode: (wasPath ? 'path' : 'spots') as 'path' | 'spots', path: koiPath ? { points: koiPath.points.length, total: koiPath.total, minRadius: koiPath.minRadius, minRadiusBL: koiPath.minRadiusBL, monotonic: koiPath.monotonic, axis: koiPath.axis, auto: pathAuto } : null, ride: wasPath && rideOut ? { mode: rideOut.mode, s: rideOut.s, sT: rideOut.sT, standby: rideOut.standby, dir: rideOut.dir, station: rideOut.station } : null, under: !!koi && boxes.length > 0 && bodyUnder(koi.state.points, N, length, boxes), lure: lureOn, ...overlap() } },
+    frame: trace,
     hop(index) { if (anchors[index]) manners.go(anchors[index]) },
+    scatter() { if (koi && !reduced) { koi.scatter(); ripple(koi.state.points[0], koi.state.points[1], length * 0.04, length * 0.2, 1.3, 0.24, 1.4) } },
+    home() { const hold = anchors.find((el) => el.hasAttribute('data-koi-hold')); if (hold) manners.go(hold); else manners.reset() },
     afterFrame: null,
     rate: 1,
   }
+  if (process.env.NODE_ENV !== 'production') window.__tune = { ink: INK_TUNING, gpu: INK_GPU, koi: KOI_TUNING, stage: STAGE_TUNING, path: PATH_TUNING, scroll: SCROLL_TUNING, night: NIGHT_TUNING, preloader: PRELOAD_TUNING, lenis: getLenis, refreshScroll: refreshScrollTuning, refreshPreloader() { window.dispatchEvent(new Event('nijimi:preload-tuning')) } }
   sync()
 
   return {
@@ -596,6 +816,11 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions = {
       document.removeEventListener('visibilitychange', sync)
       document.removeEventListener('click', onClick)
       window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onLureEnd)
+      window.removeEventListener('blur', onLureEnd)
+      document.removeEventListener('contextmenu', onContextMenu)
       root.removeEventListener('pointerleave', onPointerGone)
       window.removeEventListener('blur', onPointerGone)
       reducedQuery.removeEventListener('change', onReduced)

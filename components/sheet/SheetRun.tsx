@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { InkStage } from '@/components/ink/InkStage'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
-import { scrollToY, setScrollResolver } from '@/lib/scroll'
+import { scrollToY, setScrollResolver, SCROLL_TUNING } from '@/lib/scroll'
 import { SIDEWAYS_QUERY, prefersReducedMotion } from '@/lib/sideways'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
@@ -74,7 +74,7 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
         root.style.setProperty('--sheet-travel', `${travel}px`)
       }
       const progress = (p: number) => {
-        if (dot && line) gsap.set(dot, { x: p * line.offsetWidth })
+        if (dot && line) { if (!reduced && SCROLL_TUNING.dotSmoothing > 0) gsap.to(dot, { x: p * line.offsetWidth, duration: SCROLL_TUNING.dotSmoothing, overwrite: true }); else gsap.set(dot, { x: p * line.offsetWidth }) }
         const centre = p * travel + sheet.clientWidth / 2
         let index = 0
         for (let i = 0; i < starts.length; i++) if (centre >= starts[i]) index = i
@@ -94,7 +94,7 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
             const share = (plate.getBoundingClientRect().left - left) / width
             if (share > 0.4 && share < 1) {
               plate.dataset.inkSettled = ''
-              plate.dataset.inkWindow = `${Math.max(0.92, share + 0.3).toFixed(3)} ${Math.min(0.98, share + 0.03).toFixed(3)}`
+              plate.dataset.inkWindow = `${Math.max(SCROLL_TUNING.entranceFrom, share + SCROLL_TUNING.entranceLead).toFixed(3)} ${Math.min(SCROLL_TUNING.entranceTo, share + SCROLL_TUNING.entranceTail).toFixed(3)}`
             } else if (plate.dataset.inkSettled !== undefined) {
               delete plate.dataset.inkSettled
               delete plate.dataset.inkWindow
@@ -115,13 +115,15 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
           trigger: root,
           start: 'top top',
           end: () => `+=${travel}`,
-          scrub: true,
+          scrub: reduced ? true : SCROLL_TUNING.smoothing || true,
           invalidateOnRefresh: true,
           onUpdate: (self) => progress(self.progress),
           onRefresh: (self) => progress(self.progress),
         },
       })
-      const trigger = move.scrollTrigger as ScrollTrigger
+      const trigger = move.scrollTrigger as ScrollTrigger & { scrubDuration(value: number): void }
+      const retune = () => { trigger.scrubDuration(reduced ? 0 : SCROLL_TUNING.smoothing); settle(); progress(trigger.progress) }
+      window.addEventListener('nijimi:scroll-tuning', retune)
 
       const offsetOf = (el: HTMLElement) => el.getBoundingClientRect().left - overTrack.getBoundingClientRect().left
       const centred = (el: HTMLElement) => {
@@ -148,13 +150,13 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
         if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return
         const target = event.target as HTMLElement
         if (target.closest?.(FIELDS)) return
-        const page = sheet.clientWidth * 0.85
+        const page = sheet.clientWidth * SCROLL_TUNING.pageStep
         const steps: Record<string, number> = {
           PageDown: page,
           PageUp: -page,
           ' ': event.shiftKey ? -page : page,
-          ArrowRight: sheet.clientWidth * 0.12,
-          ArrowLeft: -sheet.clientWidth * 0.12,
+          ArrowRight: sheet.clientWidth * SCROLL_TUNING.keyboardStep,
+          ArrowLeft: -sheet.clientWidth * SCROLL_TUNING.keyboardStep,
         }
         const step = steps[event.key]
         if (!step) return
@@ -170,6 +172,8 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
       window.addEventListener('keydown', onKey)
 
       return () => {
+        window.removeEventListener('nijimi:scroll-tuning', retune)
+        if (dot) gsap.killTweensOf(dot)
         ScrollTrigger.removeEventListener('refreshInit', measure)
         ScrollTrigger.removeEventListener('refresh', settle)
         setScrollResolver(null)

@@ -11,11 +11,11 @@ uniform float uNightF[4];
 uniform int uNightN;
 uniform sampler2D uNightTex;
 uniform float uNightOn;
-const vec3 INK = vec3(0.055, 0.055, 0.059);
-const vec3 PAPER = vec3(0.980, 0.980, 0.980);
-const vec3 NIGHT_INK = vec3(0.957, 0.957, 0.949);
-const vec3 NIGHT = vec3(0.055, 0.055, 0.059);
-const vec3 VERMILION = vec3(0.969, 0.235, 0.235);
+uniform vec3 INK;
+uniform vec3 PAPER;
+uniform vec3 NIGHT_INK;
+uniform vec3 NIGHT;
+uniform vec3 VERMILION;
 float hash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float vnoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -62,6 +62,8 @@ uniform sampler2D uMask;
 uniform float uTime;
 uniform float uAlpha;
 uniform float uLight;
+uniform vec4 uLook;
+uniform vec3 uCrown;
 uniform vec2 uTexel;
 in vec2 vUv;
 in vec2 vP;
@@ -77,18 +79,19 @@ void main() {
   // Wet edge: the half-dry rims breathe a fraction of a texel, the dense ink does not move.
   float t = uTime * 0.35;
   vec2 wob = vec2(vnoise(vUv * vec2(26.0, 38.0) + t), vnoise(vUv * vec2(26.0, 38.0) - t + 9.1)) - 0.5;
-  vec4 tex = texture(uInk, vUv + wob * uTexel * 1.1, -0.35);
+  vec4 tex = texture(uInk, vUv + wob * uTexel * 1.1 * uLook.z, -0.35);
   float crown = clamp(tex.r / 0.969, 0.0, 1.0);
   float ink = clamp(tex.a - crown, 0.0, 1.0);
   float breathe = vnoise(vUv * vec2(9.0, 13.0) + vec2(t * 0.6, -t * 0.45)) - 0.5;
-  ink = clamp(ink + breathe * 0.22 * ink * (1.0 - ink), 0.0, 1.0) * uLight;
+  ink = clamp(ink + breathe * 0.22 * uLook.z * ink * (1.0 - ink), 0.0, 1.0) * uLight;
+  if (uLook.x != 1.0 || uLook.y != 1.0) ink = clamp(pow(ink, uLook.y) * uLook.x, 0.0, 1.0);
   float n = nightAt(vP);
   // Near the night edge the ground under the fish is unknown, so the paper fill steps back there.
   float fill = m.r * (0.25 + 0.75 * abs(2.0 * n - 1.0));
   vec3 fillC = mix(PAPER, NIGHT, n);
   vec3 inkC = mix(INK, NIGHT_INK, n);
   float keep = (1.0 - ink) * (1.0 - crown);
-  vec3 rgb = fillC * fill * keep + inkC * ink * (1.0 - crown) + VERMILION * crown;
+  vec3 rgb = fillC * fill * keep + inkC * ink * (1.0 - crown) + uCrown * crown;
   float a = 1.0 - (1.0 - fill) * keep;
   frag = vec4(rgb, a) * part * uAlpha;
 }`

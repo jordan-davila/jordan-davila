@@ -4,8 +4,8 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { usePathname } from 'next/navigation'
-import { useEffect } from 'react'
-import { scrollToY, scrollYOf, setLenis } from '@/lib/scroll'
+import { useEffect, useRef } from 'react'
+import { frameClock, getLenis, scrollToY, scrollYOf, setLenis, SCROLL_TUNING, scrollEase } from '@/lib/scroll'
 import { prefersReducedMotion } from '@/lib/sideways'
 import { updateTones } from '@/lib/tone'
 
@@ -14,19 +14,27 @@ gsap.registerPlugin(ScrollTrigger)
 /** Page scrolling for every route: Lenis, in-page anchors, the header's state and the two-tone switch. */
 export function ScrollRoot() {
   const pathname = usePathname()
+  const first = useRef(true)
+  const popped = useRef(false)
 
   useEffect(() => {
     const reduced = prefersReducedMotion()
-    const lenis = reduced
-      ? null
-      : new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), anchors: false })
-    setLenis(lenis)
-    lenis?.on('scroll', ScrollTrigger.update)
+    let lenis: Lenis | null = null
+    const configure = () => {
+      lenis?.destroy()
+      const t = SCROLL_TUNING
+      lenis = reduced || !t.enabled ? null : new Lenis({ duration: t.duration, easing: scrollEase, wheelMultiplier: t.wheel, touchMultiplier: t.touch, smoothWheel: t.smoothWheel, anchors: false })
+      setLenis(lenis)
+      lenis?.on('scroll', ScrollTrigger.update)
+      if (document.documentElement.style.overflow === 'hidden') lenis?.stop()
+    }
+    configure()
+    window.addEventListener('nijimi:scroll-tuning', configure)
 
     const header = document.querySelector<HTMLElement>('[data-site-header]')
     let last = window.scrollY
-    const tick = (time: number) => {
-      lenis?.raf(time * 1000)
+    const tick = () => {
+      lenis?.raf(frameClock())
       updateTones()
       if (!header) return
       const y = window.scrollY
@@ -38,7 +46,8 @@ export function ScrollRoot() {
         last = y
       }
     }
-    gsap.ticker.add(tick)
+    // First on the ticker: the koi stage reads the page after Lenis has scrolled it in the same frame.
+    gsap.ticker.add(tick, false, true)
     if (lenis) gsap.ticker.lagSmoothing(0)
 
     const go = (id: string, immediate: boolean) => {
@@ -69,12 +78,26 @@ export function ScrollRoot() {
       document.removeEventListener('click', onClick)
       window.removeEventListener('hashchange', onHash)
       gsap.ticker.remove(tick)
+      window.removeEventListener('nijimi:scroll-tuning', configure)
       lenis?.destroy()
       setLenis(null)
     }
   }, [])
 
   useEffect(() => {
+    const onPop = () => { popped.current = true }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  // A new page starts at its top: Lenis would otherwise carry the last page's position over. Back and forward keep theirs.
+  useEffect(() => {
+    if (first.current) first.current = false
+    else if (!popped.current && location.hash.length < 2) {
+      getLenis()?.scrollTo(0, { immediate: true, force: true })
+      window.scrollTo(0, 0)
+    }
+    popped.current = false
     const id = window.requestAnimationFrame(() => ScrollTrigger.refresh())
     return () => window.cancelAnimationFrame(id)
   }, [pathname])

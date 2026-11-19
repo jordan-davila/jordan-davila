@@ -1,3 +1,6 @@
+import { INK_TUNING, inkColor } from '../ink/tuning'
+import { NIGHT_TUNING } from '../ink/night'
+import { KOI_TUNING } from './tuning'
 import type { KoiMesh } from './mesh'
 import type { Rig } from './rig'
 import { FISH_FS, FISH_VS, LINE_FS, LINE_VS, MARK_FS, MARK_VS, SCREEN_VS, STAMP_FS, STAMP_VS, WASH_DRAW_FS, WASH_STEP_FS } from './shaders'
@@ -19,7 +22,7 @@ export const MAX_STAMPS = 96
 export const MAX_NIGHTS = 4
 
 /** A linked program with its uniform locations cached. */
-export type Program = { program: WebGLProgram; uniforms: Map<string, WebGLUniformLocation | null> }
+export type Program = { program: WebGLProgram; uniforms: Map<string, WebGLUniformLocation | null>; palette?: string }
 
 /** Texture unit kept for the night mask in every program. */
 export const NIGHT_UNIT = 3
@@ -32,6 +35,7 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
   const context = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' })
   if (!context) return null
   const gl: WebGL2RenderingContext = context
+  const hidden = new URLSearchParams(location.search).get('koi') === 'hidden'
 
   const compile = (type: number, source: string): WebGLShader => {
     const shader = gl.createShader(type)
@@ -91,6 +95,7 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
     if (gl.isContextLost()) return
     inkTexel = [1 / ink.width, 1 / ink.height]
     upload(inkTexture, ink); upload(maskTexture, mask)
+    inkBytes = Math.round(ink.width * ink.height * 4 * 4 / 3); maskBytes = Math.round(mask.width * mask.height * 4 * 4 / 3)
     ink.close(); mask.close()
     ready = true
   }
@@ -146,6 +151,11 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
 
   let view: FrameView | null = null
   let pixelW = 0, pixelH = 0
+  // The drawing buffer never outgrows the window (and the GPU's limits): a canvas laid out taller than the page's view
+  // for a moment would otherwise ask the GPU for a surface tens of thousands of pixels tall.
+  const dims = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array
+  const maxSide = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) as number, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number, dims[0], dims[1], 8192)
+  let inkBytes = 0, maskBytes = 0, washBytes = 0, nightBytes = 0
 
   // Night mask: the ink stage paints its night grounds here, and every pass reads it on its own texture unit.
   const blank = gl.createTexture()
@@ -156,9 +166,18 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
   let nightOn = false
   const bindNight = (texture: WebGLTexture | null): void => { gl.activeTexture(gl.TEXTURE0 + NIGHT_UNIT); gl.bindTexture(gl.TEXTURE_2D, texture); gl.activeTexture(gl.TEXTURE0) }
 
+  let palette = ''
   const shared = (p: Program): void => {
     if (!view) return
     gl.useProgram(p.program)
+    if (p.palette !== palette) {
+    gl.uniform3fv(loc(p, 'INK'), inkColor(INK_TUNING.ink, '#0e0e0f', [0.055, 0.055, 0.059]))
+    gl.uniform3fv(loc(p, 'PAPER'), inkColor(INK_TUNING.paper, '#fafafa', [0.980, 0.980, 0.980]))
+    gl.uniform3f(loc(p, 'NIGHT_INK'), 0.957 * NIGHT_TUNING.brightness, 0.957 * NIGHT_TUNING.brightness, 0.949 * NIGHT_TUNING.brightness)
+    gl.uniform3fv(loc(p, 'NIGHT'), inkColor(NIGHT_TUNING.color, '#0e0e0f', [0.055, 0.055, 0.059]))
+    gl.uniform3fv(loc(p, 'VERMILION'), inkColor(INK_TUNING.vermilion, '#f73c3c', [0.969, 0.235, 0.235]))
+      p.palette = palette
+    }
     gl.uniform2f(loc(p, 'uView'), view.width, view.height)
     gl.uniform2f(loc(p, 'uOrigin'), view.originX, view.originY)
     gl.uniform1i(loc(p, 'uNightN'), view.nightCount)
@@ -170,13 +189,17 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
   /** Size the drawing buffer and wash targets, then clear the canvas for a new frame. */
   function begin(v: FrameView, dpr: number): void {
     view = v
-    const w = Math.max(1, Math.round(v.width * dpr)), h = Math.max(1, Math.round(v.height * dpr))
+    palette = `${INK_TUNING.ink}|${INK_TUNING.paper}|${INK_TUNING.vermilion}|${NIGHT_TUNING.color}|${NIGHT_TUNING.brightness}`
+    const capW = Math.min(maxSide, Math.ceil(window.innerWidth * dpr * 1.25)), capH = Math.min(maxSide, Math.ceil(window.innerHeight * dpr * 1.25))
+    const fit = Math.min(1, capW / Math.max(1, v.width * dpr), capH / Math.max(1, v.height * dpr))
+    const w = Math.max(1, Math.round(v.width * dpr * fit)), h = Math.max(1, Math.round(v.height * dpr * fit))
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
     pixelW = w; pixelH = h
-    const ww = Math.max(8, Math.round(v.width * WATER_TUNING.scale)), wh = Math.max(8, Math.round(v.height * WATER_TUNING.scale))
+    const ww = Math.max(8, Math.round(v.width * fit * WATER_TUNING.scale)), wh = Math.max(8, Math.round(v.height * fit * WATER_TUNING.scale))
     if (ww !== washW || wh !== washH) {
       for (const t of wash) { gl.deleteTexture(t.texture); gl.deleteFramebuffer(t.framebuffer) }
       wash = [makeTarget(ww, wh), makeTarget(ww, wh)]; washW = ww; washH = wh; washLive = 0
+      washBytes = 2 * ww * wh * (floatTargets ? 8 : 4)
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, w, h)
@@ -194,6 +217,7 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
       const texture = gl.createTexture(), framebuffer = gl.createFramebuffer()
       gl.bindTexture(gl.TEXTURE_2D, texture)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, null)
+      nightBytes = w * h
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
@@ -216,6 +240,7 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
 
   /** Advance the wash by dt, carry it by the page shift, add `count` stamps from `stamps`, and draw it. */
   function water(stamps: Float32Array, count: number, shiftX: number, shiftY: number, dt: number): void {
+    if (hidden || !KOI_TUNING.wash) return
     if (!view) return
     if (count > 0) washLive = 7
     if (washLive <= 0) return
@@ -261,6 +286,7 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
 
   /** Draw `count` rings and dots from `data` (8 floats each). */
   function marks(data: Float32Array, count: number): void {
+    if (hidden) return
     if (!view || count <= 0) return
     shared(mark)
     gl.bindVertexArray(markVao); gl.bindBuffer(gl.ARRAY_BUFFER, markBuffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, count * 8)
@@ -269,13 +295,16 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
 
   /** Draw one fish. `scale` shrinks it about its centre, `light` thins the ink when it sinks. */
   function drawFish(mesh: KoiMesh, alpha: number, scale: number, light: number): void {
+    if (hidden) return
     if (!view || !ready || alpha <= 0) return
     const b = buffersFor(mesh)
     shared(fish)
     gl.uniform2f(loc(fish, 'uCenter'), mesh.center[0], mesh.center[1])
     gl.uniform1f(loc(fish, 'uScale'), scale)
     gl.uniform1f(loc(fish, 'uTime'), view.time)
-    gl.uniform1f(loc(fish, 'uAlpha'), alpha)
+    gl.uniform1f(loc(fish, 'uAlpha'), alpha * KOI_TUNING.opacity)
+    gl.uniform4f(loc(fish, 'uLook'), KOI_TUNING.density, KOI_TUNING.contrast, KOI_TUNING.shimmer, 0)
+    gl.uniform3fv(loc(fish, 'uCrown'), inkColor(KOI_TUNING.crown, '#f73c3c', [0.969, 0.235, 0.235]))
     gl.uniform1f(loc(fish, 'uLight'), light)
     gl.uniform2f(loc(fish, 'uTexel'), inkTexel[0], inkTexel[1])
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, inkTexture); gl.uniform1i(loc(fish, 'uInk'), 0)
@@ -305,7 +334,12 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
     gl.drawElements(gl.LINES, b.count, gl.UNSIGNED_SHORT, 0)
   }
 
-  return { gl, link, loc, shared, screenVao, load, begin, beginMask, endMask, water, clearWater, marks, drawFish, lines, wire, markData, stampData, isReady: () => ready, isLost: () => gl.isContextLost() }
+  /** GPU bytes held by the koi: its textures with mip levels, the wash and night targets, and the drawing buffer (counted twice, front and back). */
+  function bytes(): { textures: number; targets: number; canvas: number } {
+    return { textures: inkBytes + maskBytes + 12, targets: washBytes + nightBytes, canvas: pixelW * pixelH * 4 * 2 }
+  }
+
+  return { gl, link, loc, shared, screenVao, load, begin, beginMask, endMask, water, clearWater, marks, drawFish, lines, wire, markData, stampData, bytes, isReady: () => ready, isLost: () => gl.isContextLost() }
 }
 
 /** The renderer object the stage drives. */

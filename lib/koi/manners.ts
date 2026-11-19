@@ -1,3 +1,4 @@
+import { KOI_TUNING } from './tuning'
 import { bodyHalfWidth, type KoiState } from './sim'
 
 /** Tuning of the koi's manners. Lengths in body lengths (BL) unless named otherwise. */
@@ -198,7 +199,7 @@ export function createManners(seed: number) {
     else if (opening) next = opening
     else if (!cur) { next = heaviest; long = true }
     else if (nearest && nearest !== cur && (anyIn && !cur.inView || scrollAcc > T.scrollShare && nearest.centre < cur.centre * T.hysteresis)) next = nearest
-    else if (arrived && idle > 1 && !i.busy && (dwell -= i.dt) <= 0) {
+    else if (KOI_TUNING.switching && arrived && idle > 1 && !i.busy && (dwell -= i.dt) <= 0) {
       let total = 0
       for (const spot of spots) if (spot !== cur && spot.inView && spot.weight > 0) total += spot.weight
       let pick = random() * total

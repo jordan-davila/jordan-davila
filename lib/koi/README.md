@@ -8,7 +8,55 @@ page has one (the `[data-koi-night]` boxes below still work on pages without one
 mask are in `lib/ink/README.md`. Everything below still holds for the koi itself. `/koi-lab` shows its characters
 as title plates.
 
-## Page attributes (v26, 2026-11-16)
+## Path mode (v26, 2026-11-16, the default)
+
+The koi swims one path per page. Scroll moves it along the path, head first. The pointer alone does nothing. A dot
+or the lure (right button held on empty paper) draws it off, and it swims back and blends on. `PATH_TUNING.mode`
+(`'path'` or `'spots'`, tweak bar "Koi > Path > Mode") switches back to the spots described further down.
+
+| Attribute | On | Meaning |
+|---|---|---|
+| `data-koi-path` | an element inside `[data-koi-space]` | A point of the path, at the centre of its box. Points join in document order with a centripetal Catmull-Rom curve. The head rides the curve |
+| `data-koi-at`, `data-koi-at-phone` | a point | Share of the viewport along the scroll axis where the koi is when it reaches the point. Default: for the first point, where it sits at scroll 0; 0.5 for the rest. Points must be reached in scroll order (development warns and moves later points on) |
+| `data-koi-size`, `data-koi-size-phone` | a point | Koi length in vw from this point on (eased along the path). Without it the previous point's size holds. First defaults 30 and 62 |
+| `data-koi-heading`, `data-koi-heading-phone` | the first or last point | Tangent at that end, screen degrees as below. Without it the curve aims at its neighbour |
+
+- **Components.** `components/home/KoiPathPoint.tsx` (`x`, `y` in design pixels of the panel, `phone` as `[x%, y%]` of
+  the panel for the stacked layout, `at`, `atPhone`, `size`, `sizePhone`, `heading`, `headingPhone`). A point without
+  `phone` is not on the phone path.
+- **Pages without points.** A vertical page builds its path itself: the opening `[data-koi-anchor][data-koi-hold]`
+  (head 47% of a length ahead of the anchor, with its heading and size), then a gentle S every viewport down the widest
+  free corridor between the `[data-koi-avoid]` boxes, `at` alternating 0.38 and 0.62. Rebuilt when the layout moves.
+  A sideways space without points runs the spots.
+- **Scroll.** Between points the scroll-mapped place moves linearly in arc length and holds at the ends. The head's
+  arc length follows it with a critically damped spring (`follow`), fed the target's smoothed velocity so a steady
+  scroll is followed without lag, never faster than `maxSpeed`.
+- **Head first.** When the intended motion stays reversed for `reverseHold` above `reverseSpeed` (or backs up
+  `reverseBack`), the koi makes a U-turn of `turnRadius` to the side with room and joins the curve again head first.
+- **Standby.** Once the scroll is still for `standbyAfter`: calm fins, a slow sway, a drift along the path and back.
+  If the body would cover `[data-koi-avoid]` text or leave the view, it glides along the path (never off it, within
+  `avoidWindow` viewports) to the nearest clear place. Every `lazyMin` to `lazyMax` s a lazy turnaround, only where
+  the loop fits in view clear of text. The body relaxes onto the path at rest.
+- **Excursions.** A dot in view, or the lure, hands the koi to the swimmer. Then it swims to a point `rejoinAhead`
+  ahead on the path (the way it faces) and blends on over `blendSeconds` once within `rejoinClose` and `rejoinAngle`.
+- **Right button.** The browser menu is suppressed only when the press starts on empty paper (the feeding test, and
+  not on pictures, text or `[data-koi-avoid]`). Touch has no lure: a long press cannot be held without taking the
+  scroll or the text selection.
+- **Jumps.** When the scroll-mapped place is more than `jump` viewports from the koi, it stays on the page until out
+  of view and re-enters along the path from just outside it.
+- **Reduced motion.** A still at the path place for the scroll, moved with the 0.5 s cross-fade once the scroll settles.
+- **Frame sync.** The stage runs on GSAP's ticker after ScrollRoot's Lenis tick (registered first), and both read
+  `frameClock()` from `lib/scroll.ts`: the frame's timestamp with intervals snapped to whole display refreshes. The
+  swimmer integrates the real frame time in equal steps of at most 1/60 s.
+- **Debug.** "Koi > Path > Draw the path" (or `__tune.path.debug`): the path, each point with a bar the koi's length
+  there, a line to where the point will sit on screen when the koi reaches it, the scroll-mapped place (green ring) and
+  the rest station (magenta cross). Development warns when the path bends tighter than `minRadius` body lengths.
+- **Testing.** `window.__koi.frame` (`steps`, `tx`, `ty`, `ox`, `oy`, `mode`, `u`), `info.mode`, `info.path`
+  (`points`, `total`, `minRadius`, `minRadiusBL`, `monotonic`, `axis`, `auto`), `info.ride`, `info.under`, `info.lure`.
+
+`PATH_TUNING` in `lib/koi/path.ts` holds every number. `lib/koi/ride.ts` is the controller (no DOM).
+
+## Page attributes for spots (v26, 2026-11-16)
 
 The koi rests on spots and stays off text. Everything is set with attributes on page elements. Positions are the
 centre of the element's box.
@@ -74,6 +122,8 @@ frame) and `info.spot`, `info.resting`, `info.arrived`, `info.holding`, `info.bo
 | `lib/koi/shaders.ts` | GLSL. The night flip, the ink shading, the wash and the ring strokes live here |
 | `lib/koi/sim.ts` | Copy of `builds/_koi/sim.ts` taken 2026-11-15 (source sha1 `c84202968719`), with the changes listed below |
 | `lib/koi/manners.ts` | Spots, rest poses clear of text, the approach, hold spots. No DOM. `MANNERS_TUNING` |
+| `lib/koi/path.ts` | The path: curve, arc-length table, scroll mapping, sizes, bend check, automatic points. `PATH_TUNING` |
+| `lib/koi/ride.ts` | Path mode: the follow, turnarounds, standby, excursions, re-entry. No DOM |
 | `lib/koi/audit.ts` | Swims the manners without drawing and measures time under text |
 | `lib/koi/rig.ts`, `rig.gen.json` | The rig measurements the mesh and renderer read. The JSON is generated |
 | `lib/koi/tools/` | `measure-rig.mjs`, `rigs.mjs` (authored measurements), `prep-texture.mjs` |
@@ -197,3 +247,8 @@ differs in these places:
    relaxes toward the head's heading instead of trailing like a rope. The stage turns it on for the last 1.6 BL of
    an approach.
 6. View margins and obstacles no longer steer a resting koi. The stage passes no obstacles any more.
+7. Each frame is integrated in equal steps of at most 1/60 s that add up to the real frame time (it was fixed
+   1/120 s steps with the remainder carried, so frames advanced 0 or 2 steps).
+8. `KoiInput.drive` (`x`, `y`, `heading`, `speed`, `calm`, optional `guide` and `pull`): the head is placed by the
+   caller and the body, wave, fins and beats follow. `KoiState.mode` gains `'ride'` and `KoiState.steps` counts steps.
+9. `KoiInput.cap` caps the travel speed (BL/s), for the lure.
