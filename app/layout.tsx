@@ -8,6 +8,7 @@ import { ScrollRoot } from '@/components/ui/ScrollRoot'
 import { SiteFooter } from '@/components/ui/SiteFooter'
 import { FooterPlacement } from '@/components/ui/FooterPlacement'
 import { SiteHeader } from '@/components/ui/SiteHeader'
+import { VariantBar } from '@/components/variants/VariantBar'
 import { TweakMount } from '@/components/tweaks/TweakMount'
 import { TransitionRoot } from '@/components/transition/TransitionRoot'
 import { person } from '@/content/person'
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <KoiHost />
+        <VariantBar />
         <FooterPlacement><SiteFooter /></FooterPlacement>
         <ScrollRoot />
         <TransitionRoot />

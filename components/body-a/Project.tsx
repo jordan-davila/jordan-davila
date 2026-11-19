@@ -1,0 +1,188 @@
+import Link from 'next/link'
+import type { CSSProperties, ReactNode } from 'react'
+import { InkPlate } from '@/components/Plate'
+import { KanjiNumber } from '@/components/jp/KanjiNumber'
+import { NIGHT_PROJECTS, projectPainting } from '@/components/page/paintings'
+import { ArrowLink } from '@/components/ui/ArrowLink'
+import { BleedMedia } from '@/components/work/BleedMedia'
+import { NightGround } from '@/components/work/NightGround'
+import { paintings } from '@/content/paintings'
+import { diageoNote, nextProject, projects, tagLabels } from '@/content/projects'
+import { stillAlt } from '@/content/stills'
+import type { Project as ProjectContent } from '@/content/types'
+import { pad } from '@/lib/format'
+import { mediaItems } from '@/lib/media'
+import { Chapter, Facts, Rise, StaggerTitle } from './Chapter'
+import { ChapterIndex } from './ChapterIndex'
+import { A_CROPS, cropFocusY } from './crops'
+import { Entrances } from './Entrances'
+import { Hero } from './Hero'
+import { KoiPoint } from './KoiPoint'
+
+type Part = { id: string; title: string; hidden?: boolean; accent?: boolean; className?: string; body: ReactNode }
+
+/** A paragraph of a chapter: short ones as a centred statement, long ones in the reading column. */
+function Passage({ text }: { text: string }) {
+  return text.length <= 150 ? <Rise as="p" className="a-statement">{text}</Rise> : <Rise className="a-copy"><p>{text}</p></Rise>
+}
+
+/** A numbered list in the reading column. */
+function Rows({ items }: { items: string[] }) {
+  return <Rise as="ol" className="a-rows">{items.map((item) => <li key={item}>{item}</li>)}</Rise>
+}
+
+/** Body version A of a project page: the painting alone on top, the record on paper under it, then every part of the page as a centred chapter. */
+export function Project({ project }: { project: ProjectContent }) {
+  const media = mediaItems(project)
+  const item = media[0]
+  const alts = stillAlt[project.slug] ?? []
+  const stills = [
+    ...(project.media.kind === 'stills' ? media.slice(1).map((m, i) => ({ ...m, alt: alts[i + 1] ?? project.name })) : []),
+    ...project.gallery.map((g) => ({ kind: 'image' as const, src: g.src, w: g.w, h: g.h, alt: g.alt })),
+  ]
+  const night = NIGHT_PROJECTS.includes(project.slug)
+  const next = nextProject(project.slug)
+  const focus = paintings[project.slug] ?? [0.5, 0.5]
+  const nextFocus = paintings[next.slug] ?? [0.5, 0.5]
+  const art = projectPainting(project.slug, project.index, focus[0])
+  const crop = A_CROPS[project.slug] ?? { at: [focus[0], 0.5] as [number, number], share: 1 }
+  const facts: (readonly [string, string])[] = [
+    ['Role', project.role],
+    ['Years', project.years],
+    ...(project.client ? [['Client', project.client] as const] : []),
+    ...(project.stack.length ? [['Stack', project.stack.join(', ')] as const] : []),
+  ]
+  const note = project.category === 'diageo' ? diageoNote : null
+  const links = project.links.length ? (
+    <Rise className="a-out">
+      {item ? <h3 className="a-out__label">Links</h3> : null}
+      <ul className="a-out__list">{project.links.map((link) => <li key={link.href}><ArrowLink href={link.href} direction="out">{link.label}</ArrowLink></li>)}</ul>
+    </Rise>
+  ) : null
+  const full = project.media.kind === 'clip' ? <p className="a-out__full"><a href={project.media.clip}>The full recording of {project.name} (MP4)</a></p> : null
+  const study = project.tier === 'case' ? project.study : undefined
+  const story = project.tier === 'story' ? project.story : undefined
+  const record = project.record.filter((paragraph) => paragraph !== project.what)
+
+  const parts: Part[] = [
+    {
+      id: 'shows',
+      title: project.tags.length ? 'What it shows' : 'Facts',
+      hidden: !project.tags.length,
+      body: (
+        <>
+          {project.tags.length ? <Rise as="ul" className="a-lines">{project.tags.map((tag) => <li key={tag}>{tagLabels[tag]}</li>)}</Rise> : null}
+          {note ? <p className="a-note">{note}</p> : null}
+          <Facts items={facts} />
+        </>
+      ),
+    },
+  ]
+  if (item) {
+    const ratio = Math.max(item.w / item.h, 0.8)
+    parts.push({
+      id: 'recorded',
+      title: 'The site, recorded',
+      className: 'a-chapter--media',
+      body: (
+        <>
+          <div className="a-media" data-a-bleed=""><div className="a-media__frame" style={{ aspectRatio: String(ratio), '--a-ratio': ratio } as CSSProperties}><BleedMedia item={item} alt={alts[0] ?? project.name} index={project.index} focus={item.h > item.w * 1.2 ? [0.5, 0] : undefined} /></div></div>
+          {links}
+          {full}
+        </>
+      ),
+    })
+  } else if (links) parts.push({ id: 'links', title: 'Links', body: links })
+
+  if (study) {
+    if (study.problem) parts.push({ id: 'problem', title: 'Problem', body: <Passage text={study.problem} /> })
+    if (study.constraints) parts.push({ id: 'constraints', title: 'Constraints', body: <Passage text={study.constraints} /> })
+    ;(study.sections ?? []).filter((section) => section.text).forEach((section, index) => parts.push({ id: `study-section-${index + 1}`, title: section.label, body: <Passage text={section.text} /> }))
+    if (study.did.length) parts.push({ id: 'did', title: 'What I did', body: <Rows items={study.did} /> })
+    if (study.result) {
+      parts.push({
+        id: 'result',
+        title: 'Result',
+        accent: true,
+        body: (
+          <>
+            <Rise as="p" className="a-statement">{study.result}</Rise>
+            {project.slug === 'zacapa-rum' ? <span className="a-stamp" aria-hidden="true"><InkPlate plate="stamp-passed" tone="vermilion" window={[0.96, 0.78]} /></span> : null}
+          </>
+        ),
+      })
+    }
+  } else if (story) {
+    parts.push({ id: 'site', title: 'The site', body: <Passage text={story.site} /> })
+    parts.push({ id: 'built', title: 'What I built', body: <Passage text={story.built} /> })
+    if (story.highlights.length) parts.push({ id: 'highlights', title: 'Highlights', body: <Rise as="ol" className="a-lines a-lines--counted">{story.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</Rise> })
+  } else {
+    parts.push({ id: 'overview', title: 'Overview', body: <><Passage text={project.what} />{record.length ? <Rows items={record} /> : null}</> })
+    if (project.built.length) parts.push({ id: 'built', title: 'What I built', body: <Rows items={project.built} /> })
+  }
+  if (project.tier !== 'entry' && project.record.length) parts.push({ id: 'record', title: 'On record', body: <Rows items={project.record} /> })
+  if (stills.length) {
+    parts.push({
+      id: 'media',
+      title: 'Media',
+      className: 'a-chapter--media',
+      body: (
+        <ol className="a-stills">
+          {stills.map((still, index) => (
+            <li key={still.src}>
+              <figure className="a-media" data-a-bleed="">
+                <div className={`a-media__frame${still.h >= still.w ? ' a-media__frame--tall' : ''}`} style={{ aspectRatio: `${still.w} / ${still.h}`, '--a-ratio': still.w / still.h } as CSSProperties}><BleedMedia item={still} alt="" index={index + 1} /></div>
+                <figcaption className="a-media__caption">{still.alt}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ol>
+      ),
+    })
+  }
+  const shown = parts.filter((part) => !part.hidden)
+
+  return (
+    <article data-tier={project.tier} className={`page inner-page body-a a-page a-page--project${night ? ' project--night ink-on-night' : ''}`} data-tone={night ? 'night' : undefined}>
+      {night ? <NightGround /> : null}
+      <Entrances />
+      <Hero
+        far={art.far}
+        near={art.near}
+        focus={[focus[0], cropFocusY(crop)]}
+        crop={crop}
+        sun={art.sun}
+        sunPhone={art.sunPhone}
+        sunAt={art.side === 'right' ? [30, 30] : [70, 30]}
+        mark={<InkPlate plate={`num-${project.index}`} reveal="load" delay={0.6} duration={1.2} />}
+        label={<>{project.client ?? project.category} · {project.years}</>}
+        title={project.name}
+        lead={<p>{project.what}</p>}
+        koi={art.side === 'right' ? { from: [72, 42], to: [26, 80], heading: 160 } : { from: [26, 42], to: [76, 82], heading: 22 }}
+      >
+        <p className="a-hero__line">{project.label}</p>
+        <p className="a-hero__count"><span>{pad(project.index)}</span> <span>/ {pad(projects.length)}</span></p>
+      </Hero>
+      <div className="a-body">
+        <ChapterIndex items={shown.map(({ id, title }) => ({ id, title }))} />
+        {parts.map((part) => (
+          <Chapter key={part.id} id={part.id} title={part.title} number={shown.indexOf(part) + 1} hidden={part.hidden} accent={part.accent} className={part.className}>
+            {part.body}
+          </Chapter>
+        ))}
+        <nav aria-label="Next project" className="a-next">
+          <span className="a-close__stem" aria-hidden="true" />
+          <p className="a-next__kicker">Next · <KanjiNumber value={next.index} className="a-next__number" /></p>
+          <p className="a-next__name">
+            <Link className="a-next__link" href={`/work/${next.slug}`}>
+              <span className="a-next__art" aria-hidden="true"><InkPlate plate={`project-${next.slug}`} layer="over" reveal="enter" fit="cover" focus={[nextFocus[0], Math.min(nextFocus[1], 0.5)]} style={{ aspectRatio: 'auto' }} /></span>
+              <StaggerTitle as="span" title={next.name} />
+            </Link>
+          </p>
+          <p className="a-next__label">{next.label}</p>
+          <KoiPoint x={90} y={40} at={0.5} size={13} />
+        </nav>
+      </div>
+    </article>
+  )
+}

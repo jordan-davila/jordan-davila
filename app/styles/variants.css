@@ -1,0 +1,7 @@
+/* Round 5 comparison switch. Owner: the orchestrator. */
+.variant-bar { position: fixed; z-index: 90; left: 50%; bottom: 14px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 14px; border-radius: 999px; background: #0e0e0f; color: #f4f4f2; font: 500 11px/1 var(--font-text), system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+.variant-bar__label { margin-right: 8px; opacity: 0.6; }
+.variant-bar__link { padding: 8px 12px; border-radius: 999px; color: inherit; text-decoration: none; }
+.variant-bar__link:hover { background: rgb(255 255 255 / 0.14); }
+.variant-bar__link[aria-current='page'] { background: #f73c3c; color: #fff; }
+.variant-bar__link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
