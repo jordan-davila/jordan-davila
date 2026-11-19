@@ -123,6 +123,77 @@ html[data-preload='release'][data-sheet='stacked'] [data-sheet-track] > * {
   }
 }
 
+/* The first stroke: the page's own character written large, the name and the count under it, a seal pressed beside
+   it. The character's box is bottom-anchored, so a tall title grows upward and the lines under it never move. */
+.preloader__sheet--stroke {
+  --glyph: clamp(10rem, 40vmin, 23rem);
+  --w: min(var(--glyph), calc(54svh / var(--tall, 1)));
+  --base: clamp(33svh, calc(52svh - var(--glyph) * 0.5), 44svh);
+
+  display: none;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  translate: none;
+}
+
+html[data-preload-variant='stroke'] .preloader__sheet--enso {
+  display: none;
+}
+
+html[data-preload-variant='stroke'] .preloader__sheet--stroke {
+  display: block;
+}
+
+.preloader__glyph,
+.preloader__seal {
+  position: absolute;
+  display: block;
+}
+
+.preloader__glyph {
+  inset-block-end: var(--base);
+  inset-inline-start: calc(50% - var(--w) / 2);
+  inline-size: var(--w);
+}
+
+.preloader__glyph .ink-plate,
+.preloader__seal .ink-plate {
+  inline-size: 100%;
+}
+
+/* Beside the end of the column, a little low, as a seal follows a signature. It is pressed: it lands slightly large
+   and settles as its ink takes. */
+.preloader__seal {
+  inset-block-end: calc(var(--base) - var(--w) * 0.06);
+  inset-inline-end: calc(50% + var(--w) / 2 + clamp(0.6rem, var(--w) * 0.07, 1.4rem));
+  inline-size: clamp(2.6rem, var(--w) * 0.24, 4.25rem);
+  scale: 1.14;
+  rotate: -3deg;
+}
+
+.preloader__seal[data-pressed] {
+  scale: 1;
+  transition: scale 0.34s cubic-bezier(0.2, 1.5, 0.45, 1);
+}
+
+.preloader__sheet--stroke .preloader__name,
+.preloader__sheet--stroke .preloader__label {
+  inset-inline: 0;
+}
+
+.preloader__sheet--stroke .preloader__name {
+  inset-block-start: calc(100% - var(--base) + clamp(1.6rem, 4.6vmin, 2.9rem));
+}
+
+.preloader__sheet--stroke .preloader__label {
+  inset-block-start: calc(100% - var(--base) + clamp(1.6rem, 4.6vmin, 2.9rem) + clamp(2.1rem, 1.7rem + 1.3vw, 2.9rem));
+}
+
+html[data-preload='plain'] :is(.preloader__glyph, .preloader__seal) {
+  display: none;
+}
+
 /* No WebGL2 (the head script found none): no dot, no ensō, no koi. The two lines show and go and the page fades in,
    all in CSS and inside one second, whether or not the page's scripts have arrived. */
 html[data-preload='plain'] .preloader__enso {

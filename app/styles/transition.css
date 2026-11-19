@@ -1,0 +1,51 @@
+/* Page transitions. The flood is a canvas above everything; the wash takes the page's type off the paper and brings
+   the new page's back. Keyed on <html data-turn>, which only the transition sets, so reduced motion never sees it. */
+
+.turn-cover {
+  position: fixed;
+  z-index: 8000;
+  inset: 0;
+  display: block;
+  inline-size: 100vw;
+  block-size: 100lvh;
+  pointer-events: none;
+}
+
+.turn-cover[hidden] {
+  display: none;
+}
+
+/* While the cover is on, clicks land on it, not on the page underneath. */
+html[data-turn='flood'] .turn-cover:not([hidden]) {
+  pointer-events: auto;
+}
+
+/* Wash: the type blurs a little and fades as if washed off the sheet. The header and the koi stay: on the home the
+   stage's canvas lives inside the page, so the fade takes everything beside it, as the preloader's release does. */
+html[data-turn='wash-out'] :is(:is(#main, #main :has(canvas.ink-stage)) > :not(:has(canvas.ink-stage), canvas.ink-stage), .site-footer),
+html[data-turn='wash-out'][data-sheet='stacked'] [data-sheet-track] > * {
+  opacity: 0;
+  filter: blur(var(--turn-blur, 4px));
+  transition:
+    opacity var(--turn-out, 0.45s) cubic-bezier(0.4, 0, 0.7, 0.4),
+    filter var(--turn-out, 0.45s) cubic-bezier(0.3, 0, 0.6, 1);
+}
+
+html:is([data-turn='wash-in'], [data-turn='back-in']) :is(:is(#main, #main :has(canvas.ink-stage)) > :not(:has(canvas.ink-stage), canvas.ink-stage), .site-footer),
+html:is([data-turn='wash-in'], [data-turn='back-in'])[data-sheet='stacked'] [data-sheet-track] > * {
+  transition:
+    opacity var(--turn-in, 0.4s) cubic-bezier(0.2, 0.6, 0.3, 1),
+    filter var(--turn-in, 0.4s) cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+/* Back and forward: the old page goes at once and the new one fades up while its ink writes itself in. */
+html[data-turn='back'] :is(:is(#main, #main :has(canvas.ink-stage)) > :not(:has(canvas.ink-stage), canvas.ink-stage), .site-footer),
+html[data-turn='back'][data-sheet='stacked'] [data-sheet-track] > * {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-cover {
+    display: none;
+  }
+}
