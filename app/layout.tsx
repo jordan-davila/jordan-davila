@@ -8,6 +8,8 @@ import { ScrollRoot } from '@/components/ui/ScrollRoot'
 import { SiteFooter } from '@/components/ui/SiteFooter'
 import { FooterPlacement } from '@/components/ui/FooterPlacement'
 import { SiteHeader } from '@/components/ui/SiteHeader'
+import { TweakMount } from '@/components/tweaks/TweakMount'
+import { TransitionRoot } from '@/components/transition/TransitionRoot'
 import { person } from '@/content/person'
 import { fontVariables } from './fonts'
 import './globals.css'
@@ -33,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: PRELOAD_SCRIPT }} />
       </head>
       <body>
+        <TweakMount />
         <a href="#main" className="skip-link label">
           Skip to content
         </a>
@@ -43,6 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <KoiHost />
         <FooterPlacement><SiteFooter /></FooterPlacement>
         <ScrollRoot />
+        <TransitionRoot />
         <FeedCursor />
         <Preloader />
       </body>

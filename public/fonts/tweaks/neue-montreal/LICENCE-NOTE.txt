@@ -1,0 +1,21 @@
+PP Neue Montreal (Display, Text, Variable): trial files in the /studio font library
+
+Foundry: Pangram Pangram Foundry
+Trial terms: https://pangrampangram.com/products/neue-montreal (clause: https://pangrampangram.com/pages/faq#free-fonts-and-personal-use)
+Pitch use: yes. Clause: "It means that you can use the font for anything of personal nature. For example but not limited to: Personal portfolios, Client pitches, personal projects, personal instagram (or any social media) posts, artistic projects with a small audience, testing in different Dev environnements, proofing, etc..."
+
+Source: Jordan's download, a befonts archive of the foundry's own trial files, 2026-10-20
+Archive: ~/Downloads/fonts/neue-montreal-font-family.zip. befonts' own Befonts-License.txt was not kept.
+Files: 8 woff2 (202 KB), converted from the archive's OTF/TTF with fontTools; befonts' -BF... file-name suffix removed.
+Variable fonts kept variable: none in this archive.
+
+Cut-down character set: none
+
+Embedded licence fields, quoted verbatim from the font files:
+
+Files (8): neuemontreal-bold.woff2, neuemontreal-bolditalic.woff2, neuemontreal-italic.woff2, neuemontreal-light.woff2, neuemontreal-lightitalic.woff2, neuemontreal-medium.woff2, neuemontreal-mediumitalic.woff2, neuemontreal-regular.woff2
+  Name ID 0 (copyright): "Pangram Pangram Foundry"
+  Name ID 13 (licence description): (empty)
+  Name ID 14 (licence URL): (empty)
+
+Use: concept builds and client pitches only, as the trial terms above allow. A public site needs the client to buy the licence.

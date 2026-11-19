@@ -1,0 +1,125 @@
+/* The tweak bar: the page-side layers its controls switch on, then the bar itself. Nothing here shows until the bar
+   is mounted and a control asks for it, so the site at its defaults is untouched. */
+
+/* ---------- Page layers (grain, warmth, age, vignette, grade, grids) ---------- */
+
+.tw-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+}
+
+.tw-fx > * {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.tw-fx__warm {
+  mix-blend-mode: multiply;
+}
+
+.tw-fx__age {
+  mix-blend-mode: multiply;
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(150 104 52 / 0.35) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .45 0 0 0 0 .25 0 0 0 -1.6 1.05'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23a)'/%3E%3C/svg%3E") center / cover,
+    rgb(238 220 186 / 0.55);
+}
+
+.tw-fx__grain {
+  inset: -50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / var(--tw-grain-size, 160px);
+  mix-blend-mode: multiply;
+  animation: tw-grain 1s steps(1) infinite;
+}
+
+@keyframes tw-grain {
+  0% { translate: 0 0; }
+  12% { translate: -7% 4%; }
+  25% { translate: 5% -9%; }
+  37% { translate: -11% -3%; }
+  50% { translate: 8% 10%; }
+  62% { translate: -4% 7%; }
+  75% { translate: 11% -6%; }
+  87% { translate: -9% 11%; }
+}
+
+.tw-fx__vignette {
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent var(--tw-vignette-size, 55%), var(--tw-vignette-color, #0e0e0f) 140%);
+}
+
+.tw-fx__grade {
+  backdrop-filter: contrast(var(--tw-g-contrast, 1)) saturate(var(--tw-g-saturate, 1)) brightness(var(--tw-g-brightness, 1)) hue-rotate(var(--tw-g-hue, 0deg)) sepia(var(--tw-g-sepia, 0)) blur(var(--tw-g-blur, 0px)) invert(var(--tw-g-invert, 0));
+}
+
+.tw-fx__grid {
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  padding-inline: var(--gutter);
+}
+
+.tw-fx__grid > span {
+  background: rgb(247 60 60 / var(--tw-grid-a, 0.08));
+  box-shadow: inset 1px 0 rgb(247 60 60 / calc(var(--tw-grid-a, 0.08) * 3)), inset -1px 0 rgb(247 60 60 / calc(var(--tw-grid-a, 0.08) * 3));
+}
+
+.tw-fx__grid > span:nth-child(n + 7) {
+  display: var(--tw-grid-wide, none);
+}
+
+@media (width >= 64rem) and (height >= 36rem) {
+  .tw-fx__grid > span:nth-child(n + 7) {
+    display: block;
+  }
+}
+
+.tw-fx__baseline {
+  background: repeating-linear-gradient(to bottom, rgb(0 110 255 / 0.16) 0 1px, transparent 1px var(--tw-baseline, 8px));
+}
+
+.tw-fx__canvas {
+  background:
+    repeating-linear-gradient(to right, rgb(0 150 110 / 0.28) 0 1px, transparent 1px calc(100 * var(--uw))),
+    repeating-linear-gradient(to bottom, rgb(0 150 110 / 0.28) 0 1px, transparent 1px calc(100 * var(--uh)));
+}
+
+/* Fraunces' own axes, read from controls in the Type section while it is the display face. */
+html[data-tw-display='fraunces'] :is(h1, h2, h3, .t-lead, .t-name, .t-standfirst, .t-title, .menu__en, .lead, .rows__title, .home-contact__book .book__label, .inner-page .project__copy .wall__label, .inner-page.project .project__copy .wall__text > p) {
+  font-variation-settings: var(--tw-fr-opsz,) "SOFT" var(--tw-fr-soft, 0), "WONK" var(--tw-fr-wonk, 0);
+}
+
+/* The frame meter. */
+.tw-meter {
+  position: fixed;
+  left: 12px;
+  top: 50%;
+  z-index: 10001;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 10px;
+  align-items: baseline;
+  padding: 8px 10px;
+  background: rgb(251 251 250 / 0.94);
+  box-shadow: 0 0 0 1px rgb(14 14 15 / 0.12), 0 8px 24px -12px rgb(14 14 15 / 0.3);
+  font: 500 11px/1.2 var(--ff-text), sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #0e0e0f;
+  pointer-events: none;
+}
+
+.tw-meter b {
+  font-weight: 600;
+}
+
+.tw-meter span {
+  color: #6b6b6e;
+}
+
+.tw-meter canvas {
+  grid-column: 1 / -1;
+  width: 120px;
+  height: 28px;
+}
+

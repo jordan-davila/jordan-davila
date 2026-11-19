@@ -1,0 +1,22 @@
+Juana: demo files in the /studio font library
+
+Maker: Latinotype (designer Ely Hernández)
+What the files are: Fontspring demo files (file names Fontspring-DEMO-*, family names "FSP DEMO - ..."), with the maker's copyright in name ID 0 and no licence fields. Copyright Eli Hernandez, manufacturer Latinotype.
+Terms: none in the files. Latinotype trials are "only suitable for testing on internal projects".
+Registry use: personal. A foundry demo with no pitch terms in the file, so personal or testing use only.
+
+Source: Jordan's download, a befonts archive of the maker's own files, 2026-10-20
+Archive: ~/Downloads/fonts/juana-font-family.zip. befonts' own Befonts-License.txt was not kept.
+Files: 24 woff2 (262 KB), converted from the archive's OTF/TTF with fontTools; befonts' file-name suffix removed.
+Variable fonts kept variable: none in this archive.
+
+Cut-down character set: Only A-Z, a-z, 0-3, 5-9 and , . : ; ? are drawn. The other 28 basic Latin characters, ! " # $ % & ' ( ) * + - / 4 < = > @ [ \ ] ^ _ ` { | } ~, render as one placeholder glyph (the figure 4 included). No accented letters, curly quotes, dashes or ellipsis. 96 glyphs.
+
+Embedded licence fields, quoted verbatim from the font files:
+
+Files (24): Fontspring-DEMO-juana-black.woff2, Fontspring-DEMO-juana-blackit.woff2, Fontspring-DEMO-juana-bold.woff2, Fontspring-DEMO-juana-boldit.woff2, Fontspring-DEMO-juana-extralight.woff2, Fontspring-DEMO-juana-extralightit.woff2, Fontspring-DEMO-juana-light.woff2, Fontspring-DEMO-juana-lightit.woff2, Fontspring-DEMO-juana-medium.woff2, Fontspring-DEMO-juana-mediumit.woff2, Fontspring-DEMO-juana-regular.woff2, Fontspring-DEMO-juana-regularit.woff2, Fontspring-DEMO-juana-semibold.woff2, Fontspring-DEMO-juana-semiboldit.woff2, Fontspring-DEMO-juana-thin.woff2, Fontspring-DEMO-juana-thinit.woff2, Fontspring-DEMO-juanaalt-black.woff2, Fontspring-DEMO-juanaalt-bold.woff2, Fontspring-DEMO-juanaalt-extralight.woff2, Fontspring-DEMO-juanaalt-light.woff2, Fontspring-DEMO-juanaalt-medium.woff2, Fontspring-DEMO-juanaalt-regular.woff2, Fontspring-DEMO-juanaalt-semibold.woff2, Fontspring-DEMO-juanaalt-thin.woff2
+  Name ID 0 (copyright): "Copyright  2020 by Eli Hernandez. All rights reserved."
+  Name ID 13 (licence description): (empty)
+  Name ID 14 (licence URL): (empty)
+
+Use: personal or testing use only, for Jordan's own projects. Not for client pitches: cast a `pitch` face or the open stand-in there.

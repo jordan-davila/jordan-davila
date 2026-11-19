@@ -1,0 +1,21 @@
+FK Roman Standard: trial files in the /studio font library
+
+Foundry: Florian Karsten Typefaces (designer Květoslav Bartoš)
+Trial terms: https://fonts.floriankarsten.com/trials (clause: https://fonts.floriankarsten.com/trials)
+Pitch use: yes. Clause: "You may use these files only to test visuals and to deliver a presentation to your clients"
+
+Source: Jordan's download, a befonts archive of the foundry's own trial files, 2026-10-20
+Archive: ~/Downloads/fonts/fk-roman-standard-font-family.zip. befonts' own Befonts-License.txt was not kept.
+Files: 12 woff2 (206 KB), converted from the archive's OTF/TTF with fontTools; befonts' -BF... file-name suffix removed.
+Variable fonts kept variable: none in this archive.
+
+Cut-down character set: Missing 16 of the 95 basic Latin characters: " # % & * + < = > @ \ ^ _ ` | ~ (no straight double quote), plus curly quotes, ellipsis, © and guillemets. Accented letters render without their accents (À as A, ç as c, ß as s), and $ € £ ¢ ¥ render as S, E, L, c and Y. En and em dashes are present. 508 glyphs.
+
+Embedded licence fields, quoted verbatim from the font files:
+
+Files (12): FKRomanStandardTrial-Black.woff2, FKRomanStandardTrial-BlackOblique.woff2, FKRomanStandardTrial-Bold.woff2, FKRomanStandardTrial-BoldOblique.woff2, FKRomanStandardTrial-Light.woff2, FKRomanStandardTrial-LightOblique.woff2, FKRomanStandardTrial-Medium.woff2, FKRomanStandardTrial-MediumOblique.woff2, FKRomanStandardTrial-Oblique.woff2, FKRomanStandardTrial-Regular.woff2, FKRomanStandardTrial-Thin.woff2, FKRomanStandardTrial-ThinOblique.woff2
+  Name ID 0 (copyright): "Copyright 2021 Florian Karsten. All rights reserved."
+  Name ID 13 (licence description): (empty)
+  Name ID 14 (licence URL): "https://fonts.floriankarsten.com/eula"
+
+Use: concept builds and client pitches only, as the trial terms above allow. A public site needs the client to buy the licence.

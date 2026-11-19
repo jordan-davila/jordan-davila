@@ -3,7 +3,9 @@
 @import './styles/base.css';
 @import './styles/koi.css';
 @import './styles/ink.css';
+@import './styles/tweaks.css';
 @import './styles/preloader.css';
+@import './styles/transition.css';
 @import './styles/system.css';
 @import './styles/home.css';
 @import './styles/pages.css';
