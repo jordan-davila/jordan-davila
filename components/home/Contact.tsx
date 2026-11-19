@@ -6,6 +6,7 @@ import { BookButton } from '@/components/ui/BookButton'
 import { Label } from '@/components/ui/Label'
 import { SiteFooter } from '@/components/ui/SiteFooter'
 import { links, person } from '@/content/person'
+import { KoiPathPoint } from './KoiPathPoint'
 import { KoiSpot } from './KoiSpot'
 import { placement, type Placement } from './placement'
 
@@ -69,6 +70,15 @@ export function Contact() {
       </SiteFooter>
       <KoiSpot x={736} y={604} size={26} weight={2} />
       <KoiSpot x={790} y={792} phone={[40, 72]} size={26} weight={1} />
+      <KoiPathPoint x={128} y={82} at={0.688} />
+      <KoiPathPoint x={403} y={60} at={0.787} size={21.4} />
+      <KoiPathPoint x={512} y={89} at={0.808} />
+      <KoiPathPoint x={591} y={168} at={0.808} />
+      <KoiPathPoint x={620} y={275} at={0.773} />
+      <KoiPathPoint x={591} y={382} at={0.698} />
+      <KoiPathPoint x={512} y={461} at={0.588} />
+      <KoiPathPoint x={403} y={490} at={0.458} />
+      <KoiPathPoint x={184} y={470} phone={[26.7, 17.2]} at={0.147} atPhone={0.45} />
     </div>
   )
 }

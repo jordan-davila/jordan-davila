@@ -1,4 +1,5 @@
 import { InkPlate } from '@/components/Plate'
+import { KoiPathPoint } from './KoiPathPoint'
 import { KoiSpot } from './KoiSpot'
 import { placement } from './placement'
 import Link from 'next/link'
@@ -70,6 +71,12 @@ export function Work() {
       <KoiSpot x={1420} y={724} phone={[26, 7]} weight={2} />
       <KoiSpot x={1958} y={700} weight={2} />
       <KoiSpot x={2646} y={700} size={30} weight={2} />
+      <KoiPathPoint x={252} y={440} phone={[80.0, 10.5]} at={0.4} size={27} />
+      <KoiPathPoint x={707} y={290} phone={[50.1, 39.4]} at={0.46} />
+      <KoiPathPoint x={1121} y={125} phone={[77.3, 59.3]} at={0.53} />
+      <KoiPathPoint x={1596} y={125} phone={[50.1, 84.7]} at={0.56} />
+      <KoiPathPoint x={2051} y={340} at={0.5} />
+      <KoiPathPoint x={2485} y={650} at={0.5} />
     </div>
   )
 }

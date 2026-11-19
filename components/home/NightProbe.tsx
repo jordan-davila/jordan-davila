@@ -46,13 +46,25 @@ export function NightProbe() {
           const h = Math.min(copy.height - y, Math.ceil(Math.min(box.bottom, innerHeight) * sy - y))
           if (w <= 0 || h <= 0) continue
           const pixels = context.getImageData(x, y, w, h).data
-          const mean = [0, 0, 0]
-          for (let i = 0; i < pixels.length; i += 4) for (let c = 0; c < 3; c++) mean[c] += pixels[i + c]
-          for (let c = 0; c < 3; c++) mean[c] /= pixels.length / 4
-          const fill = style.color.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? [0, 0, 0]
-          const a = luminance(fill)
-          const b = luminance(mean)
-          const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+          // A split box (the flood crossing it) is measured on each side of its ink front, with each side's own colour.
+          const mixed = el.closest<HTMLElement>("[data-tone='mix']")
+          const cut = mixed ? Math.round((mixed.getBoundingClientRect().left + parseFloat(mixed.style.getPropertyValue('--night-x') || '0') - bounds.left) * sx) - x : -1
+          const ratio = (from: number, to: number, fill: number[]) => {
+            const mean = [0, 0, 0]
+            let count = 0
+            for (let row = 0; row < h; row++) for (let col = Math.max(0, from); col < Math.min(w, to); col++) { const i = (row * w + col) * 4; for (let c = 0; c < 3; c++) mean[c] += pixels[i + c]; count++ }
+            if (!count) return { contrast: Infinity, mean }
+            for (let c = 0; c < 3; c++) mean[c] /= count
+            const a = luminance(fill), b = luminance(mean)
+            return { contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), mean }
+          }
+          const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+          const rgb = (hex: string) => (hex.match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})/i) ?? []).slice(1, 4).map((n) => parseInt(n, 16))
+          const whole = ratio(0, w, style.color.match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? [0, 0, 0])
+          const left = mixed ? ratio(0, cut, rgb(css('--color-night-paper'))) : whole
+          const right = mixed ? ratio(cut, w, rgb(css('--color-ink'))) : whole
+          const contrast = Math.min(left.contrast, right.contrast)
+          const mean = (left.contrast <= right.contrast ? left : right).mean
           result.samples.push({ text: el.textContent!.trim(), contrast, color: style.color, weight: style.fontWeight, stroke: style.webkitTextStrokeWidth, tone: el.dataset.tone, ground: mean, box: [box.left, box.top, box.width, box.height] })
         }
         result.minimum = result.samples.length ? Math.min(...result.samples.map((sample) => sample.contrast)) : null

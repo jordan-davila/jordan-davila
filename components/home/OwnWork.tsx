@@ -2,6 +2,7 @@ import { ArrowLink } from '@/components/ui/ArrowLink'
 import { Label } from '@/components/ui/Label'
 import { chapters } from '@/content/projects'
 import { ProjectFrame } from './ProjectFrame'
+import { KoiPathPoint } from './KoiPathPoint'
 import { KoiSpot } from './KoiSpot'
 import { placement, type Placement } from './placement'
 
@@ -33,6 +34,8 @@ export function OwnWork() {
       </ArrowLink>
       <KoiSpot x={500} y={762} weight={2} />
       <KoiSpot x={1136} y={792} phone={[50, 96]} weight={1} />
+      <KoiPathPoint x={330} y={125} phone={[51.2, 49.2]} at={0.46} size={26} />
+      <KoiPathPoint x={886} y={122} phone={[77.3, 88.1]} at={0.5} />
     </div>
   )
 }

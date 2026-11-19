@@ -1,3 +1,5 @@
+import { NIGHT_TUNING } from './night'
+import { preload } from './preload'
 import type { KoiRenderer, Program } from '@/lib/koi/renderer'
 import { PLATE_FS, PLATE_VS } from './shaders'
 import { INK_TUNING, type InkKind, type KindTuning } from './tuning'
@@ -12,22 +14,40 @@ export type InkFrame = { dt: number; now: number; canvas: DOMRect; space: DOMRec
 export type PlateInfo = { id: string; kind: InkKind; reveal: string; progress: number; target: number; wet: number; visible: boolean; ready: boolean; box: number[] }
 
 /** What `window.__ink` exposes for tests and the lab. */
-export type InkApi = { pin(progress: number | null): void; readonly plates: PlateInfo[]; readonly textures: number; readonly uploads: number }
+export type InkApi = { pin(progress: number | null): void; replay(loadOnly?: boolean): void; readonly plates: PlateInfo[]; readonly textures: number; readonly uploads: number; readonly bytes: InkBytes; reload(): void }
+
+/** GPU memory of the stage in bytes: plate textures, media frames, the koi's textures, targets and drawing buffer, decoded images waiting (CPU), the peak, the budget, and plates evicted so far. */
+export type InkBytes = { total: number; plates: number; media: number; koi: number; targets: number; canvas: number; decoded: number; peak: number; budget: number; evictions: number; textures: number }
+
+/** GPU memory policy: budget in MB (desktop, phone), upload MB per frame, decodes at a time, one- or two-channel textures for single-ink plates, and how near (in viewports) a parked plate must come to load again. */
+export const INK_GPU = { budget: 160, budgetPhone: 80, uploadMB: 12, decodes: 4, pack: true, soon: 0.4 }
+
+// Plates whose ink is one colour (characters, the night ground) keep only alpha; inscriptions are grey with a fixed tint and keep alpha and grey.
+const PACK: Partial<Record<InkKind, 1 | 2>> = { kanji: 1, ground: 1, inscription: 2 }
+const PACK_INK = [14 / 255, 14 / 255, 16 / 255]
+const PACK_VS = `#version 300 es
+void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`
+const PACK_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uSrc;
+uniform float uRG;
+out vec4 o;
+void main() { vec4 t = texelFetch(uSrc, ivec2(gl_FragCoord.xy), 0); o = vec4(t.a, uRG * t.g, 0.0, 1.0); }`
 
 declare global {
   interface Window { __ink?: InkApi }
 }
 
-type Tex = { url: string; texture: WebGLTexture | null; w: number; h: number; refs: number; state: 'loading' | 'ready' | 'failed'; grey: boolean; bitmap: ImageBitmap | null }
-type Media = { el: HTMLVideoElement | HTMLImageElement; texture: WebGLTexture | null; w: number; h: number; ready: boolean; dirty: boolean; live: boolean; src: string; watching: boolean; poster: boolean }
+type Tex = { url: string; texture: WebGLTexture | null; w: number; h: number; refs: number; state: 'loading' | 'ready' | 'failed'; grey: boolean; bitmap: ImageBitmap | null; pack: 0 | 1 | 2; bytes: number; prio: number; options: ImageBitmapOptions }
+type Media = { el: HTMLVideoElement | HTMLImageElement; texture: WebGLTexture | null; w: number; h: number; ready: boolean; dirty: boolean; live: boolean; src: string; watching: boolean; poster: boolean; bytes: number }
 type Plate = {
   el: HTMLElement; id: string; kind: InkKind; tune: KindTuning; layer: 'under' | 'over'; reveal: 'enter' | 'load' | 'manual' | 'none'
-  cover: boolean; fx: number; fy: number; density: number; vermilion: number; flipX: number; flipY: number; cos: number; sin: number; quarter: number; night: boolean; backing: number
+  homeNight: boolean; soft: boolean; cover: boolean; fx: number; fy: number; density: number; vermilion: number; flipX: number; flipY: number; cos: number; sin: number; quarter: number; night: boolean; backing: number
   inkUrl: string; arrivalUrl: string; pw: number; ph: number; from: number; to: number; delay: number; duration: number; axis: string
   x: number; y: number; w: number; h: number; hot: number; proof: number; ox: number; oy: number
   target: number; p: number; wet: number; seen: boolean; started: number; state: string
   near: boolean; visible: boolean; ink: Tex | null; arrival: Tex | null; media: Media | null
-  exempt: boolean; held: boolean; ramp: number; soak: number
+  exempt: boolean; chrome: boolean; held: boolean; ramp: number; soak: number; parked: boolean; lastSeen: number
 }
 
 const KINDS: InkKind[] = ['kanji', 'inscription', 'stamp', 'painting', 'texture', 'ground', 'bleed']
@@ -46,8 +66,10 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
   let plates: Plate[] = []
   const byElement = new Map<Element, Plate>()
   const textures = new Map<string, Tex>()
-  const pending: Tex[] = []
-  let uploads = 0, cursor = 0, frames = 0
+  const pending: Tex[] = [], decodeQueue: Tex[] = []
+  let uploads = 0, cursor = 0, frames = 0, decoding = 0
+  let gpuPlates = 0, gpuMedia = 0, decoded = 0, peak = 0, evictions = 0
+  let packer: Program | null = null, packFb: WebGLFramebuffer | null = null
   let hasNight = false
   let frame: InkFrame | null = null
   let spaceElement: Element | null = null
@@ -55,43 +77,81 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
   const makeDummy = (): WebGLTexture => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t }
   let dummy = makeDummy()
 
-  // Textures: shared by url, counted, uploaded one per frame so a busy panel never drops a frame on decode.
-  const acquire = (url: string, grey: boolean, pw: number, ph: number): Tex => {
+  // Textures: shared by url and counted. Decodes run a few at a time, nearest first; uploads are capped in bytes per
+  // frame, nearest first, so a fling queues work instead of doing it all at once.
+  const acquire = (url: string, grey: boolean, pw: number, ph: number, pack: 0 | 1 | 2 = 0): Tex => {
     let t = textures.get(url)
     if (t) { t.refs++; return t }
-    t = { url, texture: null, w: 1, h: 1, refs: 1, state: 'loading', grey, bitmap: null }
-    textures.set(url, t)
-    const entry = t
     const cap = Math.min(maxSize, Math.max(window.innerWidth, window.innerHeight) < 1000 ? T.maxTexturePhone : T.maxTexture)
     const scale = !grey && pw > 0 && Math.max(pw, ph) > cap ? cap / Math.max(pw, ph) : 1
     const options: ImageBitmapOptions = { premultiplyAlpha: grey ? 'none' : 'premultiply', colorSpaceConversion: 'none' }
     if (scale < 1) { options.resizeWidth = Math.round(pw * scale); options.resizeHeight = Math.round(ph * scale); options.resizeQuality = 'high' }
-    fetch(url)
-      .then((response) => { if (!response.ok) throw new Error(`ink: ${url} ${response.status}`); return response.blob() })
-      .then((blob) => createImageBitmap(blob, options))
-      .then((bitmap) => { if (destroyed || entry.refs <= 0) { bitmap.close(); return } entry.bitmap = bitmap; pending.push(entry) })
-      .catch((error: unknown) => { entry.state = 'failed'; if (!destroyed) console.error(error) })
+    t = { url, texture: null, w: 1, h: 1, refs: 1, state: 'loading', grey, bitmap: null, pack: grey || !INK_GPU.pack ? 0 : pack, bytes: 0, prio: 0, options }
+    textures.set(url, t)
+    decodeQueue.push(t)
     return t
+  }
+  const startDecodes = (): void => {
+    if (decodeQueue.length > 1) decodeQueue.sort((a, b) => a.prio - b.prio)
+    while (decoding < INK_GPU.decodes && decodeQueue.length) {
+      const entry = decodeQueue.shift() as Tex
+      if (entry.refs <= 0 || destroyed) continue
+      decoding++
+      fetch(entry.url)
+        .then((response) => { if (!response.ok) throw new Error(`ink: ${entry.url} ${response.status}`); return response.blob() })
+        .then((blob) => createImageBitmap(blob, entry.options))
+        .then((bitmap) => { if (destroyed || entry.refs <= 0) { bitmap.close(); return } entry.bitmap = bitmap; decoded += bitmap.width * bitmap.height * 4; pending.push(entry) })
+        .catch((error: unknown) => { entry.state = 'failed'; if (!destroyed) console.error(error) })
+        .finally(() => { decoding-- })
+    }
   }
   const release = (t: Tex | null): void => {
     if (!t || --t.refs > 0) return
-    if (t.texture) gl.deleteTexture(t.texture)
-    t.bitmap?.close(); t.bitmap = null; t.texture = null
+    if (t.texture) { gl.deleteTexture(t.texture); gpuPlates -= t.bytes; t.bytes = 0 }
+    if (t.bitmap) { decoded -= t.bitmap.width * t.bitmap.height * 4; t.bitmap.close() }
+    t.bitmap = null; t.texture = null
     textures.delete(t.url)
   }
-  const upload = (t: Tex): void => {
-    if (!t.bitmap || t.refs <= 0 || gl.isContextLost()) return
+  // One-channel (alpha) or two-channel (alpha, grey) copy of a premultiplied image, made on the GPU from a short-lived RGBA texture.
+  const packInto = (texture: WebGLTexture, bitmap: ImageBitmap, mode: 1 | 2): void => {
+    const w = bitmap.width, h = bitmap.height
+    packer ??= renderer.link(PACK_VS, PACK_FS)
+    packFb ??= gl.createFramebuffer()
+    const temp = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, temp)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    peak = Math.max(peak, total() + w * h * 4)
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texImage2D(gl.TEXTURE_2D, 0, mode === 1 ? gl.R8 : gl.RG8, w, h, 0, mode === 1 ? gl.RED : gl.RG, gl.UNSIGNED_BYTE, null)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, packFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
+    gl.viewport(0, 0, w, h); gl.disable(gl.BLEND)
+    gl.useProgram(packer.program); gl.uniform1i(renderer.loc(packer, 'uSrc'), 0); gl.uniform1f(renderer.loc(packer, 'uRG'), mode === 2 ? 1 : 0)
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, temp)
+    gl.bindVertexArray(renderer.screenVao); gl.drawArrays(gl.TRIANGLES, 0, 3)
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.deleteTexture(temp)
+  }
+  const upload = (t: Tex): number => {
+    if (!t.bitmap || t.refs <= 0 || gl.isContextLost()) return 0
+    const bitmap = t.bitmap, w = bitmap.width, h = bitmap.height
     const texture = gl.createTexture()
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texture)
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
-    if (t.grey) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, t.bitmap)
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t.bitmap)
+    let channels = 4
+    if (t.grey) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, bitmap); channels = 1 }
+    else if (t.pack) { packInto(texture as WebGLTexture, bitmap, t.pack); channels = t.pack; gl.bindTexture(gl.TEXTURE_2D, texture) }
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap)
     gl.generateMipmap(gl.TEXTURE_2D)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    t.w = t.bitmap.width; t.h = t.bitmap.height; t.texture = texture; t.state = 'ready'
-    t.bitmap.close(); t.bitmap = null; uploads++
+    t.w = w; t.h = h; t.texture = texture; t.state = 'ready'
+    t.bytes = Math.round(w * h * channels * 4 / 3); gpuPlates += t.bytes
+    decoded -= w * h * 4; bitmap.close(); t.bitmap = null; uploads++
+    return t.bytes
   }
+  const koiBytes = (): { textures: number; targets: number; canvas: number } => renderer.bytes()
+  const total = (): number => { const k = koiBytes(); return gpuPlates + gpuMedia + k.textures + k.targets + k.canvas }
 
   // Media: the page's own <video> or <img>, copied into a texture only while its plate is on screen.
   const mediaTexture = (): WebGLTexture => {
@@ -105,7 +165,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     m.texture ??= mediaTexture()
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.texture)
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); m.w = w; m.h = h; m.ready = true; uploads++ } catch (error) { console.error(error) }
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source); m.w = w; m.h = h; m.ready = true; uploads++; gpuMedia += w * h * 4 - m.bytes; m.bytes = w * h * 4 } catch (error) { console.error(error) }
   }
   const watch = (m: Media): void => {
     const video = m.el
@@ -128,7 +188,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       if (has) { if ('requestVideoFrameCallback' in el) watch(m); else m.dirty = !(el as HTMLVideoElement).paused }
     } else if (el.complete && el.naturalWidth > 0 && (!m.ready || m.src !== el.currentSrc)) { m.src = el.currentSrc; copyMedia(m, el, el.naturalWidth, el.naturalHeight) }
   }
-  const dropMedia = (m: Media | null): void => { if (m?.texture) gl.deleteTexture(m.texture); if (m) { m.texture = null; m.ready = false; m.live = false; m.poster = false } }
+  const dropMedia = (m: Media | null): void => { if (m?.texture) gl.deleteTexture(m.texture); if (m) { gpuMedia -= m.bytes; m.bytes = 0; m.texture = null; m.ready = false; m.live = false; m.poster = false } }
 
   // Plates: read from the DOM. Everything the stage needs is on the box as data attributes.
   const parse = (el: HTMLElement, old: Plate | undefined): Plate => {
@@ -141,24 +201,28 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     const reveal = d.inkReveal === 'load' || d.inkReveal === 'manual' || d.inkReveal === 'none' ? d.inkReveal : 'enter'
     const plate: Plate = {
       el, id: d.inkPlate ?? '', kind, tune: T.kinds[kind], layer: d.inkLayer === 'under' ? 'under' : 'over', reveal,
+      homeNight: el.classList.contains('night-art__ground'), soft: d.inkTone === 'soft',
       cover: d.inkFit === 'cover', fx: clamp(num(focus[0], 0.5), 0, 1), fy: clamp(num(focus[1], 0.5), 0, 1),
       density: d.inkTone === 'soft' ? T.softDensity : 1, vermilion: d.inkTone === 'vermilion' ? 1 : 0,
       flipX: d.inkFlip?.includes('x') ? 1 : 0, flipY: d.inkFlip?.includes('y') ? 1 : 0, cos: Math.cos(turn), sin: Math.sin(turn), quarter: Math.max(0, quarter), night: d.inkNight !== undefined, backing: d.inkBacking === undefined ? 0 : d.inkBacking === 'shape' ? 2 : 1,
       inkUrl: d.inkSrc ?? '', arrivalUrl: d.inkArrival ?? '', pw: num(size[0], 0), ph: num(size[1], 0),
-      from: num(span[0], T.enterFrom), to: num(span[1], T.enterTo), delay: num(d.inkDelay, 0), duration: num(d.inkDuration, T.loadSeconds), axis: el.closest<HTMLElement>('[data-ink-axis]')?.dataset.inkAxis ?? '',
+      from: num(span[0], NaN), to: num(span[1], NaN), delay: num(d.inkDelay, 0), duration: num(d.inkDuration, NaN), axis: el.closest<HTMLElement>('[data-ink-axis]')?.dataset.inkAxis ?? '',
       x: old?.x ?? 0, y: old?.y ?? 0, w: old?.w ?? 0, h: old?.h ?? 0, hot: old?.hot ?? 0, proof: 0, ox: 0, oy: 0,
       target: old?.target ?? 0, p: old?.p ?? 0, wet: old?.wet ?? 0, seen: old?.seen ?? false, started: old?.started ?? -1, state: old?.state ?? '',
       near: false, visible: false, ink: null, arrival: null, media: null,
-      exempt: !!el.closest('[data-ink-preload]'), held: old?.held ?? false, ramp: old?.ramp ?? 0, soak: old?.soak ?? 0,
+      exempt: !!el.closest('[data-ink-preload]'), chrome: !!el.closest('[data-site-header]'), held: old?.held ?? false, ramp: old?.ramp ?? 0, soak: old?.soak ?? 0, parked: old?.parked ?? false, lastSeen: old?.lastSeen ?? -1,
     }
     // Keep what is already loaded when the files did not change.
     if (old && old.inkUrl === plate.inkUrl && old.arrivalUrl === plate.arrivalUrl) { plate.ink = old.ink; plate.arrival = old.arrival; old.ink = old.arrival = null }
     const media = plateMedia.get(el)
     if (media && old?.media?.el === media) { plate.media = old.media; old.media = null }
-    else if (media) plate.media = { el: media, texture: null, w: 1, h: 1, ready: false, dirty: true, live: false, src: '', watching: false, poster: false }
+    else if (media) plate.media = { el: media, texture: null, w: 1, h: 1, ready: false, dirty: true, live: false, src: '', watching: false, poster: false, bytes: 0 }
     return plate
   }
   const unload = (plate: Plate): void => { release(plate.ink); release(plate.arrival); plate.ink = plate.arrival = null; dropMedia(plate.media) }
+  // A decoded texture that does not fit and is not wanted on screen yet: its plates let go of it and wait until they are close.
+  const parkUsers = (t: Tex): void => { for (const p of plates) if (p.ink === t || p.arrival === t) { unload(p); p.parked = true } }
+  let underBudget = true
   const resize = new ResizeObserver((entries) => { const until = (frame?.now ?? 0) + 0.4; for (const e of entries) { const p = byElement.get(e.target); if (p) p.hot = until } })
   const scan = (): void => {
     const found = Array.from(document.querySelectorAll<HTMLElement>('[data-ink-plate]'))
@@ -209,7 +273,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     const { canvas: cr, space: sr, dt, now } = f
     if (f.spaceElement !== spaceElement) { spaceElement = f.spaceElement; dirty = true }
     if (dirty) { dirty = false; scan(); for (const p of plates) { measure(p, sr); p.ox = sr.left; p.oy = sr.top } }
-    if (pending.length) upload(pending.shift() as Tex)
+    for (const t of textures.values()) t.prio = Infinity
     const count = plates.length
     if (!count) return
     // The page moves as one sheet, so a box that has proved it travels with the space is measured once. A few of those
@@ -230,41 +294,58 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       p.visible = has && r > 0 && l < cr.width && b > 0 && t < cr.height
       const near = has && r > -cr.width * T.near && l < cr.width * (1 + T.near) && b > -cr.height * T.near && t < cr.height * (1 + T.near)
       const far = !has || r < -cr.width * T.far || l > cr.width * (1 + T.far) || b < -cr.height * T.far || t > cr.height * (1 + T.far)
-      if (near && !p.near) {
-        p.near = true
-        if (p.inkUrl && !p.ink) p.ink = acquire(p.inkUrl, false, p.pw, p.ph)
-        if (p.arrivalUrl && !p.arrival) p.arrival = acquire(p.arrivalUrl, true, 0, 0)
-      } else if (far && p.near) { p.near = false; unload(p) }
+      const away = has ? Math.max(0, -r / cr.width, l / cr.width - 1, -b / cr.height, t / cr.height - 1) : Infinity
+      if (p.visible) p.lastSeen = now
+      if (far) {
+        // Out of reach: everything it holds goes now, also in the middle of a fling.
+        if (p.near || p.ink || p.arrival || p.media?.texture) { p.near = false; unload(p) }
+        p.parked = false
+      } else {
+        if (near) p.near = true
+        // Load when on screen or about to be; ahead of time only while the budget has room. An evicted plate waits until it is close.
+        const want = p.visible || away < INK_GPU.soon || p.near && !p.parked && underBudget
+        if (want && (p.inkUrl && !p.ink || p.arrivalUrl && !p.arrival)) {
+          if (p.inkUrl && !p.ink) p.ink = acquire(p.inkUrl, false, p.pw, p.ph, PACK[p.kind] ?? 0)
+          if (p.arrivalUrl && !p.arrival) p.arrival = acquire(p.arrivalUrl, true, 0, 0)
+          p.parked = false
+        }
+        if (p.ink) p.ink.prio = Math.min(p.ink.prio, away)
+        if (p.arrival) p.arrival.prio = Math.min(p.arrival.prio, away)
+      }
       if (p.visible) syncMedia(p)
 
       // Progress.
       let target = 1
-      const held = f.hold && !p.exempt && !f.reduced
-      if (p.exempt) p.soak = clamp(num(p.el.dataset.inkSoak, 0), 0, 1)
+      const turn = preload.turn, whole = preload.whole.has(p.el)
+      const held = !whole && !f.reduced && (f.hold && !p.exempt || turn.wait && !p.exempt && !p.chrome || preload.blank.has(p.el))
+      p.soak = p.exempt ? clamp(num(p.el.dataset.inkSoak, 0), 0, 1) : p.chrome ? 0 : turn.soak
       if (held) { target = 0; p.started = -1; p.held = true }
+      else if (whole) { p.held = false; p.ramp = 0 }
       else if (p.held) { p.held = false; p.ramp = now + T.releaseRamp }
       if (held) target = 0
-      else if (f.reduced || p.reveal === 'none') target = 1
+      else if (whole || T.instant || f.reduced || p.reveal === 'none') target = 1
+      else if (T.pinEnabled) target = T.pin
       else if (pin !== null) target = pin
       else if (p.reveal === 'manual') {
         const given = p.el.dataset.inkProgress
         target = given !== undefined ? num(given, 1) : p.near ? num(getComputedStyle(p.el).getPropertyValue('--ink-progress'), 1) : p.target
       } else if (p.reveal === 'load') {
         if (p.started < 0 && p.visible && ready(p)) p.started = now
-        const k = p.started < 0 ? 0 : clamp((now - p.started - p.delay) / Math.max(0.05, p.duration), 0, 1)
+        const k = p.started < 0 ? 0 : clamp(((now - p.started) * T.loadSpeed - p.delay) / Math.max(0.05, Number.isNaN(p.duration) ? T.loadSeconds : p.duration), 0, 1)
         target = k + (k * k * (3 - 2 * k) - k) * 0.6
       } else {
         const x = (p.axis || (sideways ? 'x' : 'y')) === 'x'
         const view = x ? cr.width : cr.height
         const rest = (x ? p.x + cr.width - sr.width : p.y + cr.height - sr.height) / view
-        let from = p.from, to = p.to
+        let from = Number.isNaN(p.from) ? T.enterFrom : p.from, to = Number.isNaN(p.to) ? T.enterTo : p.to
+        if (p.night && p.homeNight) { from = x ? NIGHT_TUNING.desktopFrom : NIGHT_TUNING.phoneFrom; to = x ? NIGHT_TUNING.desktopTo : NIGHT_TUNING.phoneTo }
         // A plate that rests short of the window's end still finishes by the end of the page.
         if (rest > to) { to = Math.min(rest, 1); from = Math.max(from, to + T.enterMin) }
-        target = clamp((from - (x ? bx : by) / view) / (from - to), 0, 1)
+        target = from === to ? ((x ? bx : by) / view <= to ? 1 : 0) : clamp((from - (x ? bx : by) / view) / (from - to), 0, 1)
       }
       target = clamp(target, 0, 1)
       const before = p.p
-      if (held || !p.seen || f.reduced || p.reveal === 'load' && pin === null || dt <= 0) { p.p = target; p.seen = p.seen || has }
+      if (held || whole || T.instant || T.pinEnabled || !p.seen || f.reduced || p.reveal === 'load' && pin === null || dt <= 0) { p.p = target; p.seen = p.seen || has }
       // Just released by the preloader: what is already in view writes itself in, it does not pop.
       else if (now < p.ramp) p.p = Math.min(target, p.p + Math.min((target - p.p) * (1 - Math.exp(-dt / p.tune.ease)), dt / T.releaseSeconds))
       else { p.p += (target - p.p) * (1 - Math.exp(-dt / p.tune.ease)); if (Math.abs(target - p.p) < 0.0004) p.p = target }
@@ -275,6 +356,27 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       setState(p)
       if (debug && frames % 6 === 0 && p.near) p.el.dataset.inkDebug = `${p.id} ${p.reveal} ${p.p.toFixed(2)}`
     }
+
+    const budget = (Math.max(window.innerWidth, window.innerHeight) < 1000 ? INK_GPU.budgetPhone : INK_GPU.budget) * 1048576
+    startDecodes()
+    // Uploads: nearest first, up to the per-frame cap (at least one, so a single large plate still lands).
+    if (pending.length) {
+      if (pending.length > 1) pending.sort((a, b) => a.prio - b.prio)
+      let spent = 0
+      while (pending.length) {
+        const next = pending[0], estimate = next.bitmap ? next.bitmap.width * next.bitmap.height * (next.pack || 4) * 4 / 3 : 0
+        if (spent > 0 && spent + estimate > INK_GPU.uploadMB * 1048576) break
+        if (next.prio > 0 && total() + estimate > budget) { pending.shift(); parkUsers(next); continue }
+        pending.shift(); spent += upload(next)
+      }
+    }
+    // Over budget: plates off screen give their textures back, least recently seen first. A texture a plate on screen uses stays.
+    if (total() > budget) {
+      const candidates = plates.filter((p) => !p.visible && (p.ink?.texture || p.arrival?.texture || p.media?.texture)).sort((a, b) => a.lastSeen - b.lastSeen)
+      for (const p of candidates) { if (total() <= budget * 0.9) break; unload(p); p.parked = true; evictions++ }
+    }
+    underBudget = total() < budget * 0.8
+    peak = Math.max(peak, total())
   }
 
   const ready = (p: Plate): boolean => {
@@ -283,7 +385,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
   }
 
   const paint = (p: Plate, coverage: boolean): void => {
-    if (!frame || !p.visible || p.p <= 0 || !ready(p)) return
+    if (!T.visible[p.kind] || !frame || !p.visible || p.p <= 0 || !ready(p)) return
     const { canvas: cr, space: sr } = frame
     const u = (name: string): WebGLUniformLocation | null => renderer.loc(program, name)
     const isMedia = p.kind === 'bleed' || !p.inkUrl
@@ -318,16 +420,21 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     gl.uniform4f(u('uFront'), k.soft, k.ragged, k.pool, k.fresh)
     gl.uniform4f(u('uBloom'), k.halo, k.haloReach, k.blur, k.dry)
     gl.uniform4f(u('uGrain'), k.blot, k.fibre, k.tooth, k.grain)
-    gl.uniform4f(u('uTone'), p.density, p.vermilion, p.night ? 1 : 0, coverage ? 1 : 0)
+    gl.uniform4f(u('uTone'), (p.soft ? T.softDensity : p.density) * T.density * (p.id === 'tex-stars' ? NIGHT_TUNING.stars : 1) * (p.media ? 1 - p.soak : 1), p.vermilion, p.night ? 1 : 0, coverage ? 1 : 0)
     gl.uniform1f(u('uBack'), coverage ? 0 : p.backing)
     gl.uniform3f(u('uKind'), isMedia ? 1 : 0, isMedia || p.cover && !p.night ? T.deckle : 0, k.mapBlur)
+    gl.uniform1f(u('uPack'), p.ink?.texture ? p.ink.pack : 0)
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, p.arrival?.texture ?? dummy)
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.ink?.texture ?? dummy)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
   const pass = (): void => {
     renderer.shared(program)
+    gl.uniform1f(renderer.loc(program, 'uWetStrength'), T.wetStrength)
+    gl.uniform1f(renderer.loc(program, 'uInkChanged'), T.ink.toLowerCase() === '#0e0e0f' ? 0 : 1)
+    gl.uniform1f(renderer.loc(program, 'uNightChanged'), NIGHT_TUNING.color.toLowerCase() === '#0e0e0f' ? 0 : 1)
     gl.uniform1i(renderer.loc(program, 'uInk'), 0); gl.uniform1i(renderer.loc(program, 'uArrival'), 1); gl.uniform1i(renderer.loc(program, 'uMedia'), 2)
+    gl.uniform3f(renderer.loc(program, 'uPackInk'), PACK_INK[0], PACK_INK[1], PACK_INK[2])
     gl.bindVertexArray(renderer.screenVao)
   }
 
@@ -356,8 +463,9 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
   function restore(next: KoiRenderer): void {
     renderer = next; gl = next.gl; program = next.link(PLATE_VS, PLATE_FS); dummy = makeDummy(); maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number
     for (const t of textures.values()) { t.bitmap?.close(); t.refs = 0 }
-    textures.clear(); pending.length = 0
-    for (const p of plates) { p.ink = p.arrival = null; p.near = false; if (p.media) { p.media.texture = null; p.media.ready = false; p.media.live = false; p.media.poster = false } }
+    textures.clear(); pending.length = 0; decodeQueue.length = 0
+    gpuPlates = 0; gpuMedia = 0; decoded = 0; packer = null; packFb = null
+    for (const p of plates) { p.ink = p.arrival = null; p.near = false; p.parked = false; if (p.media) { p.media.texture = null; p.media.ready = false; p.media.live = false; p.media.poster = false; p.media.bytes = 0 } }
   }
 
   /** The plates on screen that the preloader waits for: how many, and how many have their files. */
@@ -369,9 +477,12 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
 
   const api: InkApi = {
     pin(progress) { pin = progress === null ? null : clamp(progress, 0, 1) },
+    replay(loadOnly = false) { for (const p of plates) { if (loadOnly && p.reveal !== 'load' || p.exempt) continue; p.p = 0; p.target = 0; p.started = -1; p.seen = true; p.ramp = (frame?.now ?? 0) + T.releaseRamp; setState(p) } },
     get plates() { return plates.map((p) => ({ id: p.id, kind: p.kind, reveal: p.reveal, progress: p.p, target: p.target, wet: p.wet, visible: p.visible, ready: ready(p), box: frame ? [p.x + frame.space.left - frame.canvas.left, p.y + frame.space.top - frame.canvas.top, p.w, p.h] : [] })) },
     get textures() { return textures.size },
     get uploads() { return uploads },
+    get bytes() { const k = koiBytes(); return { total: total(), plates: gpuPlates, media: gpuMedia, koi: k.textures, targets: k.targets, canvas: k.canvas, decoded, peak, budget: (Math.max(window.innerWidth, window.innerHeight) < 1000 ? INK_GPU.budgetPhone : INK_GPU.budget) * 1048576, evictions, textures: textures.size } },
+    reload() { for (const p of plates) { unload(p); p.near = false; p.parked = false } peak = 0 },
   }
 
   return {

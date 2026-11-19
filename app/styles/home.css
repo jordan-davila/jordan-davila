@@ -101,7 +101,7 @@
 }
 
 .hero__standfirst {
-  max-width: 11.6em;
+  max-width: calc(11.6em * var(--tw-standfirst-w, 1));
   text-wrap: balance;
 }
 
@@ -257,13 +257,13 @@ html[data-koi='off'] .hero__still {
 }
 
 .work-item__name a {
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
-  transition: background-size 0.5s var(--ease);
+  background: linear-gradient(currentColor, currentColor) no-repeat var(--tw-ul-origin, 0) 100% / 0 var(--tw-link-thick, 1px);
+  transition: background-size calc(0.5s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--ease);
 }
 
 @media (hover: hover) {
   .work-item__name a:hover {
-    background-size: 100% 1px;
+    background-size: 100% var(--tw-link-thick, 1px);
   }
 }
 
@@ -349,7 +349,7 @@ html[data-koi='off'] .hero__still {
   }
 
   .hero__standfirst {
-    max-width: 15.4em;
+    max-width: calc(15.4em * var(--tw-standfirst-w, 1));
   }
 
 
@@ -376,7 +376,7 @@ html[data-koi='off'] .hero__still {
     fill: none;
     stroke: currentColor;
     stroke-width: 1;
-    animation: cue 2.6s var(--ease) infinite;
+    animation: cue calc(2.6s / var(--tw-cue-speed, 1)) var(--ease) infinite;
   }
 
   html[data-koi='off'] .hero__still {
@@ -468,7 +468,7 @@ html[data-koi='off'] .hero__still {
     left: calc(500 * var(--uw));
     top: 0;
     display: flex;
-    gap: calc(64 * var(--uw));
+    gap: calc(64 * var(--uw) * var(--tw-work-gap, 1));
     height: 100%;
     margin: 0;
   }
@@ -521,7 +521,7 @@ html[data-koi='off'] .hero__still {
   }
 
   50% {
-    transform: translateX(0.5rem);
+    transform: translateX(var(--tw-cue-dist, 0.5rem));
   }
 }
 
@@ -595,6 +595,20 @@ html[data-koi='off'] .hero__still {
   height: calc(100% - 300 * var(--uw));
 }
 
+/* While the flood crosses a text box, its glyphs are night-toned left of the ink front and paper-toned right of it. */
+.night [data-tone='mix'] {
+  background-image: linear-gradient(90deg, var(--color-night-paper) calc(var(--night-x, 0px) - 2px), var(--color-ink) calc(var(--night-x, 0px) + 2px));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.night [data-tone='mix'],
+.night [data-tone='mix'] * {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+
 /* Whole text boxes change tone only after the ground is complete. */
 [data-tone='paper'] {
   --fg: var(--color-ink);
@@ -616,7 +630,7 @@ html[data-koi='off'] .hero__still {
   background: var(--fg);
 }
 .night .frame__clip {
-  box-shadow: inset 1px 0 0 rgb(128 128 128 / 0.4), inset -1px 0 0 rgb(128 128 128 / 0.4);
+  box-shadow: inset var(--tw-frame-side, 1px) 0 0 rgb(128 128 128 / 0.4), inset calc(-1 * var(--tw-frame-side, 1px)) 0 0 rgb(128 128 128 / 0.4);
 }
 .night a:focus-visible {
   outline-color: var(--color-vermilion);
@@ -808,8 +822,8 @@ html[data-koi='off'] .hero__still {
   .home-contact .home-contact__sign { display: none; }
   .home-contact .site-footer--column {
     position: absolute;
-    left: calc(var(--footerColumnX) * var(--uw));
-    bottom: calc(var(--footerBottom) * var(--uh));
+    left: calc((var(--footerColumnX) + var(--tw-footer-x, 0)) * var(--uw));
+    bottom: calc((var(--footerBottom) + var(--tw-footer-y, 0)) * var(--uh));
     width: calc(var(--footerColumnW) * var(--uw));
     display: flex;
     flex-direction: column;
@@ -858,10 +872,10 @@ html[data-koi='off'] .hero__still {
 }
 .home-contact__book .book__label {
   font-family: var(--font-display);
-  font-weight: 300;
+  font-weight: var(--tw-display-weight, 300);
   font-size: calc(1rem + 18 * var(--uw));
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  line-height: calc(1.08 * var(--tw-display-leading, 1));
+  letter-spacing: calc(-0.015em + var(--tw-display-tracking, 0em));
   text-transform: none;
 }
 .home-contact__book .book__dot {

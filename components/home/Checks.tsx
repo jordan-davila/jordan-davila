@@ -3,6 +3,7 @@ import { InkPlate } from '@/components/Plate'
 import { KanjiTitle } from '@/components/jp/KanjiTitle'
 import { Label } from '@/components/ui/Label'
 import { checks } from '@/content/record'
+import { KoiPathPoint } from './KoiPathPoint'
 import { KoiSpot } from './KoiSpot'
 import { placement, type Placement } from './placement'
 
@@ -90,6 +91,10 @@ export function Checks() {
       </div>
       <InkPlate plate="stamp-inspected" rotate={5} tone="vermilion" className="home-checks__stamp" />
       <KoiSpot x={776} y={108} phone={[36, 14]} size={26} />
+      <KoiPathPoint x={35} y={150} phone={[40.0, 18.9]} at={0.5} />
+      <KoiPathPoint x={601} y={140} phone={[80.0, 51.9]} at={0.5} />
+      <KoiPathPoint x={1025} y={150} phone={[58.7, 86.7]} at={0.55} />
+      <KoiPathPoint x={1329} y={230} at={0.58} />
     </div>
   )
 }
@@ -98,7 +103,7 @@ export function Checks() {
 export function ChecksArt() {
   return (
     <div className="checks-art" style={placement(map)}>
-      <InkPlate plate="paint-stones" layer="under" reveal="enter" className="checks-art__stones" />
+      <InkPlate plate="paint-stones" layer="over" reveal="enter" backing="shape" className="checks-art__stones" />
       <div className="checks-art__petals" aria-hidden="true">
         {petals.map((petal, i) => (
           <i key={i} className="check-petal" style={placement(petal)} />

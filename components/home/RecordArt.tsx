@@ -2,12 +2,13 @@
 
 import { InkPlate } from '@/components/Plate'
 import { useEffect, useRef } from 'react'
+import { SCROLL_TUNING } from '@/lib/scroll'
 import { SIDEWAYS_QUERY } from '@/lib/sideways'
 import { RECORD } from './Record'
 import { placement } from './placement'
 
 /** Share of the track's movement each layer gives back: the sun and far ridge lag, the near mountain runs ahead. */
-const DEPTH = { sun: 0.3, far: 0.22, near: -0.1 }
+const DEPTH = SCROLL_TUNING
 
 /** The record's three depths: sun and far ridge behind the koi, the near mountain in front of it. */
 export function RecordArt() {
@@ -22,9 +23,9 @@ export function RecordArt() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const sideways = matchMedia(SIDEWAYS_QUERY)
     const layers = [
-      [sun, DEPTH.sun],
-      [far, DEPTH.far],
-      [near, DEPTH.near],
+      [sun, 'sun'],
+      [far, 'far'],
+      [near, 'near'],
     ] as const
     let frame = 0
     const drift = () => {
@@ -33,7 +34,7 @@ export function RecordArt() {
         const moving = sideways.matches && !reduced.matches
         const left = el.parentElement?.getBoundingClientRect().left ?? 0
         for (const [ref, depth] of layers) {
-          if (ref.current) ref.current.style.transform = moving ? `translateX(${-left * depth}px)` : 'none'
+          if (ref.current) ref.current.style.transform = moving ? `translateX(${-left * DEPTH[depth] * SCROLL_TUNING.parallax}px)` : 'none'
         }
       })
     }
@@ -41,6 +42,7 @@ export function RecordArt() {
     sideways.addEventListener('change', drift)
     window.addEventListener('scroll', drift, { passive: true })
     window.addEventListener('resize', drift)
+    window.addEventListener('nijimi:scroll-tuning', drift)
     drift()
     return () => {
       cancelAnimationFrame(frame)
@@ -48,6 +50,7 @@ export function RecordArt() {
       sideways.removeEventListener('change', drift)
       window.removeEventListener('scroll', drift)
       window.removeEventListener('resize', drift)
+      window.removeEventListener('nijimi:scroll-tuning', drift)
     }
   }, [])
 

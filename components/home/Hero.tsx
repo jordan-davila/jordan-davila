@@ -6,11 +6,12 @@ import { KanjiTitle } from '@/components/jp/KanjiTitle'
 import { Inscription } from '@/components/jp/Inscription'
 import { InkPlate } from '@/components/Plate'
 import { person } from '@/content/person'
+import { KoiPathPoint } from './KoiPathPoint'
 import { KoiSpot } from './KoiSpot'
 import { placement } from './placement'
 
 const EMPHASIS = 'motion'
-const HERO = { kanjiRight: -26, kanjiBottom: 150, signX: 780, signY: 262, signCell: 20, nameDrop: 176, sealW: 56, ghostX: 356, ghostY: -160, ghostW: 420, washX: 800, washY: 392, washW: 624, textBottom: 84, cueBottom: 33.5 }
+const HERO = { kanjiRight: -26, kanjiBottom: 112, signX: 780, signY: 262, signCell: 20, nameDrop: 176, sealW: 56, ghostX: 356, ghostY: -160, ghostW: 420, washX: 800, washY: 392, washW: 624, textBottom: 84, cueBottom: 33.5 }
 
 /** The opening inscription, ink ghost and measured brush underline around the original standfirst. */
 export function Hero() {
@@ -50,6 +51,8 @@ export function Hero() {
     <KoiSpot x={480} y={430} phone={[42, 51]} size={38} weight={3} hold heading={-10} />
     <KoiSpot x={506} y={186} phone={[26, 48]} size={38} weight={1} />
     <KoiSpot x={664} y={270} phone={[52, 47]} size={38} weight={2} />
+    <KoiPathPoint x={735} y={388} phone={[70.7, 55.7]} size={38} sizePhone={62} heading={-10} headingPhone={35} />
+    <KoiPathPoint x={1314} y={330} at={0.66} size={32} />
     <Image className="hero__still" src="/art/koi/koi-d-still.webp" alt="" width={814} height={1200} sizes="(min-width: 64rem) 22vw, 40vw" loading="lazy" />
   </div>
 }

@@ -5,10 +5,10 @@ import { useState } from 'react'
 import { InkPlate } from '@/components/Plate'
 import { paintings } from '@/content/paintings'
 
-type Props = { href?: string; label?: string; slug: string; className?: string; backing?: boolean }
+type Props = { href?: string; label?: string; slug: string; className?: string; backing?: boolean | 'shape' }
 
-/** A painting hung like a scroll. A linked frame marks hover and keyboard focus without changing size. */
-export function TallFrame({ href, label, slug, className = '', backing }: Props) {
+/** A painting hung like a scroll: opaque paper behind it, so the koi passes behind it. A linked frame marks hover and focus without changing size. */
+export function TallFrame({ href, label, slug, className = '', backing = true }: Props) {
   const [open, setOpen] = useState(false)
   const contents = <><span className="frame__dot" aria-hidden="true" /><span className="frame__clip"><InkPlate plate={`project-${slug}`} fit="cover" focus={paintings[slug] ?? [0.5, 0.5]} layer="over" reveal="enter" backing={backing} className="frame__painting" /></span></>
   if (!href) return <div className={`frame frame--decorative ${className}`} aria-hidden="true">{contents}</div>

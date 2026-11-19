@@ -29,6 +29,7 @@ ART24 = os.path.join(ROOT, 'archive', 'catalog', 'version-24', 'art')
 ART26 = os.path.join(ROOT, 'catalog', 'version-26', 'art')
 
 PORTRAIT_SOURCE = os.path.join(ART26, 'portrait', 'portrait-b.png')
+HERO_PORTRAIT = os.path.join(ART26, 'portrait', 'hero-portrait-d-paper.png')  # The About hero: ink bust, currents round the shoulders, the lower third bare paper.
 
 PAINTINGS = {
     'paint-cat': ('cat.png', {'sweep': (0.5, -1.0)}),
@@ -37,6 +38,13 @@ PAINTINGS = {
     'paint-ridge-near': (os.path.join(ART26, 'ridge', 'ridge-near-full-a.png'), {'sweep': (1.0, 0.35)}),
     'paint-reeds': ('reeds.png', {'sweep': (0.25, -1.0)}),
     'paint-crane': ('crane.png', {'sweep': (0.15, 1.0)}),
+    'paint-about-far': (os.path.join(ART26, 'pages', 'about-far-plate.png'), {'sweep': (1.0, 0.25)}),
+    'paint-about-near': (os.path.join(ART26, 'pages', 'about-near-plate.png'), {'sweep': (0.25, -1.0)}),
+    'paint-work-far': (os.path.join(ART26, 'pages', 'work-far-plate.png'), {'sweep': (-1.0, 0.1)}),
+    'paint-work-near': (os.path.join(ART26, 'pages', 'work-near-plate.png'), {'sweep': (-0.3, -1.0)}),
+    'paint-audits-far': (os.path.join(ART26, 'pages', 'audits-far-plate.png'), {'sweep': (-1.0, 0.0)}),
+    'paint-audits-near': (os.path.join(ART26, 'pages', 'audits-near-plate.png'), {'sweep': (0.1, 1.0)}),
+    'paint-about-hero': (HERO_PORTRAIT, {'sweep': (0.1, 1.0), 'lean': 0.5}),
 }
 PROJECTS = {
     'zacapa-rum': {'sweep': (1.0, -0.1)},
@@ -114,8 +122,9 @@ def jobs(text):
             continue
         slug = file[:-4]
         how = PROJECTS.get(slug, {'sweep': (1.0, 0.0)})
-        width = 1536 if slug in PROJECTS else 1024
-        out.append((f'project-{slug}', 'painting', 'painting', (os.path.join(ART26, 'projects', file), how, width)))
+        faded = os.path.join(ART26, 'projects', 'plate', file)
+        source = faded if os.path.exists(faded) else os.path.join(ART26, 'projects', file)
+        out.append((f'project-{slug}', 'painting', 'painting', (source, how, 1536)))
     for key, (file, how) in TEXTURES.items():
         out.append((key, 'texture', 'painting', (os.path.join(ART26, 'texture', file), how, None)))
     out.append(('ground-night', 'ground', 'night', ()))

@@ -2,6 +2,7 @@ import { InkPlate } from '@/components/Plate'
 import { KanjiTitle } from '@/components/jp/KanjiTitle'
 import { Label } from '@/components/ui/Label'
 import { chapters } from '@/content/projects'
+import { KoiPathPoint } from './KoiPathPoint'
 import { KoiSpot } from './KoiSpot'
 import { NightFront } from './NightFront'
 import { NightProbe } from './NightProbe'
@@ -58,6 +59,11 @@ export function Night() {
       <KoiSpot x={290} y={808} size={30} weight={2} />
       <KoiSpot x={1150} y={118} phone={[40, 95]} size={30} weight={2} />
       <KoiSpot x={1566} y={772} size={30} weight={1} />
+      <KoiPathPoint x={60} y={760} phone={[80.0, 10.9]} at={0.5} size={28} />
+      <KoiPathPoint x={373} y={800} phone={[51.2, 59.2]} at={0.42} />
+      <KoiPathPoint x={889} y={470} phone={[80.0, 95.3]} at={0.5} />
+      <KoiPathPoint x={1293} y={125} at={0.55} />
+      <KoiPathPoint x={1748} y={125} at={0.58} />
     </div>
   )
 }

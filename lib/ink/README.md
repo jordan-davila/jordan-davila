@@ -154,8 +154,18 @@ everything loaded 891, koi sets off 891, ensō complete 1926, bite and release 2
 
 ## Loading and measuring
 
-- Textures load when a box is within 1.5 viewports and are released beyond 2.6, shared by url, one upload per frame.
-  Ink files longer than 4096 px (2048 on small screens) are downsized on decode.
+- Textures load when a box is on screen or within 0.4 viewports, and ahead of time within 1.5 viewports while the GPU
+  budget has room; they are released beyond 2.6 viewports at once, also during a fling. Shared by url. Ink files longer
+  than 4096 px (2048 on small screens) are downsized on decode.
+- **GPU budget** (`INK_GPU` in `lib/ink/plates.ts`): 160 MB desktop, 80 MB phone, counting every plate texture with
+  its mip levels, media frames, the koi's textures, the wash and night targets and the drawing buffer. Over it, plates
+  off screen give their textures back, least recently seen first (never one on screen). Four decodes at a time and at
+  most 12 MB of uploads a frame, nearest first, so a fling queues work. Characters and the night ground (one ink
+  colour) upload as one channel, inscriptions (grey with a fixed tint) as two; the shader rebuilds the same RGBA
+  (measured: at most 2/255 apart from the RGBA upload). The koi's drawing buffer never exceeds the window by more than
+  a quarter, and the stage skips any frame whose canvas is laid out more than 1.5 times the window.
+- `window.__ink.bytes`: `total`, `plates`, `media`, `koi`, `targets`, `canvas`, `decoded` (CPU, waiting to upload),
+  `peak`, `budget`, `evictions`, `textures`. `__ink.reload()` drops every plate texture so they load again.
 - A box is measured relative to the space. Until it has kept its place through three moves of the space it is
   measured every frame (a plate in a fixed header never proves it and stays followed). After that it is cached and
   re-measured on resize, on a DOM change that adds, removes or re-describes a plate, when its size changes

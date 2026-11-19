@@ -5,7 +5,7 @@ export const paintings: Record<string, [number, number]> = {
   guinness: [0.79, 0.54],
   donjulio: [0.816, 0.719],
   'galaxy-asset-management': [0.707, 0.3],
-  'galaxy-gravity': [0.78, 0.6],
+  'galaxy-gravity': [0.7, 0.3],
   lawt: [0.735, 0.419],
   'site-audits': [0.61, 0.58],
   'alcohol-commerce-ai-assistant': [0.735, 0.576],

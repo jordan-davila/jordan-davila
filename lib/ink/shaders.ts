@@ -37,12 +37,24 @@ uniform vec4 uBloom;   // halo, halo reach, blur while fresh, dry length
 uniform vec4 uGrain;   // noise weights blot, fibre, tooth, and granulation
 uniform vec4 uTone;    // density, vermilion, is the night ground, write coverage only
 uniform vec3 uKind;    // media plate, deckle of the box edge in pixels (0 for none), blur of the arrival map
+uniform float uWetStrength;
+uniform float uInkChanged;
+uniform float uNightChanged;
 uniform float uBack;   // 0 none, 1 the whole box, 2 the painted shape: an opaque ground (paper, or night in the night) under the ink
+uniform float uPack;   // ink texture layout: 0 premultiplied RGBA, 1 alpha only (ink colour uPackInk), 2 alpha and premultiplied grey with a fixed tint
+uniform vec3 uPackInk;
 in vec2 vL;
 in vec2 vP;
 out vec4 frag;
 
 const vec3 WET = vec3(0.40, 0.45, 0.55);
+
+// The plate's ink as premultiplied RGBA, whatever layout it was uploaded in.
+vec4 inkOf(vec4 t) {
+  if (uPack < 0.5) return t;
+  if (uPack < 1.5) return vec4(uPackInk * t.r, t.r);
+  return vec4(t.g + 0.5 / 255.0 * t.r, t.g, t.g + 2.5 / 255.0 * t.r, t.r);
+}
 const vec3 WATER = vec3(0.33, 0.37, 0.45);
 
 // Fibres of the sheet: long curved hairs lying every way, three stretched noises on a slowly bent sheet.
@@ -81,7 +93,7 @@ void main() {
     halo = smoothstep(-uBloom.y, 0.0, age) * (1.0 - inked) * smoothstep(0.0, 0.04, uP);
   }
   // Fresh ink is strongest while the progress moves and keeps a trace at rest.
-  float wetness = fresh * (0.45 + 0.55 * uWet);
+  float wetness = fresh * (0.45 + 0.55 * uWet) * uWetStrength;
 
   vec3 col; float d; float h = 0.0;
   if (media > 0.5) {
@@ -95,14 +107,16 @@ void main() {
     d = inked * (1.0 - wetness * 0.16);
     h = halo * uBloom.x;
   } else {
-    vec4 tex = texture(uInk, suv, fresh * uBloom.z);
+    vec4 tex = inkOf(texture(uInk, suv, fresh * uBloom.z));
     float dens = tex.a;
     col = dens > 0.002 ? tex.rgb / dens : INK;
+    if (uInkChanged > 0.5) col = mix(col, INK, 1.0 - smoothstep(0.05, 0.4, max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))));
+    if (uTone.z > 0.5 && uNightChanged > 0.5) col = NIGHT;
     col = mix(col, VERMILION, uTone.y);
     if (uSoak > 0.0) {
       // Soaking away: the ink spreads into the paper and pales, then goes in blots, the dry end of the stroke first.
       float blots = vnoise(q * 0.021) * 0.6 + vnoise(q * 0.083 + 7.7) * 0.4;
-      dens = mix(dens, textureLod(uInk, suv, 1.0 + uSoak * 4.0).a, min(1.0, uSoak * 1.6));
+      dens = mix(dens, inkOf(textureLod(uInk, suv, 1.0 + uSoak * 4.0)).a, min(1.0, uSoak * 1.6));
       dens *= (1.0 - smoothstep(0.0, 0.4, uSoak * 1.7 - blots * 0.5 - (1.0 - texture(uArrival, suv).r) * 0.3)) * (1.0 - 0.35 * uSoak);
       col = mix(col, WET, uSoak * 0.5);
     }
@@ -113,7 +127,7 @@ void main() {
     d = min(1.0, d * (1.0 + pool * uFront.z));
     col = mix(col, WET, pale * 0.6);
     col = mix(col, col * 0.55, pool * uFront.z * 0.6);
-    if (uBloom.x > 0.0 && halo > 0.0) h = halo * uBloom.x * smoothstep(0.02, 0.5, textureLod(uInk, suv, 4.0).a);
+    if (uBloom.x > 0.0 && halo > 0.0) h = halo * uBloom.x * smoothstep(0.02, 0.5, inkOf(textureLod(uInk, suv, 4.0)).a);
   }
 
   vec3 water = WATER;
@@ -143,7 +157,7 @@ void main() {
   // A backed plate is a sheet of its own: the ground behind it is hidden, paper on paper and night in the night.
   // It arrives with the ink. A shape backing is the painting's own silhouette: its ink blurred and filled.
   float back = uBack > 0.0 ? clip * inked : 0.0;
-  if (uBack > 1.5) back *= smoothstep(0.05, 0.2, textureLod(uInk, suv, 4.5).a);
+  if (uBack > 1.5) back *= smoothstep(0.05, 0.2, inkOf(textureLod(uInk, suv, 4.5)).a);
   if (back > 0.0) {
     vec3 ground = mix(PAPER, NIGHT, uTone.z < 0.5 ? nightAt(vP) : 0.0);
     rgb += ground * back * (1.0 - a);

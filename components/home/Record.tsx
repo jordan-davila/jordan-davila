@@ -3,6 +3,7 @@ import { ArrowLink } from '@/components/ui/ArrowLink'
 import { Label } from '@/components/ui/Label'
 import { person } from '@/content/person'
 import { experience } from '@/content/record'
+import { KoiPathPoint } from './KoiPathPoint'
 import { KoiSpot } from './KoiSpot'
 import { placement, type Placement } from './placement'
 
@@ -72,6 +73,10 @@ export function Record() {
       </ArrowLink>
       <KoiSpot x={1180} y={270} phone={[40, 11]} weight={2} />
       <KoiSpot x={1696} y={196} weight={1} />
+      <KoiPathPoint x={564} y={205} phone={[40.0, 16.7]} at={0.548} size={28} />
+      <KoiPathPoint x={1119} y={290} phone={[80.0, 50.6]} at={0.477} />
+      <KoiPathPoint x={1500} y={168} phone={[61.3, 81.5]} at={0.496} />
+      <KoiPathPoint x={1968} y={200} phone={[54.7, 98.1]} at={0.582} />
     </div>
   )
 }

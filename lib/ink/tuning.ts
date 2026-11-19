@@ -32,6 +32,9 @@ export type KindTuning = {
 /** Stage-wide tuning of the reveal, then one row per kind. */
 export const INK_TUNING = {
   // Enter window: the plate's leading edge travels from here to there, in shares of the viewport along the scroll axis.
+  density: 1, wetStrength: 1, loadSpeed: 1, instant: false, pinEnabled: false, pin: 0.5,
+  ink: '#0e0e0f', paper: '#fafafa', vermilion: '#f73c3c',
+  visible: { kanji: true, inscription: true, stamp: true, painting: true, texture: true, ground: true, bleed: true },
   enterFrom: 0.92,
   enterTo: 0.45,
   // Shortest window kept when a plate near the end of the page cannot reach `enterTo`.
@@ -63,4 +66,14 @@ export const INK_TUNING = {
     ground: { soft: 0.045, ragged: 0.2, pool: 0.5, fresh: 0.22, dry: 0.12, halo: 0.16, haloReach: 0.06, blur: 0, blot: 0.82, fibre: 0.1, tooth: 0.08, grain: 0.12, mapBlur: 2.2, ease: 0.26 },
     bleed: { soft: 0.035, ragged: 0.22, pool: 0.6, fresh: 0.85, dry: 0.26, halo: 0.12, haloReach: 0.08, blur: 0, blot: 0.74, fibre: 0.14, tooth: 0.12, grain: 0.3, mapBlur: 2.2, ease: 0.16 },
   } satisfies Record<InkKind, KindTuning>,
+}
+
+const colors = new Map<string, [number, number, number]>()
+
+/** Decode changed colours while preserving the original shader's exact default constants. */
+export function inkColor(value: string, original: string, baseline: [number, number, number]): [number, number, number] {
+  if (value.toLowerCase() === original) return baseline
+  let color = colors.get(value)
+  if (!color) { const n = parseInt(value.slice(1, 7), 16); color = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; colors.set(value, color) }
+  return color
 }
