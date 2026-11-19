@@ -1,3 +1,5 @@
+import { PagePathPoint, PathSpots } from '@/components/page/PagePathPoint'
+import { KOI_PATHS } from '@/components/page/paths'
 import { PageArt } from '@/components/page/PageArt'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import { checks } from '@/content/record'
@@ -19,6 +21,9 @@ export function Checks() {
         ))}
       </ul>
       <PageArt name="stones" className="service-art" />
+      <PagePathPoint x={87} y={34} at={0.5} size={22} />
+      <PagePathPoint x={86} y={75} at={0.5} />
+      <PathSpots spots={KOI_PATHS.audits.checks} />
       <div className="section-anchor section-anchor--left" data-koi-anchor="" data-koi-size="26" aria-hidden="true" />
     </section>
   )

@@ -1,3 +1,5 @@
+import { PagePathPoint, PathSpots } from '@/components/page/PagePathPoint'
+import { KOI_PATHS } from '@/components/page/paths'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import Link from 'next/link'
 import { CircleArrow } from '@/components/ui/CircleArrow'
@@ -29,6 +31,8 @@ export function Proof() {
           </Link>
         </li>
       </ul>
+      <PagePathPoint x={88} y={50} at={0.5} />
+      <PathSpots spots={KOI_PATHS.audits.proof} />
     </section>
   )
 }

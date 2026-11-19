@@ -1,3 +1,5 @@
+import { PathSpots } from '@/components/page/PagePathPoint'
+import { KOI_PATHS } from '@/components/page/paths'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import { PageArt } from '@/components/page/PageArt'
 import { PageSection as Section } from '@/components/page/PageSection'
@@ -15,6 +17,7 @@ export function Highlights() {
         ))}
       </ul>
     </Section>
+    <PathSpots spots={KOI_PATHS.about.highlights} />
     <div className="section-anchor section-anchor--left" data-koi-anchor="" data-koi-size="26" aria-hidden="true" />
     </div>
   )

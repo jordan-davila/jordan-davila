@@ -1,10 +1,12 @@
+import { PathSpots } from '@/components/page/PagePathPoint'
+import { KOI_PATHS } from '@/components/page/paths'
 import { PageSection as Section } from '@/components/page/PageSection'
 import { education } from '@/content/record'
 
 /** The recorded school, location, qualification and dates. */
 export function Education() {
   return (
-    <Section id="education" title="Education">
+    <Section id="education" title="Education" koi={<PathSpots spots={KOI_PATHS.about.education} />}>
       <ul className="rows">
         {education.map((entry) => (
           <li key={entry.school} className="rows__item" data-koi-avoid="">

@@ -1,21 +1,22 @@
-import { PageHead } from '@/components/page/PageHead'
+import { PathSpots } from '@/components/page/PagePathPoint'
+import { KOI_PATHS } from '@/components/page/paths'
 import { Inscription } from '@/components/jp/Inscription'
-import { InkPlate } from '@/components/Plate'
 import { person } from '@/content/person'
+import { PortraitHero } from './PortraitHero'
 
-/** The page title and the biographical paragraphs. */
+/** The portrait opening with the bio's first paragraph, then the rest of the biography. */
 export function Bio() {
   return (
     <>
-      <PageHead heading="About" title="about" />
+      <PortraitHero />
       <div className="about-bio grid-12">
-      <div className="about-bio__text t-lead" data-page-reveal="" data-koi-avoid="">
-        {person.bio.map((paragraph) => (
-          <p key={paragraph} data-koi-avoid="">{paragraph}</p>
-        ))}
-      </div>
-        <InkPlate plate="paint-portrait" className="about-bio__portrait" layer="under" reveal="enter" alt="Ink portrait of Jordan Davila" />
+        <div className="about-bio__text t-lead" data-page-reveal="" data-koi-avoid="">
+          {person.bio.slice(1).map((paragraph) => (
+            <p key={paragraph} data-koi-avoid="">{paragraph}</p>
+          ))}
+        </div>
         <Inscription className="about-bio__ja" plate="long-bio2" cell={21} />
+        <PathSpots spots={KOI_PATHS.about.bio} />
       </div>
     </>
   )

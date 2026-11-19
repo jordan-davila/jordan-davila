@@ -1,8 +1,8 @@
 /* Inner pages: tuning values live on the page and on each named composition. */
 main > article.inner-page:not(.home) {
-  --page-band: calc(100 * var(--uw));
+  --page-band: calc(100 * var(--uw) * var(--tw-page-band, 1));
   --page-row: calc(28 * var(--uw));
-  --head-height: 86svh;
+  --head-height: calc(86svh * var(--tw-head-h, 1));
   --head-title-bottom: 14svh;
   --copy-start: 5;
   --copy-end: 13;
@@ -26,9 +26,9 @@ main > article.inner-page:not(.home) > * + section { margin-top: 0; }
 .inner-page :is(.wall__text, .closing__body, .page-hero__lead) > * + * { margin-top: calc(22 * var(--uw)); }
 .inner-page :is(.wall__text, .statement__body, .panels__body) { max-width: 62ch; }
 .inner-page .wall__label { display: flex; flex-direction: column; align-items: flex-start; gap: calc(18 * var(--uw)); }
-.inner-page .lead { font-family: var(--font-display); font-size: var(--t-lead); line-height: 1.2; }
+.inner-page .lead { font-family: var(--font-display); font-size: var(--t-lead); line-height: calc(1.2 * var(--tw-display-leading, 1)); }
 .inner-page .band-number { display: block; margin-bottom: calc(20 * var(--uw)); }
-.inner-page .section-title { font: 500 var(--t-label)/1.35 var(--font-text); letter-spacing: .16em; text-transform: uppercase; }
+.inner-page .section-title { font: var(--tw-label-weight, 500) var(--t-label)/1.35 var(--tw-label-font, var(--font-text)); letter-spacing: var(--tw-label-tracking, .16em); text-transform: uppercase; }
 .inner-page .section-anchor--left { left: 50%; top: 100%; }
 .inner-page .section-anchor--right { left: 50%; top: 100%; }
 
@@ -96,7 +96,7 @@ main > article.inner-page:not(.home) .chip[aria-pressed='true'] { background: tr
 .inner-page .project-resources section > * + * { margin-top: calc(14 * var(--uw)); }
 .inner-page .project-resources .stack, .inner-page .project-resources .out-links { display: grid; gap: calc(14 * var(--uw)); }
 .inner-page .project__copy .wall { display: block; padding: 0 0 calc(64 * var(--uw)); }
-.inner-page .project__copy .wall__label { font-family: var(--font-display); font-size: var(--t-name); font-weight: 300; letter-spacing: -.015em; text-transform: none; line-height: 1.08; margin-bottom: calc(24 * var(--uw)); }
+.inner-page .project__copy .wall__label { font-family: var(--font-display); font-size: var(--t-name); font-weight: var(--tw-display-weight, 300); letter-spacing: calc(-.015em + var(--tw-display-tracking, 0em)); text-transform: none; line-height: calc(1.08 * var(--tw-display-leading, 1)); margin-bottom: calc(24 * var(--uw)); }
 .inner-page .project__copy .wall__text { max-width: 62ch; }
 .inner-page .dash-list { padding-left: 1.2em; }
 .inner-page .dash-list li + li { margin-top: 1em; }
@@ -127,7 +127,7 @@ main > article.inner-page:not(.home) .chip[aria-pressed='true'] { background: tr
 .inner-page .about-ridges .page-art { bottom: 0; width: 100%; max-height: calc(250 * var(--uw)); object-fit: contain; }
 .inner-page .about-ridges .page-art:first-child { bottom: calc(30 * var(--uw)); }
 .inner-page .rows__item { display: grid; gap: calc(14 * var(--uw)); padding-block: var(--page-row); border-top: 1px solid var(--rule); }
-.inner-page .rows__title { font-size: var(--t-name); line-height: 1.08; font-family: var(--font-display); font-weight: 300; }
+.inner-page .rows__title { font-size: var(--t-name); line-height: calc(1.08 * var(--tw-display-leading, 1)); font-family: var(--font-display); font-weight: var(--tw-display-weight, 300); }
 .inner-page .rows__meta { grid-row: 1; }
 .inner-page .pairs { display: grid; gap: calc(40 * var(--uw)); }
 .pairs__row dd { margin-top: calc(16 * var(--uw)); }
@@ -170,7 +170,7 @@ main > article.inner-page:not(.home) .chip[aria-pressed='true'] { background: tr
 .inner-page .missing-anchor { left: 50%; top: 70%; }
 
 @media (width >= 64rem) and (height >= 36rem) {
-  main > article.inner-page:not(.home) { --page-band: calc(120 * var(--uw)); --page-row: calc(32 * var(--uw)); }
+  main > article.inner-page:not(.home) { --page-band: calc(120 * var(--uw) * var(--tw-page-band, 1)); --page-row: calc(32 * var(--uw)); }
   .inner-page .grid-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .inner-page .page-opening { display: grid; min-height: var(--head-height); padding-top: 24svh; padding-bottom: var(--head-title-bottom); align-content: space-between; row-gap: 26svh; }
   .page-opening__label { grid-column: 1 / 5; max-width: none; }
@@ -326,6 +326,7 @@ html[data-ink='on'] .bleed-media:has([data-ink-plate]) > .bleed-media__source { 
 .about-bio { --portrait-height: 46vh; --portrait-width: 100%; --portrait-gap: 32px; position: relative; }
 .about-bio__portrait { width: var(--portrait-width); height: var(--portrait-height); justify-self: center; }
 .about-bio__ja { margin-top: var(--portrait-gap); }
+.inner-page .about-bio__plate { width: 100%; height: 100%; }
 
 /* Facts, recordings and numbered story bands use the same reading order at both widths. */
 .project-facts { --facts-space: 64px; padding-block: var(--facts-space); }
@@ -359,7 +360,7 @@ html[data-ink='on'] .bleed-media:has([data-ink-plate]) > .bleed-media__source { 
 @media (width >= 64rem) and (height >= 36rem) {
   .inner-page .page-opening {
     --opening-title: 96px; --opening-sentence: 56px; --opening-copy-width: 64%;
-    --opening-top: 0px; --opening-bottom: 100px; --opening-kanji-top: 9svh;
+    --opening-top: 0px; --opening-bottom: 100px; --opening-kanji-top: max(150px, calc(182 * var(--uw)));
     --opening-koi-x: 40%; --opening-koi-y: 42%; --opening-gap: 14px; --opening-seal: 46px;
     justify-content: flex-end; height: var(--opening-height); min-height: var(--opening-height);
   }
@@ -388,7 +389,7 @@ html[data-ink='on'] .bleed-media:has([data-ink-plate]) > .bleed-media__source { 
   .inner-page .next__text { grid-column: 1 / 7; }
   .about-bio__text { grid-column: 1 / 8; grid-row: 1; }
   .about-bio__portrait { grid-column: 9 / 13; grid-row: 1; }
-  .about-bio__ja { grid-column: 9 / 13; grid-row: 2; }
+  .about-bio__ja { grid-column: 9 / 13; grid-row: 1; }
   .inner-page .work-list { grid-column: 1 / 7; }
   .work-row__link { --work-row-gap: 16px; grid-template-columns: 26px minmax(0, 1fr) 100px; gap: var(--work-row-gap); }
   .work-row__label { grid-column: 2 / 4; grid-row: 2; display: block; }
@@ -416,10 +417,10 @@ html[data-ink='on'] .bleed-media:has([data-ink-plate]) > .bleed-media__source { 
 .inner-page.project .page-opening__lead p { font: inherit; }
 .inner-page.project .page-opening :is(.label, .page-opening__label) { font-size: var(--project-label-size); }
 .inner-page.project .project__copy .wall { padding-block: var(--project-band-space) 0; border-top: 0; }
-.inner-page.project .project__copy .wall__label { font-family: var(--font-display); font-size: var(--project-band-heading); font-weight: 300; line-height: 1.08; letter-spacing: -.015em; text-transform: none; }
+.inner-page.project .project__copy .wall__label { font-family: var(--font-display); font-size: var(--project-band-heading); font-weight: var(--tw-display-weight, 300); line-height: calc(1.08 * var(--tw-display-leading, 1)); letter-spacing: calc(-.015em + var(--tw-display-tracking, 0em)); text-transform: none; }
 .inner-page.project .project__copy .wall__label .kanji-number { width: var(--project-band-numeral); }
 .inner-page.project .project__copy .wall__text { max-width: var(--project-lead-measure); }
-.inner-page.project .project__copy .wall__text > p { font-family: var(--font-display); font-size: var(--project-lead-size); font-weight: 300; line-height: var(--project-lead-line); color: var(--fg); max-width: var(--project-lead-measure); }
+.inner-page.project .project__copy .wall__text > p { font-family: var(--font-display); font-size: var(--project-lead-size); font-weight: var(--tw-display-weight, 300); line-height: var(--project-lead-line); color: var(--fg); max-width: var(--project-lead-measure); }
 .inner-page.project .project-ruled { --ruled-padding: var(--project-row-padding); }
 .inner-page.project .project-ruled :is(li, p) { font-family: var(--font-text); font-size: var(--project-row-size); line-height: var(--project-row-line); color: var(--fg); }
 .inner-page.project .project__copy .wall:has(#result) .wall__text > p { font-size: var(--project-result-size); line-height: 1.12; max-width: var(--project-result-measure); }
@@ -446,3 +447,197 @@ html[data-ink='on'] .bleed-media:has([data-ink-plate]) > .bleed-media__source { 
   .inner-page .page-opening__inscription { display: flex; flex-direction: row-reverse; align-items: flex-start; }
   .inner-page .page-opening__signature { --signature-gap: 14px; display: flex; flex-direction: column; align-items: center; gap: var(--signature-gap); }
 }
+
+/* Painted openings (About, Work, Audits): a full-screen painting in three depths, its inscription in the sky, the title on the mist.
+   Places on the painting are given in sheet coordinates (0..1 of 1536 by 1024) and mapped through the plate's cover crop. */
+.inner-page .painted {
+  --art-top: calc(58 * var(--uw));
+  --art-h: 60svh;
+  --title-size: calc(64 * var(--uw));
+  --sun-size: calc(30 * var(--uw));
+  --glyph-w: calc(58 * var(--uw));
+  --text-w: 66%;
+  position: relative;
+  display: block;
+  padding: calc(var(--art-top) + var(--art-h) - 5svh) var(--gutter) calc(46 * var(--uw));
+}
+.painted__art {
+  --iw: max(100cqw, 150cqh);
+  --ih: calc(var(--iw) / 1.5);
+  position: absolute;
+  left: 0;
+  top: var(--art-top);
+  width: 100%;
+  height: var(--art-h);
+  container-type: size;
+  pointer-events: none;
+}
+.painted__layer { position: absolute; inset: 0; }
+.inner-page .painted__plate { position: absolute; inset: 0; width: 100%; height: 100%; }
+.painted__sun {
+  position: absolute;
+  left: calc((100cqw - var(--iw)) * var(--fx) + var(--sun-pu) * var(--iw));
+  top: calc((100cqh - var(--ih)) * var(--fy) + var(--sun-pv) * var(--ih));
+  width: var(--sun-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-vermilion);
+  translate: -50% -50%;
+  transition: opacity 0.6s ease;
+}
+.painted__art:has(.painted__layer--far [data-ink-state='blank']) .painted__sun { opacity: 0; }
+.inner-page .painted__point {
+  position: absolute;
+  display: none;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  left: calc((100cqw - var(--iw)) * var(--fx) + var(--pu) * var(--iw));
+  top: calc((100cqh - var(--ih)) * var(--fy) + var(--pv) * var(--ih));
+}
+.inner-page .painted__point[data-phone] { display: block; }
+.painted__inscription {
+  position: absolute;
+  right: var(--gutter);
+  top: calc(var(--art-top) + var(--art-h) - 3svh);
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: calc(8 * var(--uw));
+  pointer-events: none;
+}
+.inner-page .painted__glyphs { width: var(--glyph-w); }
+.inner-page .painted__caption { --cell-fit: 12; margin-top: calc(var(--glyph-w) * 0.3); }
+.inner-page .painted__text { position: relative; z-index: 2; width: var(--text-w); }
+.inner-page .painted__label { display: flex; align-items: center; gap: .8rem; }
+.inner-page .painted__title { margin-top: calc(14 * var(--uw)); font-size: var(--title-size); line-height: 1.02; text-wrap: balance; }
+.inner-page .painted__lead, .inner-page .painted .page-hero__lead { margin-top: calc(18 * var(--uw)); }
+.inner-page .painted .page-hero__lead > * + * { margin-top: calc(18 * var(--uw)); }
+.inner-page .painted__count { margin-top: calc(16 * var(--uw)); }
+.inner-page .painted__cue { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: calc(40 * var(--uw)); }
+.painted__cue svg { height: 28px; fill: none; stroke: currentColor; stroke-width: 1; }
+.inner-page .painted--about { --glyph-w: calc(50 * var(--uw)); }
+.inner-page .painted--audits { --title-size: calc(31 * var(--uw)); --text-w: 74%; --art-h: 52svh; }
+.inner-page .painted--audits .page-hero__lead { font-size: calc(17 * var(--uw)); }
+.inner-page .painted--audits .t-lead { font-size: inherit; }
+
+@media (width >= 64rem) and (height >= 36rem) {
+  .inner-page .painted {
+    --art-top: calc(60 * var(--uw));
+    --title-size: calc(120 * var(--uw));
+    --sun-size: calc(54 * var(--uw));
+    --glyph-w: calc(132 * var(--uw));
+    --text-bottom: calc(86 * var(--uh));
+    --text-w: calc(760 * var(--uw));
+    height: 100svh;
+    min-height: calc(560 * var(--uw));
+    padding: 0;
+  }
+  .painted__art { height: auto; aspect-ratio: 3 / 2; min-height: calc(100svh - var(--art-top) + 6svh); }
+  .painted__sun {
+    left: calc((100cqw - var(--iw)) * var(--fx) + var(--sun-u) * var(--iw));
+    top: calc((100cqh - var(--ih)) * var(--fy) + var(--sun-v) * var(--ih));
+  }
+  .inner-page .painted__point {
+    display: block;
+    left: calc((100cqw - var(--iw)) * var(--fx) + var(--u) * var(--iw));
+    top: calc((100cqh - var(--ih)) * var(--fy) + var(--v) * var(--ih));
+  }
+  .painted__inscription { left: var(--gutter); right: auto; top: calc(118 * var(--uh)); }
+  .inner-page .painted__caption { --cell-fit: 16; }
+  .inner-page .painted__text { position: absolute; left: var(--gutter); bottom: var(--text-bottom); }
+  .inner-page .painted__cue { position: absolute; left: 50%; bottom: calc(22 * var(--uh)); margin: 0; translate: -50% 0; }
+  .inner-page .painted--about { --glyph-w: calc(92 * var(--uw)); }
+  .inner-page .painted--work { --art-top: calc(92 * var(--uw)); }
+  .inner-page .painted--audits { --art-top: calc(30 * var(--uw)); --title-size: calc(54 * var(--uw)); --glyph-w: calc(116 * var(--uw)); --text-w: calc(820 * var(--uw)); --text-bottom: calc(70 * var(--uh)); }
+  .inner-page .painted--audits .page-hero__lead { font-size: calc(22 * var(--uw)); max-width: 62ch; }
+}
+@media (prefers-reduced-motion: reduce) { .painted__layer { transform: none !important; } }
+.inner-page .panels > div.page-path, .inner-page .page-path { grid-area: auto; }
+.inner-page .page-path { position: absolute; display: none; width: 1px; height: 1px; pointer-events: none; left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); }
+.inner-page .page-path[data-phone] { display: block; }
+@media (width >= 64rem) and (height >= 36rem) {
+  .inner-page .page-path, .inner-page .page-path[data-phone] { display: none; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
+  .inner-page .page-path[data-desktop] { display: block; }
+}
+
+/* About: the portrait opening. His head is about 45% of the first screen, centred over the koi; the bio's first paragraph sits large and centred on the paper below. */
+.inner-page .painted--portrait {
+  --portrait-h: calc(655 * var(--uw));
+  --portrait-top: calc(60 * var(--uw));
+  --portrait-room: calc(52 * var(--uw));
+  --statement-size: calc(19 * var(--uw));
+  --sun-size: calc(26 * var(--uw));
+  padding: calc(var(--portrait-top) + 0.74 * var(--portrait-h) + var(--portrait-room)) var(--gutter) calc(40 * var(--uw));
+}
+.painted--portrait .painted__art { top: 0; height: calc(var(--portrait-top) + 0.74 * var(--portrait-h) + var(--portrait-room)); overflow: clip; }
+.painted--portrait .painted__layer--far { opacity: 0.85; }
+.inner-page .painted--portrait .painted__portrait { inset: auto; left: 50%; top: var(--portrait-top); width: calc(var(--portrait-h) * 2 / 3); height: var(--portrait-h); translate: -50% 0; }
+.inner-page .painted--portrait .painted__rest { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); }
+.inner-page .painted--portrait { display: flex; flex-direction: column; align-items: center; }
+.inner-page .painted--portrait .painted__inscription { position: relative; inset: auto; order: 2; margin-top: calc(36 * var(--uw)); }
+.inner-page .painted--portrait .painted__glyphs { width: calc(34 * var(--uw)); }
+.inner-page .painted__statement { width: 100%; text-align: center; }
+.inner-page .painted__heading { justify-content: center; font: inherit; }
+.inner-page .painted__description { margin: calc(16 * var(--uw)) auto 0; max-width: 34em; font-family: var(--font-display); font-size: var(--statement-size); font-weight: var(--tw-display-weight, 300); line-height: 1.3; letter-spacing: -0.005em; text-wrap: balance; color: var(--fg); }
+.inner-page .painted--portrait .painted__cue { display: none; }
+.inner-page .painted--portrait .painted__text { width: auto; padding-right: calc(30 * var(--uw)); }
+
+/* Project openings: the project's own painting full screen, the number in the sky at the left, the record on the paper below the subject. */
+.inner-page .painted--project { --glyph-w: calc(36 * var(--uw)); --text-w: calc(100% - 60 * var(--uw)); }
+.inner-page .painted__number { width: var(--glyph-w); }
+.inner-page .painted--project .painted__title { font-size: calc(46 * var(--uw)); }
+.inner-page .painted--project.painted--long .painted__title { font-size: calc(36 * var(--uw)); }
+.inner-page .painted--project .painted__lead { font-size: calc(20 * var(--uw)); line-height: 1.25; max-width: 30em; }
+.inner-page .painted--project .project-head__label { margin-top: calc(14 * var(--uw)); }
+.inner-page .painted--project .painted__count { margin-top: calc(12 * var(--uw)); }
+
+@media (width >= 64rem) and (height >= 36rem) {
+  .inner-page .painted--portrait {
+    --portrait-h: calc(960 * var(--uh));
+    --portrait-top: calc(-2 * var(--uh));
+    --statement-size: min(calc(31 * var(--uw)), calc(33 * var(--uh)));
+    --sun-size: calc(52 * var(--uh));
+    padding: 0;
+  }
+  .painted--portrait .painted__art { height: 100%; min-height: 0; aspect-ratio: auto; }
+  .inner-page .painted--portrait .painted__rest { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
+  .inner-page .painted--portrait { display: block; }
+  .inner-page .painted--portrait .painted__inscription { position: absolute; left: var(--gutter); top: calc(118 * var(--uh)); margin: 0; }
+  .inner-page .painted--portrait .painted__glyphs { width: calc(86 * var(--uw)); }
+  .inner-page .painted--portrait .painted__text { left: 50%; bottom: calc(26 * var(--uh)); width: calc(1240 * var(--uw)); padding: 0; translate: -50% 0; }
+  .inner-page .painted__description { margin-top: calc(14 * var(--uh)); max-width: none; }
+
+  .inner-page .painted--project { --art-top: 0px; --glyph-w: calc(88 * var(--uw)); --text-w: calc(560 * var(--uw)); --text-bottom: calc(72 * var(--uh)); }
+  .inner-page .painted--project .painted__art { min-height: 100svh; translate: calc(var(--art-dx, 0) * 1vw) calc(var(--art-dy, 0) * 1svh); }
+  .inner-page .painted--project .painted__layer--near .painted__plate { scale: var(--art-zoom, 1); transform-origin: var(--art-origin, 100% 50%); }
+  .inner-page .painted--project .painted__number:is([data-ink-plate^='num-1'], [data-ink-plate^='num-2']):not([data-ink-plate='num-1'], [data-ink-plate='num-2']) { width: calc(72 * var(--uw)); }
+  .inner-page .painted--project .painted__title { font-size: calc(92 * var(--uw)); }
+  .inner-page .painted--project.painted--long .painted__title { font-size: calc(64 * var(--uw)); }
+  .inner-page .painted--project .painted__lead { font-size: calc(24 * var(--uw)); }
+  .inner-page .painted--project.painted--right .painted__text { left: auto; right: var(--gutter); }
+}
+
+/* Galaxy projects are night pages: a flood poured down the first screen on load, the ground under everything after it, white type. */
+.night-page { position: absolute; inset: 0; pointer-events: none; }
+.inner-page .night-page__flood { position: absolute; left: 0; top: -40svh; width: 100%; height: 200svh; }
+.night-page__body { position: absolute; left: 0; top: 100svh; width: 100%; }
+.inner-page .night-page__ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+.inner-page .night-page__stars { position: absolute; left: 0; top: 0; width: 100%; height: 100svh; }
+.night-page__tone { position: absolute; inset: 0; }
+.project--night:has(.night-page__flood:is([data-ink-state='blank'], [data-ink-state='wet'])) .night-page__tone { display: none; }
+.project--night .painted :is(.painted__text, .painted__cue, .painted__inscription) { transition: opacity 0.6s ease; }
+.project--night:has(.night-page__flood:is([data-ink-state='blank'], [data-ink-state='wet'])) .painted :is(.painted__text, .painted__cue) { opacity: 0; }
+.project--night .painted__art { z-index: 2; }
+html[data-ink='off'] body:has(.project--night),
+html[data-ink='off'] .project--night { background: var(--color-night); }
+@media (scripting: none) { body:has(.project--night) { background: var(--color-night); } }
+body:has(.project--night) .site-footer {
+  --fg: var(--color-night-paper);
+  --ground: var(--color-night);
+  --fg-soft: var(--color-night-stone);
+  --rule: var(--color-night-hair);
+  color: var(--fg);
+}
+html[data-ink='off'] body:has(.project--night) .site-footer .ink-plate__img { filter: invert(1); }
+html[data-ink='off'] .project--night .painted__layer--far .ink-plate__img { opacity: 0.4; }

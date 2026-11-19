@@ -1,3 +1,5 @@
+import { PagePathPoint, PathSpots } from '@/components/page/PagePathPoint'
+import { KOI_PATHS } from '@/components/page/paths'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import Link from 'next/link'
 
@@ -17,6 +19,8 @@ export function Audience() {
         </li>
         <li data-koi-avoid="">Other regulated businesses</li>
       </ul>
+      <PagePathPoint x={88} y={50} at={0.5} />
+      <PathSpots spots={KOI_PATHS.audits.audience} />
     </section>
   )
 }

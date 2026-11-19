@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { InkPlate } from '@/components/Plate'
+import { PagePathPoint } from '@/components/page/PagePathPoint'
 import { TallFrame } from '@/components/frame/TallFrame'
 import { paintings } from '@/content/paintings'
 import { useState } from 'react'
@@ -51,6 +52,9 @@ export function WorkIndex({ rows, clientFilters, tagFilters, tagLabels }: Props)
           {preview ? <TallFrame href={`/work/${preview.slug}`} label={preview.name} slug={preview.slug} className="work-preview__frame" key={preview.slug} /> : null}
           <div className="work-preview__rest" data-koi-anchor="" data-koi-size="22" aria-hidden="true" />
         </aside>
+        <PagePathPoint x={67.4} y={3.5} phone={[70, 3]} at={0.5} atPhone={0.5} size={20} sizePhone={25} />
+        <PagePathPoint x={55} y={12.7} at={0.5} />
+        {[23, 38, 53, 68, 83, 96].map((y, i) => <PagePathPoint key={y} x={i % 2 ? 55 : 53.3} y={y} phone={[i % 2 ? 30 : 70, y]} at={0.5} atPhone={0.5} />)}
         {shown.length === 0 ? <p className="label stone work-empty" data-koi-avoid="">No projects match both filters.</p> : null}
       </div>
     </>

@@ -1,3 +1,5 @@
+import { PathSpots } from '@/components/page/PagePathPoint'
+import { KOI_PATHS } from '@/components/page/paths'
 import { PageArt } from '@/components/page/PageArt'
 import { PageSection as Section } from '@/components/page/PageSection'
 import { experience } from '@/content/record'
@@ -21,6 +23,7 @@ export function Experience() {
         ))}
       </ol>
     </Section>
+    <PathSpots spots={KOI_PATHS.about.experience} />
     <div className="section-anchor section-anchor--right" data-koi-anchor="" data-koi-size="26" aria-hidden="true" />
     </div>
   )

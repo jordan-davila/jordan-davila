@@ -1,3 +1,5 @@
+import { PagePathPoint, PathSpots } from '@/components/page/PagePathPoint'
+import { KOI_PATHS } from '@/components/page/paths'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
 /** Original audits process copy, as numbered steps on a hairline. */
 export function Process() {
@@ -13,6 +15,8 @@ export function Process() {
         <li data-koi-avoid=""><KanjiNumber className="step-number" value={4} />A rescan with a written record</li>
         <li data-koi-avoid=""><KanjiNumber className="step-number" value={5} />Optional monthly monitoring</li>
       </ol>
+      <PagePathPoint x={86} y={55} at={0.5} />
+      <PathSpots spots={KOI_PATHS.audits.process} />
     </section>
   )
 }

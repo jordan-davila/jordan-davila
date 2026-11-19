@@ -8,6 +8,8 @@ import { notFound } from 'next/navigation'
 import { CaseStudy } from '@/components/work/CaseStudy'
 import { Entry } from '@/components/work/Entry'
 import { NextProject } from '@/components/work/NextProject'
+import { NightGround } from '@/components/work/NightGround'
+import { NIGHT_PROJECTS } from '@/components/page/paintings'
 import { ProjectHeader } from '@/components/work/ProjectHeader'
 import { ProjectMedia } from '@/components/work/ProjectMedia'
 import { ProjectResources } from '@/components/work/ProjectResources'
@@ -46,8 +48,10 @@ export default async function ProjectPage({ params }: Props) {
       : []),
     ...project.gallery.map((g) => ({ kind: 'image' as const, src: g.src, w: g.w, h: g.h, alt: g.alt })),
   ]
+  const night = NIGHT_PROJECTS.includes(project.slug)
   return (
-    <article data-tier={project.tier} className="page inner-page project">
+    <article data-tier={project.tier} className={`page inner-page project${night ? ' project--night ink-on-night' : ''}`} data-tone={night ? 'night' : undefined}>
+      {night ? <NightGround /> : null}
       <ProjectHeader project={project} total={projects.length} />
       <div className="project-facts grid-12"><ProjectResources project={project} note={project.category === 'diageo' ? diageoNote : null} /></div>
       <section className="project-live" aria-label="Project links and recording">

@@ -1,11 +1,11 @@
-import { PageHead } from '@/components/page/PageHead'
+import { PaintedHead } from '@/components/page/PaintedHead'
 import { BookButton } from '@/components/ui/BookButton'
 import { person } from '@/content/person'
 
 /** Original audits introduction copy, with the booking dot as the first action. */
 export function Introduction() {
   return (
-    <PageHead heading="Find what your website leaks, blocks or misses, before someone else does." label="Website audits" title="audits" caption="auditsFull">
+    <PaintedHead page="audits" heading="Find what your website leaks, blocks or misses, before someone else does." label="Website audits" title="audits" caption="auditsFull">
       <div className="page-hero__lead">
         <p className="t-lead" data-koi-avoid="">
           I build websites for Diageo&apos;s brands under their legal, accessibility and
@@ -18,6 +18,6 @@ export function Introduction() {
           </a>
         </div>
       </div>
-    </PageHead>
+    </PaintedHead>
   )
 }
