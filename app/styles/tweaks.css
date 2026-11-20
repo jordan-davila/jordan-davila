@@ -86,7 +86,7 @@
 }
 
 /* Fraunces' own axes, read from controls in the Type section while it is the display face. */
-html[data-tw-display='fraunces'] :is(h1, h2, h3, .t-lead, .t-name, .t-standfirst, .t-title, .menu__en, .lead, .rows__title, .home-contact__book .book__label, .inner-page .project__copy .wall__label, .inner-page.project .project__copy .wall__text > p) {
+html[data-tw-display='fraunces'] :is(h1, h2, h3, .t-lead, .t-name, .t-standfirst, .menu__en, .home-contact__book .book__label, .body-a :is(.a-title, .a-hero__sentence, .a-hero__lead, .a-statement, .a-lines, .a-entry__name, .a-project__name, .a-out .arrow-link__label, .a-cta)) {
   font-variation-settings: var(--tw-fr-opsz,) "SOFT" var(--tw-fr-soft, 0), "WONK" var(--tw-fr-wonk, 0);
 }
 

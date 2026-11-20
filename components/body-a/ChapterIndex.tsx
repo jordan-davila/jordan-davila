@@ -38,7 +38,15 @@ export function ChapterIndex({ items }: { items: { id: string; title: string }[]
         setOn(!!bounds && bounds.top < box.top - 24 && bounds.bottom > box.bottom + 24 && !covered)
       }
       const queue = () => { if (!frame) frame = requestAnimationFrame(read) }
-      const observer = new ResizeObserver(queue)
+      // The guide line breaks where full-width media crosses it, since the media is painted under the DOM.
+      const part = () => {
+        if (!body) return
+        const top = body.getBoundingClientRect().top
+        const x = parseFloat(getComputedStyle(body, '::before').left)
+        const gaps = bleeds.map((bleed) => (bleed.querySelector('.bleed-media') ?? bleed).getBoundingClientRect()).filter((r) => r.height && r.left < x && r.right > x).map((r) => [Math.round(r.top - top - 16), Math.round(r.bottom - top + 16)])
+        body.style.setProperty('--a-guide-mask', gaps.length ? `linear-gradient(to bottom, ${gaps.map(([a, b]) => `#000 ${a}px, transparent ${a}px ${b}px, #000 ${b}px`).join(', ')})` : 'none')
+      }
+      const observer = new ResizeObserver(() => { part(); queue() })
       observer.observe(page)
       if (body) observer.observe(body)
       for (const chapter of page.querySelectorAll<HTMLElement>('[data-a-chapter], [data-a-bleed]')) observer.observe(chapter)
@@ -50,6 +58,7 @@ export function ChapterIndex({ items }: { items: { id: string; title: string }[]
         observer.disconnect()
         window.removeEventListener('scroll', queue)
         window.removeEventListener('resize', queue)
+        body?.style.removeProperty('--a-guide-mask')
       }
     }
     sync()
@@ -61,7 +70,7 @@ export function ChapterIndex({ items }: { items: { id: string; title: string }[]
       <ol>
         {items.map((item, i) => (
           <li key={item.id}>
-            <a className="a-index__link" href={`#chapter-${item.id}`} aria-label={item.title} aria-current={i === current ? 'location' : undefined} tabIndex={on ? undefined : -1}>
+            <a className="a-index__link" href={`#chapter-${item.id}`} aria-label={item.title} aria-current={i === current ? 'location' : undefined}>
               <span className="a-index__numeral" aria-hidden="true">{roman(i + 1)}</span>
               <span className="a-index__dot" aria-hidden="true" />
             </a>

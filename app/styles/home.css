@@ -923,13 +923,6 @@ html[data-koi='off'] .hero__still {
   min-height: calc(50 * var(--uw));
   align-items: center;
 }
-.home-contact__footer {
-  display: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(20 * var(--uw));
-  margin-top: calc(65 * var(--uw));
-}
 
 @media (width >= 64rem) and (height >= 36rem) {
   .home-panel {
@@ -999,9 +992,6 @@ html[data-koi='off'] .hero__still {
     inset: 0 auto auto calc(var(--nightX) * var(--uw));
     width: calc(var(--nightW) * var(--uw));
     height: calc(var(--nightH) * var(--uh));
-  }
-  .night {
-    --front-dir: to right;
   }
   .night-art__tone {
     left: calc((var(--nightX) + var(--toneInset)) * var(--uw));
@@ -1236,14 +1226,6 @@ html[data-koi='off'] .hero__still {
   }
   .home-contact__details .arrow-link {
     min-height: calc(48 * var(--uh));
-  }
-  .home-contact__footer {
-    position: absolute;
-    display: flex;
-    left: calc(var(--footerX) * var(--uw));
-    top: calc(var(--footerY) * var(--uh));
-    margin: 0;
-    gap: calc(48 * var(--uw));
   }
 }
 @keyframes petal-fall {

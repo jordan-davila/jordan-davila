@@ -26,15 +26,3 @@ export const segments: Record<string, [number, number]> = {
   jeymyramos: [1, 7],
   'digital-assets-academy': [0, 4],
 }
-
-/** The projects whose clips the hero reel carries, in order. */
-export const heroReel = [
-  'zacapa-rum',
-  'guinness',
-  'smirnoff',
-  'galaxy-gravity',
-  'donjulio',
-  'lawt',
-  'galaxy-ventures',
-  'stitzel-weller',
-] as const

@@ -15,6 +15,7 @@ import { checks } from '@/content/record'
 
 /** Audits metadata. */
 export const metadata: Metadata = {
+  alternates: { canonical: '/audits' },
   title: 'Website audits',
   description:
     'Find what your website leaks, blocks or misses, before someone else does. Website audits and fixes for regulated businesses. No legal advice.',
@@ -56,7 +57,7 @@ export default function AuditsPage() {
             claims-review rules. I check other businesses&apos; sites the same way.
           </p>
         }
-        koi={{ from: [26, 40], to: [72, 80], heading: 22 }}
+        koi={{ from: [26, 40], to: [87, 80], heading: 22 }}
       >
         <div className="a-actions">
           <BookButton />

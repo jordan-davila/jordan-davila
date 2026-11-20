@@ -40,7 +40,7 @@ export function Project({ project }: { project: ProjectContent }) {
   const alts = stillAlt[project.slug] ?? []
   const stills = [
     ...(project.media.kind === 'stills' ? media.slice(1).map((m, i) => ({ ...m, alt: alts[i + 1] ?? project.name })) : []),
-    ...project.gallery.map((g) => ({ kind: 'image' as const, src: g.src, w: g.w, h: g.h, alt: g.alt })),
+    ...project.gallery.map((g) => ({ kind: 'image' as const, src: g.src, small: g.small, w: g.w, h: g.h, alt: g.alt })),
   ]
   const night = NIGHT_PROJECTS.includes(project.slug)
   const next = nextProject(project.slug)
@@ -88,7 +88,7 @@ export function Project({ project }: { project: ProjectContent }) {
       className: 'a-chapter--media',
       body: (
         <>
-          <div className="a-media" data-a-bleed=""><div className="a-media__frame" style={{ aspectRatio: String(ratio), '--a-ratio': ratio } as CSSProperties}><BleedMedia item={item} alt={alts[0] ?? project.name} index={project.index} focus={item.h > item.w * 1.2 ? [0.5, 0] : undefined} /></div></div>
+          <div className="a-media" data-a-bleed=""><BleedMedia className="a-media__frame" frame={{ aspectRatio: String(ratio), '--a-ratio': ratio } as CSSProperties} item={item} alt={alts[0] ?? project.name} index={project.index} focus={item.h > item.w * 1.2 ? [0.5, 0] : undefined} /></div>
           {links}
           {full}
         </>
@@ -160,7 +160,7 @@ export function Project({ project }: { project: ProjectContent }) {
         label={<>{project.client ?? project.category} · {project.years}</>}
         title={project.name}
         lead={<p>{project.what}</p>}
-        koi={art.side === 'right' ? { from: [72, 42], to: [26, 80], heading: 160 } : { from: [26, 42], to: [76, 82], heading: 22 }}
+        koi={art.side === 'right' ? { from: [72, 42], to: [85, 84], heading: 160 } : { from: [26, 42], to: [76, 82], heading: 22 }}
       >
         <p className="a-hero__line">{project.label}</p>
         <p className="a-hero__count"><span>{pad(project.index)}</span> <span>/ {pad(projects.length)}</span></p>

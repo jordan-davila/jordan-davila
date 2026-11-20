@@ -1,11 +1,6 @@
 /* Inner pages: tuning values live on the page and on each named composition. */
 main > article.inner-page:not(.home) {
   --page-band: calc(100 * var(--uw) * var(--tw-page-band, 1));
-  --page-row: calc(28 * var(--uw));
-  --head-height: calc(86svh * var(--tw-head-h, 1));
-  --head-title-bottom: 14svh;
-  --copy-start: 5;
-  --copy-end: 13;
   position: relative;
   z-index: auto;
   max-width: none;
@@ -21,7 +16,7 @@ main > article.inner-page:not(.home) > * + section { margin-top: 0; }
 .inner-page :is(a, button):focus-visible { outline: 2px solid var(--fg); outline-offset: 5px; }
 
 @media (width >= 64rem) and (height >= 36rem) {
-  main > article.inner-page:not(.home) { --page-band: calc(120 * var(--uw) * var(--tw-page-band, 1)); --page-row: calc(32 * var(--uw)); }
+  main > article.inner-page:not(.home) { --page-band: calc(120 * var(--uw) * var(--tw-page-band, 1)); }
 }
 
 @media (prefers-reduced-motion: reduce) { .inner-page *, .inner-page *::before, .inner-page *::after { transition-duration: 0s; animation: none; } }
@@ -66,7 +61,6 @@ html[data-ink='on'] .bleed-media:has([data-ink-plate]) > .bleed-media__source { 
     top: calc((100cqh - var(--ih)) * var(--fy) + var(--sun-v) * var(--ih));
   }
 }
-@media (prefers-reduced-motion: reduce) { .painted__layer { transform: none !important; } }
 
 /* Galaxy projects are night pages: a flood poured down the first screen on load, the ground under everything after it, white type. */
 .night-page { position: absolute; inset: 0; pointer-events: none; }

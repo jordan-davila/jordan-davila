@@ -14,7 +14,7 @@ const pool = (name: string, unit: string) => rule((v: Value) =>
 const bleedTarget: Record<string, string> = {
   display: DISPLAY,
   text: `${DISPLAY}, p, .t-body, li`,
-  all: `${DISPLAY}, p, .t-body, li, .label, .t-label, a`,
+  all: `${DISPLAY}, p, .t-body, li, .label, a`,
 }
 
 /** Sets an attribute on an element of the bar's SVG filter, once the bar has drawn it. */

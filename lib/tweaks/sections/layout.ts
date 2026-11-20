@@ -13,7 +13,6 @@ export const section: Section = {
     group('grid', 'Grid', [
       range('layout.gutter', 'Gutter', 1, 0, 4, 0.01, '--tw-gutter', { unit: '×', wild: [0.6, 1.8], hint: 'The page margin: header, hero text, footer, inner pages.' }),
       range('layout.gridGap', 'Column gap', 1, 0, 4, 0.01, '--tw-grid-gap', { unit: '×', wild: [0.6, 1.8] }),
-      range('layout.hair', 'Hairline weight', 1, 0.5, 4, 0.5, '--tw-hair', { unit: 'px', wild: [0.5, 2] }),
     ]),
     group('sheet', 'The sideways home', [
       range('layout.panels', 'All panel widths', 1, 0.6, 1.8, 0.01, '--tw-panel-w', { unit: '×', wild: [0.92, 1.18], hint: 'Widens the eight panels of the sheet; the scroll length follows.' }),
@@ -53,8 +52,6 @@ export const section: Section = {
     ]),
     group('pages', 'Inner pages', [
       range('layout.pageBand', 'Section spacing', 1, 0.2, 3, 0.01, '--tw-page-band', { unit: '×', wild: [0.7, 1.5] }),
-      range('layout.headHeight', 'Page head height', 1, 0.5, 1.4, 0.01, '--tw-head-h', { unit: '×', wild: [0.85, 1.1] }),
-      range('layout.columnShift', 'Column shift', 0, -6, 6, 1, rule((v) => `main > article.inner-page:not(.home) { --copy-start: ${5 + Number(v)}; --copy-end: ${13 + Number(v)}; }`), { wild: [-2, 1], hint: 'Moves the copy column across the 12-column grid.' }),
     ]),
   ],
 }

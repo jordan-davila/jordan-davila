@@ -24,7 +24,7 @@ export type ProjectLink = { label: string; href: string }
 
 /** Encoded media for a project, from `tools/media`. */
 export type Media =
-  | { kind: 'clip'; w: number; h: number; clip: string; preview: string; poster: string }
+  | { kind: 'clip'; w: number; h: number; clip: string; poster: string }
   | { kind: 'stills'; items: { w: number; h: number; src: string; small: string }[] }
   | { kind: 'none' }
 

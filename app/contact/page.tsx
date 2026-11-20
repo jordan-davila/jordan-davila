@@ -10,7 +10,7 @@ import { BookButton } from '@/components/ui/BookButton'
 import { links, person } from '@/content/person'
 
 /** Contact page metadata. */
-export const metadata: Metadata = { title: 'Contact' }
+export const metadata: Metadata = { title: 'Contact', description: 'Book 15 minutes', alternates: { canonical: '/contact' } }
 
 /** Contact: the boat alone on top, the title and the booking button on paper, then the direct links. */
 export default function ContactPage() {

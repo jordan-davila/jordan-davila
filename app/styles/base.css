@@ -227,12 +227,7 @@ main > article:not(.home) :is(p, li, dd) a:not([class]) {
 }
 
 .nav ul,
-.site-footer ul,
-.filters ul,
-.inline-list,
-.out-links,
-.contact-links,
-.stack {
+.site-footer ul {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
@@ -240,24 +235,7 @@ main > article:not(.home) :is(p, li, dd) a:not([class]) {
   list-style: none;
 }
 
-.run__list,
-.work-list,
-.record__list,
-.checks__list,
-.check-list,
-.rows,
-.still-run,
-.panels__grid {
-  padding: 0;
-  list-style: none;
-}
 
-.work-list > li + li,
-.checks__list > li + li,
-.check-list > li + li,
-.panels__grid > li + li {
-  margin-top: clamp(2rem, 5vw, 3.5rem);
-}
 
 main > article:not(.home) button {
   padding: 0.3em 0.8em;
@@ -269,17 +247,4 @@ main > article:not(.home) button[aria-pressed='true'] {
   color: var(--color-paper);
 }
 
-.circle-arrow {
-  display: inline-block;
-  width: 1.5em;
-  height: 1.5em;
-  margin-left: 0.4em;
-  vertical-align: middle;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.25;
-}
 
-.circle-arrow__draw {
-  display: none;
-}

@@ -2,11 +2,11 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import type { Category, Filter, ProjectEntry, Tag } from '@/content/types'
+import type { Category, Filter, Project, Tag } from '@/content/types'
 import { pad } from '@/lib/format'
 import { KoiPoint } from './KoiPoint'
 
-type Row = ProjectEntry & { client: string | null }
+type Row = Pick<Project, 'slug' | 'index' | 'name' | 'years' | 'label' | 'category' | 'tags' | 'client'>
 type ClientId = 'all' | Exclude<Category, 'thorium'>
 type Props = { rows: Row[]; clientFilters: Filter<ClientId>[]; tagFilters: Filter<Tag>[]; tagLabels: Record<Tag, string> }
 

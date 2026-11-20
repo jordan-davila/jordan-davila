@@ -80,7 +80,6 @@ function media(slug: string): Media {
       w: entry.w,
       h: entry.h,
       clip: `${base}/clip.mp4`,
-      preview: `${base}/preview.mp4`,
       poster: `${base}/poster.webp`,
     }
   }
@@ -835,11 +834,6 @@ export const projects: Project[] = drafts.map((draft) => ({
   media: media(draft.slug),
   gallery: gallery(draft.slug),
 }))
-
-/** Projects newest first, ties broken by scroll index descending. */
-export const projectsNewestFirst: Project[] = [...projects].sort(
-  (a, b) => b.end - a.end || b.start - a.start || b.index - a.index,
-)
 
 /** Finds a project by slug. */
 export function getProject(slug: string): Project | undefined {

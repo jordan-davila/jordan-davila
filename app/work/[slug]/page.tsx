@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = getProject((await params).slug)
   if (!project) notFound()
-  return { title: project.name, description: project.what }
+  return { title: project.name, description: project.what, alternates: { canonical: `/work/${project.slug}` } }
 }
 
 /** One project page, the same template for all three tiers. */

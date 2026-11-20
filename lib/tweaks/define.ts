@@ -45,13 +45,13 @@ export function rule(css: (value: Value) => string, more: Omit<Apply, 'rule'> = 
 }
 
 /** Display type, every role that is set in the display face. */
-export const DISPLAY = ':is(h1, h2, h3, .t-lead, .t-name, .t-standfirst, .t-title, .menu__en, .lead, .rows__title, .home-contact__book .book__label, .inner-page .project__copy .wall__label, .inner-page.project .project__copy .wall__text > p)'
+export const DISPLAY = ':is(h1, h2, h3, .t-lead, .t-name, .t-standfirst, .menu__en, .home-contact__book .book__label, .body-a :is(.a-title, .a-hero__sentence, .a-hero__lead, .a-statement, .a-lines, .a-entry__name, .a-project__name, .a-out .arrow-link__label, .a-cta))'
 
 /** Running text in the text face. */
 export const TEXT = ':is(body, .t-body)'
 
 /** Small uppercase labels. */
-export const LABEL = ':is(.label, .t-label, .inner-page .section-title)'
+export const LABEL = ':is(.label, .body-a :is(.a-hero__label, .a-hero__count, .a-out__label, .a-next__kicker, .a-filters__label, .a-filters__count, .a-media__toggle))'
 
 /** Formats a number for CSS without float noise. */
 export function n(value: Value, digits = 4): string {

@@ -12,6 +12,7 @@ import { person } from '@/content/person'
 
 /** Healthcare service metadata. */
 export const metadata: Metadata = {
+  alternates: { canonical: '/healthcare' },
   title: { absolute: 'Website privacy and accessibility fixes for medical groups' },
   description:
     "Jordan Davila fixes privacy and accessibility problems on medical groups' websites. Start with a free check of the finding in your email.",
@@ -83,7 +84,7 @@ export default function HealthcarePage() {
             medical groups’ websites.
           </p>
         }
-        koi={{ from: [24, 40], to: [78, 80], heading: 20 }}
+        koi={{ from: [38, -19], to: [78, 80], heading: 4, size: 17, wide: [[14, 26], [90, 96]] }}
       >
         <p className="a-hero__line">
           I build websites for Diageo&apos;s brands, under its accessibility and claims-review

@@ -80,8 +80,7 @@
 
 /* ---------- Type roles ---------- */
 
-.label,
-.t-label {
+.label {
   font-family: var(--tw-label-font, var(--font-text));
   font-size: var(--t-label);
   font-weight: var(--tw-label-weight, 500);
@@ -101,8 +100,7 @@
 
 .t-lead,
 .t-name,
-.t-standfirst,
-.t-title {
+.t-standfirst {
   font-family: var(--font-display);
   font-weight: var(--tw-display-weight, 300);
   letter-spacing: calc(-0.015em + var(--tw-display-tracking, 0em));
@@ -123,14 +121,10 @@
   font-size: var(--t-standfirst);
 }
 
-.t-title {
-  font-size: var(--t-title);
-  line-height: calc(1.02 * var(--tw-display-leading, 1));
-  letter-spacing: calc(-0.02em + var(--tw-display-tracking, 0em));
-}
 
 /* The one word of emphasis in a display line. */
 .t-em {
+  font-family: var(--font-display-italic, var(--ff-display-italic)), serif;
   font-style: italic;
   font-weight: var(--tw-display-weight, 300);
 }
@@ -139,33 +133,11 @@
   color: var(--fg-soft);
 }
 
-.red {
-  color: var(--color-vermilion-text);
-}
 
 /* ---------- Grid and rules ---------- */
 
-.grid-12 {
-  display: grid;
-  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-  column-gap: var(--grid-gap);
-  padding-inline: var(--gutter);
-}
 
-.rule {
-  display: block;
-  height: var(--tw-hair, 1px);
-  border: 0;
-  margin: 0;
-  background: var(--rule);
-}
 
-.rule-v {
-  display: block;
-  width: var(--tw-hair, 1px);
-  align-self: stretch;
-  background: var(--rule);
-}
 
 /* ---------- Dot, seal ---------- */
 
@@ -1023,3 +995,12 @@ html[data-ink='on'] .menu[open] .ink-plate__img { display: block; }
 /* Without the stage, plates in a control that sits over the night are turned to paper white here. */
 :is(.site-header, .sheet-progress) [data-tone='night'] .ink-plate__img,
 .sheet-progress[data-tone='night'] .ink-plate__img { filter: invert(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.site-header, .menu, .site-footer, .book),
+  :is(.site-header, .menu, .site-footer, .book) *,
+  :is(.site-header, .menu, .site-footer, .book) *::before,
+  :is(.site-header, .menu, .site-footer, .book) *::after { transition: none !important; animation: none !important; }
+}
+
+.ink-lab__title em { font-family: var(--font-display-italic, var(--ff-display-italic)), serif; }

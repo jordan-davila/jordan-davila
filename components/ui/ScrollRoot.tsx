@@ -6,7 +6,6 @@ import Lenis from 'lenis'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 import { frameClock, getLenis, scrollToY, scrollYOf, setLenis, SCROLL_TUNING, scrollEase } from '@/lib/scroll'
-import { prefersReducedMotion } from '@/lib/sideways'
 import { updateTones } from '@/lib/tone'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -18,17 +17,18 @@ export function ScrollRoot() {
   const popped = useRef(false)
 
   useEffect(() => {
-    const reduced = prefersReducedMotion()
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let lenis: Lenis | null = null
     const configure = () => {
       lenis?.destroy()
       const t = SCROLL_TUNING
-      lenis = reduced || !t.enabled ? null : new Lenis({ duration: t.duration, easing: scrollEase, wheelMultiplier: t.wheel, touchMultiplier: t.touch, smoothWheel: t.smoothWheel, anchors: false })
+      lenis = reduced.matches || !t.enabled ? null : new Lenis({ duration: t.duration, easing: scrollEase, wheelMultiplier: t.wheel, touchMultiplier: t.touch, smoothWheel: t.smoothWheel, anchors: false })
       setLenis(lenis)
       lenis?.on('scroll', ScrollTrigger.update)
       if (document.documentElement.style.overflow === 'hidden') lenis?.stop()
     }
     configure()
+    reduced.addEventListener('change', configure)
     window.addEventListener('nijimi:scroll-tuning', configure)
 
     const header = document.querySelector<HTMLElement>('[data-site-header]')
@@ -62,7 +62,7 @@ export function ScrollRoot() {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey) return
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href*="#"]')
       if (!link || link.origin !== location.origin || link.pathname !== location.pathname || link.hash.length < 2) return
-      if (!go(decodeURIComponent(link.hash.slice(1)), reduced)) return
+      if (!go(decodeURIComponent(link.hash.slice(1)), reduced.matches)) return
       event.preventDefault()
       history.replaceState(null, '', link.hash)
     }
@@ -79,6 +79,7 @@ export function ScrollRoot() {
       window.removeEventListener('hashchange', onHash)
       gsap.ticker.remove(tick)
       window.removeEventListener('nijimi:scroll-tuning', configure)
+      reduced.removeEventListener('change', configure)
       lenis?.destroy()
       setLenis(null)
     }

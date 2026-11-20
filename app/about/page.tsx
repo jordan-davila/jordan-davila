@@ -12,6 +12,7 @@ import { aiPractice, certifications, checks, education, experience, highlights, 
 
 /** About metadata. */
 export const metadata: Metadata = {
+  alternates: { canonical: '/about' },
   title: 'About',
   description:
     'Jordan Davila, senior web engineer in Elizabeth, New Jersey: experience, highlights, skills, certifications and education.',
@@ -44,7 +45,7 @@ export default function AboutPage() {
         mark={<InkPlate plate="title-about" reveal="load" delay={0.6} duration={1.2} />}
         title="About"
         lead={<p>{person.bio[0]}</p>}
-        koi={{ from: [24, 46], to: [80, 78], heading: 18 }}
+        koi={{ from: [19, 30], to: [80, 78], heading: 18 }}
       />
       <div className="a-body">
         <ChapterIndex items={CHAPTERS} />

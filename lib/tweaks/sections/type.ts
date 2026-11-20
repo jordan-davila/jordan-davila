@@ -14,7 +14,7 @@ export const section: Section = {
       select('type.display.face', 'Face', 'teodor', [['teodor', 'Teodor'], ...DISPLAY_FACES.map((f): [string, string] => [f.slug, f.label])], {
         attr: 'data-tw-display',
         engine: load,
-        rule: (v) => `html:root { --font-display: ${stackOf(String(v))}, var(--ff-display), serif; }`,
+        rule: (v) => `html:root { --font-display: ${stackOf(String(v))}, var(--ff-display), serif; --font-display-italic: ${stackOf(String(v))}, var(--ff-display-italic), serif; }`,
       }, { hint: 'Every heading, name, standfirst and lead. Faces load when chosen.' }),
       range('type.display.weight', 'Weight', 300, 100, 900, 10, '--tw-display-weight', { wild: [200, 560], hint: 'Variable faces move smoothly, static ones snap to their nearest cut.' }),
       range('type.display.tracking', 'Tracking', 0, -0.08, 0.2, 0.001, '--tw-display-tracking', { unit: 'em', wild: [-0.035, 0.05], hint: 'Added to each role’s own tracking.' }),
@@ -52,7 +52,7 @@ export const section: Section = {
       range('type.text.size', 'Size', 1, 0.7, 1.5, 0.01, '--tw-text-size', { unit: '×', wild: [0.92, 1.12] }),
       range('type.text.leading', 'Line height', 1.55, 1, 2.2, 0.01, '--tw-text-leading', { wild: [1.4, 1.75] }),
       range('type.text.tracking', 'Tracking', 0, -0.05, 0.12, 0.001, rule((v) => `${TEXT} { letter-spacing: ${n(v)}em; }`), { unit: 'em', wild: [-0.012, 0.02] }),
-      range('type.text.measure', 'Measure', 62, 28, 110, 1, '--tw-measure', { unit: 'ch', wild: [48, 74] }),
+      range('type.text.measure', 'Measure', 62, 28, 110, 1, { css: '--tw-measure', unit: 'ch', rule: (v) => `.body-a { --a-measure-scale: ${n(Number(v) / 62)}; }` }, { unit: 'ch', wild: [48, 74] }),
       range('type.text.paragraph', 'Paragraph space', 0, 0, 2.5, 0.05, rule((v) => `main :is(p, .t-body) + :is(p, .t-body) { margin-top: ${n(v)}em; }`), { unit: 'em', wild: [0, 1] }),
       range('type.mona.width', 'Width', 100, 75, 125, 1, rule((v) => `html[data-tw-text='mona-sans'] ${BODY} { font-stretch: ${v}%; }`), { unit: '%', when: { id: 'type.text.face', is: ['mona-sans'] } }),
       range('type.instrument.width', 'Width', 100, 75, 100, 1, rule((v) => `html[data-tw-text='instrument-sans'] ${BODY} { font-stretch: ${v}%; }`), { unit: '%', when: { id: 'type.text.face', is: ['instrument-sans'] } }),

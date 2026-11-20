@@ -5,7 +5,7 @@ export type Crop = { at: [number, number]; share: number }
 export const A_CROPS: Record<string, Crop> = {
   'terribooks': { at: [0.58, 0.58], share: 0.86 },
   'unity-games': { at: [0.6, 0.5], share: 0.92 },
-  'guinness': { at: [0.6, 0.48], share: 1 },
+  'guinness': { at: [0.66, 0.48], share: 1 },
   'smirnoff': { at: [0.7, 0.5], share: 1 },
   'rare-and-exceptional': { at: [0.6, 0.5], share: 1 },
   'ketel-one': { at: [0.6, 0.5], share: 1 },
@@ -14,11 +14,11 @@ export const A_CROPS: Record<string, Crop> = {
   'thorium-tools': { at: [0.63, 0.5], share: 1 },
   'digital-assets-academy': { at: [0.65, 0.5], share: 1 },
   'galaxy-ventures': { at: [0.42, 0.5], share: 1 },
-  'galaxy-gravity': { at: [0.6, 0.37], share: 0.7 },
+  'galaxy-gravity': { at: [0.64, 0.37], share: 0.7 },
   'galaxy-asset-management': { at: [0.68, 0.48], share: 1 },
   'mesh': { at: [0.62, 0.5], share: 1 },
   'donjulio': { at: [0.6, 0.62], share: 0.8 },
-  'zacapa-rum': { at: [0.52, 0.56], share: 0.9 },
+  'zacapa-rum': { at: [0.55, 0.56], share: 0.9 },
   'stitzel-weller': { at: [0.64, 0.48], share: 1 },
   'jeymyramos': { at: [0.72, 0.5], share: 1 },
   'lawt': { at: [0.72, 0.5], share: 1 },
@@ -34,7 +34,7 @@ export const PAGE_CROPS = {
   work: { at: [0.69, 0.46], share: 0.78 },
   audits: { at: [0.75, 0.45], share: 0.8 },
   healthcare: { at: [0.4, 0.38], share: 0.56 },
-  contact: { at: [0.12, 0.72], share: 0.42 },
+  contact: { at: [0.17, 0.72], share: 0.42 },
 } satisfies Record<string, Crop>
 
 /** The vertical focus that centres a crop's window on its subject. */
