@@ -21,6 +21,44 @@ function follow(x: number, v: number, goal: number, goalV: number, tau: number, 
   const w = 1 / Math.max(0.02, tau), e = x - (goal - goalV * dt), de = v - goalV, k = Math.exp(-w * dt)
   return [goal + (e + (de + w * e) * dt) * k, goalV + (de - w * (de + w * e) * dt) * k]
 }
+type Leg = { turn: -1 | 0 | 1; length: number }
+const mod = (x: number): number => ((x % TAU) + TAU) % TAU
+
+/** Every shortest-curve candidate (two arcs of radius `r` around a straight, or three arcs) from one pose to another, as legs in pixels. */
+function loops(x0: number, y0: number, h0: number, x1: number, y1: number, h1: number, r: number): Leg[][] {
+  const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) / r, th = Math.atan2(dy, dx), al = mod(h0 - th), be = mod(h1 - th)
+  const sa = Math.sin(al), sb = Math.sin(be), ca = Math.cos(al), cb = Math.cos(be), cab = Math.cos(al - be)
+  const found: Leg[][] = []
+  const add = (t: number, q: number, mid: number, first: -1 | 1, middle: -1 | 0 | 1, last: -1 | 1): void => {
+    if ([t, q, mid].every(Number.isFinite)) found.push([{ turn: first, length: t * r }, { turn: middle, length: mid * r }, { turn: last, length: q * r }])
+  }
+  let sq = 2 + d * d - 2 * cab + 2 * d * (sa - sb)
+  if (sq >= 0) { const t = Math.atan2(cb - ca, d + sa - sb); add(mod(-al + t), mod(be - t), Math.sqrt(sq), 1, 0, 1) }
+  sq = 2 + d * d - 2 * cab + 2 * d * (sb - sa)
+  if (sq >= 0) { const t = Math.atan2(ca - cb, d - sa + sb); add(mod(al - t), mod(-be + t), Math.sqrt(sq), -1, 0, -1) }
+  sq = -2 + d * d + 2 * cab + 2 * d * (sa + sb)
+  if (sq >= 0) { const m = Math.sqrt(sq), t = Math.atan2(-ca - cb, d + sa + sb) - Math.atan2(-2, m); add(mod(-al + t), mod(-be + t), m, 1, 0, -1) }
+  sq = d * d - 2 + 2 * cab - 2 * d * (sa + sb)
+  if (sq >= 0) { const m = Math.sqrt(sq), t = Math.atan2(ca + cb, d - sa - sb) - Math.atan2(2, m); add(mod(al - t), mod(be - t), m, -1, 0, 1) }
+  let k = (6 - d * d + 2 * cab + 2 * d * (sa - sb)) / 8
+  if (Math.abs(k) <= 1) { const m = mod(TAU - Math.acos(k)), t = mod(al - Math.atan2(ca - cb, d - sa + sb) + m / 2); add(t, mod(al - be - t + m), m, -1, 1, -1) }
+  k = (6 - d * d + 2 * cab + 2 * d * (sb - sa)) / 8
+  if (Math.abs(k) <= 1) { const m = mod(TAU - Math.acos(k)), t = mod(-al - Math.atan2(ca - cb, d + sa - sb) + m / 2); add(t, mod(be - al - t + m), m, 1, -1, 1) }
+  return found
+}
+
+/** The pose `dist` pixels along a run of legs that starts at (x, y, h). */
+function along(legs: Leg[], r: number, x: number, y: number, h: number, dist: number, out: { x: number; y: number; heading: number }): void {
+  for (const leg of legs) {
+    const step = Math.min(leg.length, Math.max(0, dist))
+    if (leg.turn === 0) { x += Math.cos(h) * step; y += Math.sin(h) * step }
+    else { const h2 = h + leg.turn * step / r; x += leg.turn * r * (Math.sin(h2) - Math.sin(h)); y -= leg.turn * r * (Math.cos(h2) - Math.cos(h)); h = h2 }
+    dist -= step
+    if (dist <= 0) break
+  }
+  out.x = x; out.y = y; out.heading = h
+}
+
 
 /** The koi on its path: scroll-driven arc length, head first with turnarounds, standby, excursions and re-entries. No DOM. */
 export function createRide(seed: number) {
@@ -36,6 +74,8 @@ export function createRide(seed: number) {
   let blendT = 1, blendDur = 0.5, bx = 0, by = 0, bh = 0
   let px = 0, py = 0, ph = 0, pSpeed = 0, pOmega = 0, pSide = 1, pDir = 1, pSwing = true, pLazy = false, pT = 0
   let pRest = false, restX = 0, restY = 0, restH = 0, restAngle = 0
+  let swim: Leg[] | null = null, swimR = 0, swimAt = 0, swimLen = 0, swimSpeed = 0
+  const pose = { x: 0, y: 0, heading: 0 }
   let returning = false, retDir = 1, freeT = 0, jumpT = 0, jumpX = 0, jumpY = 0, jumpH = 0
   let lastX = NaN, lastY = NaN, speed = 0, pendingEnter = 0, room = 1
   const drive: KoiDrive = { x: 0, y: 0, heading: 0, speed: 0, calm: 0, guide: null, pull: 0 }
@@ -113,6 +153,24 @@ export function createRide(seed: number) {
     restX = head.x; restY = head.y; restH = head.heading
     restAngle = lazy ? pSide * TAU : wrap(Math.atan2(b.ty, b.tx) - restH)
     pRest = true; pLazy = lazy; pT = 0; pDir = 1; mode = 'turn'
+    swim = null
+    if (lazy) return
+    // Swim round to a place behind the station, lined up with the path, then straight in. The loop that stays in view and off text wins.
+    const L = i.length, r = T.turnRadius * L * 1.1, goal = Math.atan2(b.ty, b.tx), run = 0.4 * L
+    const gx = b.x - Math.cos(goal) * run, gy = b.y - Math.sin(goal) * run, inset = 0.12 * L
+    let least = Infinity
+    for (const legs of loops(head.x, head.y, head.heading, gx, gy, goal, r)) {
+      const length = legs[0].length + legs[1].length + legs[2].length
+      let cost = length
+      for (let k = 1; k <= 16; k++) {
+        along(legs, r, head.x, head.y, head.heading, length * k / 16, pose)
+        const off = Math.max(0, i.view.x + inset - pose.x, pose.x - (i.view.x + i.view.w - inset), i.view.y + inset - pose.y, pose.y - (i.view.y + i.view.h - inset))
+        cost += off * 6
+        for (const box of i.boxes) if (pose.x > box.l && pose.x < box.r && pose.y > box.t && pose.y < box.b) cost += 0.4 * L
+      }
+      if (cost < least) { least = cost; swim = [...legs, { turn: 0, length: run }]; swimLen = length + run }
+    }
+    swimR = r; swimAt = 0; swimSpeed = Math.max(0.2 * L, speed)
   }
 
   const blendFrom = (x: number, y: number, heading: number, path: KoiPath, at: number, seconds: number): void => {
@@ -206,6 +264,24 @@ export function createRide(seed: number) {
     if (still && !i.excursion && !entering && !pRest &&
       (mode === 'ride' && dir < 0 || mode === 'turn' && pDir < 0)) {
       restTurn({ x: st.points[0], y: st.points[1], heading: st.heading }, i)
+    }
+
+    if (mode === 'turn' && pRest && swim) {
+      // The page moved again mid-swim: let the koi find the path from where it is.
+      if (!still) { swim = null; pRest = false; mode = 'free'; returning = true; freeT = 0; P.sample(sT, a); retDir = sign(a.tx * Math.cos(st.heading) + a.ty * Math.sin(st.heading)); return finish(i, sT, true) }
+      const cruise = 1.15 * L, left = swimLen - swimAt
+      const wanted = cruise * Math.min(1, 0.3 + swimAt / (0.35 * L)) * Math.min(1, 0.12 + left / (0.6 * L))
+      swimSpeed += Math.max(-3 * L * dt, Math.min(3 * L * dt, wanted - swimSpeed))
+      swimAt = Math.min(swimLen, swimAt + Math.max(0.04 * L, swimSpeed) * dt)
+      along(swim, swimR, restX, restY, restH, swimAt, pose)
+      px = pose.x; py = pose.y; ph = pose.heading
+      drive.x = px; drive.y = py; drive.heading = ph; drive.speed = swimSpeed; drive.calm = 0; drive.pull = 0
+      if (swimAt < swimLen - 0.5) return finish(i, sT, false)
+      swim = null
+      dir = 1; mode = 'ride'; pRest = false; s = sT; v = 0
+      revTimer = 0; back = 0; cooldown = 1; checkIn = 0
+      blendFrom(px, py, ph, P, s + offset, 0.6)
+      speed = swimSpeed
     }
 
     if (mode === 'turn' && pRest) {
