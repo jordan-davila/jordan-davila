@@ -125,7 +125,7 @@ export default function HealthcarePage() {
             <a href={`mailto:${person.email}`} className="a-mail">{person.email}</a>
           </Rise>
           <p className="a-note">This service isn’t legal advice.</p>
-          <p className="a-note"><Link href="/work/site-audits" prefetch={false} className="a-mail">Site Audits</Link></p>
+          <p className="a-note"><Link href="/work/site-audits" prefetch={false} className="a-mail">Audit System</Link></p>
         </Chapter>
       </div>
     </article>

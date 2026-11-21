@@ -5,7 +5,7 @@ import { Hero } from '@/components/body-a/Hero'
 import { WorkList } from '@/components/body-a/WorkList'
 import { PAGE_CROPS, cropFocusY } from '@/components/body-a/crops'
 import { PAINTED } from '@/components/page/paintings'
-import { clientFilters, projects, tagFilters, tagLabels } from '@/content/projects'
+import { clientFilters, isSystem, projects, tagFilters, tagLabels } from '@/content/projects'
 import { pad } from '@/lib/format'
 
 /** Work index metadata. */
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Work', description: `${projects.leng
 
 /** Work: the painting alone on top, the title on paper, then the filters and every project as one centred column of rows. */
 export default function WorkPage() {
-  const rows = projects.map(({ slug, index, name, years, label, category, tags, client }) => ({ slug, index, name, years, label, category, tags, client }))
+  const rows = projects.map(({ slug, index, name, years, label, category, tags, client, systems }) => ({ slug, index, name, years, label, category, tags, client, system: isSystem({ tags, systems }) }))
   const art = PAINTED.work
   const crop = PAGE_CROPS.work
   return (

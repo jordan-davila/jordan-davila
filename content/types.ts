@@ -63,6 +63,7 @@ export type Project = {
   chapter: ChapterId
   tags: Tag[]
   tier: Tier
+  systems?: boolean
   study?: CaseStudy
   story?: Story
   media: Media

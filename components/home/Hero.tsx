@@ -10,7 +10,7 @@ import { KoiPathPoint } from './KoiPathPoint'
 import { KoiSpot } from './KoiSpot'
 import { placement } from './placement'
 
-const EMPHASIS = 'motion'
+const EMPHASIS = 'routine'
 const HERO = { kanjiRight: -26, kanjiBottom: 112, signX: 780, signY: 262, signCell: 20, nameDrop: 176, sealW: 56, ghostX: 356, ghostY: -160, ghostW: 420, washX: 800, washY: 392, washW: 624, textBottom: 84, cueBottom: 33.5 }
 
 /** The opening inscription, ink ghost and measured brush underline around the original standfirst. */

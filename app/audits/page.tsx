@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 }
 
 const STEPS = ['A free evidence check', 'The audit', 'The fix', 'A rescan with a written record', 'Optional monthly monitoring']
-const PROOF = [['site-audits', 'Site Audits'], ['zacapa-rum', 'Zacapa Rum'], ['smirnoff', 'Smirnoff']] as const
+const PROOF = [['site-audits', 'Audit System'], ['zacapa-rum', 'Zacapa Rum'], ['smirnoff', 'Smirnoff']] as const
 const CHAPTERS = [
   { id: 'audit-checks', title: 'What I check' },
   { id: 'audit-who', title: 'Who it’s for' },

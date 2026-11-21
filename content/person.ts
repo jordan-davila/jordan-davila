@@ -1,7 +1,7 @@
 /** Identity, positioning and contact details. */
 export const person = {
   name: 'Jordan Davila',
-  title: 'Senior Web Engineer',
+  title: 'AI Engineer',
   location: 'Elizabeth, New Jersey',
   email: 'hi@jordandavila.com',
   github: 'https://github.com/Jordan-Davila',
@@ -10,13 +10,13 @@ export const person = {
   site: 'https://jordandavila.com',
   booking: 'https://calendar.app.google/bFLTeYF3WSSZXEET8',
   standfirst:
-    'I build websites for regulated brands, with the compliance underneath and the motion on top.',
+    'I study how a business works, then build the AI systems that take the routine off its people.',
   bio: [
-    "I'm Jordan Davila, a senior web engineer in Elizabeth, New Jersey. Since 2021 I've been the lead engineer on Diageo's brand sites at Thorium Digital, from the Guinness and Smirnoff rebuilds to Zacapa, and since 2023 I've built Galaxy Digital's newer sites.",
-    'I care about the parts a site has to pass: legal rules that change by market, accessibility, consent and privacy, security scans, and now whether AI assistants recommend you. And the part everybody sees: motion that feels inevitable.',
+    "I'm Jordan Davila, an AI engineer in Elizabeth, New Jersey. I watch how the work in a business actually gets done, then build the systems that do the repeatable parts of it: agents, shared memory and the tools between them.",
+    "I come to it from the web. Since 2021 I've been the lead engineer on Diageo's brand sites at Thorium Digital, from the Guinness and Smirnoff rebuilds to Zacapa, and since 2023 I've built Galaxy Digital's newer sites. That work taught me the parts a system has to pass: legal rules that change by market, accessibility, consent and privacy, and security scans.",
   ] as string[],
   summary:
-    'I build websites for regulated brands, with compliance, accessibility, privacy and AI search handled underneath and motion on top.',
+    'AI engineer. I study how a business works and build the systems that automate it, on six years of websites for regulated brands.',
 } as const
 
 /** Social and document links in display order. */

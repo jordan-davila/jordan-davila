@@ -380,6 +380,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     chapter: 'thorium',
     tags: ['accessibility', 'performance', 'ai'],
     tier: 'entry',
+    systems: true,
   },
   {
     slug: 'digital-assets-academy',
@@ -674,22 +675,22 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   {
     slug: 'site-audits',
     index: 20,
-    name: 'Site audits',
+    name: 'Audit System',
     years: '2025 – 2026',
     start: 2025,
     end: 2026,
     role: 'Own work',
     client: null,
-    label: 'Compliance, accessibility, AI search',
-    what: 'An audit method for regulated businesses, applied to spirits brands and medical groups: compliance, privacy, accessibility and AI search.',
-    record: [],
+    label: 'Automated site audits',
+    what: "A system that audits a business's websites on its own: it crawls them, scores compliance, privacy, accessibility and AI search, keeps the evidence and writes the fix list.",
+    record: ['In use at an agency.'],
     built: [],
     study: {
       problem: "Businesses can't see what their sites leak, block or miss until someone complains.",
       sections: [
         {
           label: 'Method',
-          text: 'Crawl the site and score performance, accessibility, SEO, compliance and AI discoverability. Capture the evidence (screenshots and network requests), then write a fix list.',
+          text: 'It crawls each site, scores performance, accessibility, SEO, compliance and AI discoverability, captures the evidence (screenshots and network requests) and generates the report and the fix list.',
         },
         {
           label: 'Spirits brands',
@@ -714,11 +715,12 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     chapter: 'open-source',
     tags: ['compliance', 'accessibility', 'ai', 'security', 'performance'],
     tier: 'case',
+    systems: true,
   },
   {
     slug: 'alcohol-commerce-ai-assistant',
     index: 21,
-    name: 'Alcohol Commerce AI Assistant',
+    name: 'Commerce AI Assistant',
     years: '2026',
     start: 2026,
     end: 2026,
@@ -849,9 +851,15 @@ export function nextProject(slug: string): Project {
 /** Formats a project number for display. */
 export { pad } from '@/lib/format'
 
+/** Whether a project sits under the AI & systems chip: tagged AI, or flagged as a system. */
+export function isSystem(project: Pick<Project, 'tags' | 'systems'>): boolean {
+  return project.tags.includes('ai') || project.systems === true
+}
+
 /** Client filters for the work index in display order. */
-export const clientFilters: Filter<'all' | Exclude<Category, 'thorium'>>[] = [
+export const clientFilters: Filter<'all' | 'systems' | Exclude<Category, 'thorium'>>[] = [
   { id: 'all', label: 'All' },
+  { id: 'systems', label: 'AI & systems' },
   { id: 'diageo', label: 'Diageo' },
   { id: 'galaxy', label: 'Galaxy & Mesh' },
   { id: 'own', label: 'Own clients' },

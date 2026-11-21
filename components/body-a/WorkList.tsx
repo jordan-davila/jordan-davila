@@ -6,15 +6,15 @@ import type { Category, Filter, Project, Tag } from '@/content/types'
 import { pad } from '@/lib/format'
 import { KoiPoint } from './KoiPoint'
 
-type Row = Pick<Project, 'slug' | 'index' | 'name' | 'years' | 'label' | 'category' | 'tags' | 'client'>
-type ClientId = 'all' | Exclude<Category, 'thorium'>
+type Row = Pick<Project, 'slug' | 'index' | 'name' | 'years' | 'label' | 'category' | 'tags' | 'client'> & { system: boolean }
+type ClientId = 'all' | 'systems' | Exclude<Category, 'thorium'>
 type Props = { rows: Row[]; clientFilters: Filter<ClientId>[]; tagFilters: Filter<Tag>[]; tagLabels: Record<Tag, string> }
 
 /** The filterable work catalogue as one column of plain rows: number, name and line on the left, client and years on the right. */
 export function WorkList({ rows, clientFilters, tagFilters, tagLabels }: Props) {
   const [client, setClient] = useState<ClientId>('all')
   const [tag, setTag] = useState<Tag | null>(null)
-  const shown = rows.filter((row) => (client === 'all' || row.category === client) && (!tag || row.tags.includes(tag)))
+  const shown = rows.filter((row) => (client === 'all' || (client === 'systems' ? row.system : row.category === client)) && (!tag || row.tags.includes(tag)))
   return (
     <section className="a-work" aria-label="Projects">
       <div className="a-filters" role="group" aria-label="Filter projects">

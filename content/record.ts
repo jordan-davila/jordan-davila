@@ -40,10 +40,10 @@ export const experience = [
 
 /** Career highlights from the content plan. */
 export const highlights: string[] = [
+  "Built Thorium's delivery tooling and brought AI agents into its delivery workflow, started its developer standards, and interview its developer candidates.",
   "Lead engineer on Diageo's brand sites since 2021, including the Guinness.com and Smirnoff.com rebuilds, and the PR reviewer on all of them.",
   "Took Zacapa Rum through Diageo's Technical Assessment, the first Thorium site to go through it.",
   "Built most of Galaxy Digital's newer sites: Asset Management, Ventures, Gravity and the Digital Assets Academy.",
-  "Built Thorium's delivery tooling, started its developer standards, and interview its developer candidates.",
 ]
 
 /** Six checks with the projects and pages that demonstrate them. */
@@ -88,9 +88,35 @@ export const checks = [
   },
 ]
 
-/** Daily AI practice from the content plan. */
-export const aiPractice =
-  'I build with AI every day. A planning model runs the main thread, and Claude and GPT models take the implementation, each matched to the task. My agents share a notes vault as long-term memory, follow skills I wrote for design research and code standards, and run side by side in a terminal setup built for it. At Thorium I brought the same approach into our delivery workflow.'
+/** The workflow study offer: its statement, copy, steps and terms. */
+export const workflowStudy = {
+  statement: 'I watch how the work is really done, pick the few things worth automating, and build the first one.',
+  copy: [
+    'We pick one person, usually the owner or the manager most of the work passes through. For a week they record their normal work and talk me through it. I list every task that repeats, how often it happens and how long it takes, and score each one: does automating it make money, save time or improve quality?',
+    'You get the ranked list, with each task marked: AI does it, AI drafts it and a person approves, or it stays with a person. I recommend one to build first.',
+  ],
+  steps: [
+    'A first call',
+    'A week of your real work, recorded',
+    'The ranked list',
+    'One first build, in your own accounts',
+    'The number, before and after',
+    'Kept running, and the next one built',
+  ],
+  facts: [
+    ['Study', 'one person, one week'],
+    ['You own', 'the accounts, the logins, a written guide'],
+    ['A person approves', 'anything that sends money or messages a customer'],
+  ] as (readonly [string, string])[],
+}
+
+/** The systems I run, one paragraph per entry. */
+export const systems: string[] = [
+  "I run my own work the way I'd set up a client's. Everything I know about a project, a client or a decision lives in one vault of plain notes that my agents read before they act and write to when they finish. Plans live there as steps that get ticked as the work lands. Each morning it gives me a digest of what came in and what is due.",
+  'On top of it, a planning model runs each job and hands the building to other models, each matched to the task, following skills I wrote for research, design and code standards.',
+  'The shape changes with the business: a vault, a planner, a set of routines. What stays the same is that the people keep the decisions and the system keeps the record.',
+  'At Thorium I brought the same approach into our delivery workflow.',
+]
 
 /** Skill groups from the content plan in display order. */
 export const skills = [
