@@ -277,7 +277,7 @@
     "ink": "/ink/line-title.webp",
     "arrival": "/ink/line-title.arrival.webp",
     "w": 134,
-    "h": 1088
+    "h": 624
   },
   "line-place": {
     "kind": "inscription",
@@ -291,7 +291,7 @@
     "ink": "/ink/line-standfirst.webp",
     "arrival": "/ink/line-standfirst.arrival.webp",
     "w": 268,
-    "h": 2240
+    "h": 2048
   },
   "line-selectedWork": {
     "kind": "inscription",
@@ -409,7 +409,7 @@
     "kind": "inscription",
     "ink": "/ink/long-bio1.webp",
     "arrival": "/ink/long-bio1.arrival.webp",
-    "w": 1340,
+    "w": 938,
     "h": 1568
   },
   "long-bio2": {

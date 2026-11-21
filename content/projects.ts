@@ -871,7 +871,6 @@ export const clientFilters: Filter<'all' | 'systems' | Exclude<Category, 'thoriu
 export const tagFilters: Filter<Tag>[] = [
   { id: 'compliance', label: 'Compliance' },
   { id: 'accessibility', label: 'Accessibility' },
-  { id: 'ai', label: 'AI' },
   { id: 'motion', label: 'Motion' },
   { id: 'commerce', label: 'Commerce' },
   { id: 'performance', label: 'Performance' },
