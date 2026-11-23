@@ -364,8 +364,8 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     end: 2026,
     role: 'Built them',
     client: 'Thorium Digital',
-    label: 'QA, dashboards, docs, CMS sync, AI agents',
-    what: "Built the agency's delivery tooling: automated visual and accessibility QA, client reporting dashboards, a documentation platform, CMS sync tools, and AI agents that run routine checks.",
+    label: 'AI agents, QA, dashboards, docs, CMS sync',
+    what: "Built the agency's delivery tooling: AI agents that run routine checks, automated visual and accessibility QA, client reporting dashboards, a documentation platform and CMS sync tools.",
     record: ["Alongside the tools, I started the agency's developer standards in 2025."],
     built: [
       'Automated QA: visual regression against baselines, with accessibility and performance checks.',
@@ -534,15 +534,15 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     end: 2026,
     role: 'Lead engineer and PR reviewer',
     client: 'Diageo',
-    label: 'Our Tequila Journey and Peggy Gou',
-    what: 'Led the Our Tequila Journey pages with scroll-driven motion, and the Peggy Gou collaboration page.',
+    label: 'Tequila 101 and Peggy Gou',
+    what: 'Led the Tequila 101 pages with scroll-driven motion, and the Peggy Gou collaboration page.',
     record: [],
     built: [],
     story: {
       site: "Don Julio's site on Diageo's DDP2 platform.",
       built:
-        'Led the Our Tequila Journey pages, with their components, scroll-driven animation in Lenis and a new footer. Built the commerce pieces: buy near you, find your tequila, and MikMak buy buttons. Then built the Peggy Gou collaboration page in five weeks: gallery, recipes, product breakdown, buy near you, and an accessibility pass.',
-      highlights: ['The Our Tequila Journey scroll', 'The Peggy Gou page', 'Find your tequila'],
+        'Led the Tequila 101 pages, with their components, scroll-driven animation in Lenis and a new footer. Built the commerce pieces: buy near you, find your tequila, and MikMak buy buttons. Then built the Peggy Gou collaboration page in five weeks: gallery, recipes, product breakdown, buy near you, and an accessibility pass.',
+      highlights: ['The Tequila 101 scroll', 'The Peggy Gou page', 'Find your tequila'],
     },
     stack: ['Next.js', 'TypeScript', 'GSAP', 'Lenis', 'MikMak'],
     links: [
@@ -682,7 +682,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Own work',
     client: null,
     label: 'Automated site audits',
-    what: "A system that audits a business's websites on its own: it crawls them, scores compliance, privacy, accessibility and AI search, keeps the evidence and writes the fix list.",
+    what: "My own system, in use at an agency. It crawls a business's websites, scores compliance, privacy, accessibility and AI search, keeps the evidence and writes the fix list.",
     record: ['In use at an agency.'],
     built: [],
     study: {

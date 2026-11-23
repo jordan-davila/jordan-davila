@@ -5,6 +5,7 @@ export const experience = [
     where: 'Thorium Digital',
     place: 'East Brunswick, NJ',
     when: 'Sep 2021 – present',
+    note: "Lead engineer on Diageo's brand sites. Also builds the agency's delivery tools and AI agents, and interviews its developer candidates.",
   },
   {
     role: 'Frontend Developer (freelance)',
@@ -121,6 +122,10 @@ export const systems: string[] = [
 /** Skill groups from the content plan in display order. */
 export const skills = [
   {
+    group: 'AI',
+    items: ['Claude and GPT models', 'the AI SDK', 'agents and tool use', 'image models'],
+  },
+  {
     group: 'Frontend',
     items: [
       'Next.js (App Router)',
@@ -156,10 +161,6 @@ export const skills = [
     ],
   },
   {
-    group: 'AI',
-    items: ['Claude and GPT models', 'the AI SDK', 'agents and tool use', 'image models'],
-  },
-  {
     group: 'Languages',
     items: ['TypeScript', 'JavaScript', 'Swift', 'Python', 'PHP'],
   },
@@ -168,7 +169,7 @@ export const skills = [
 /** Certifications with their stated validity. */
 export const certifications = [
   { name: 'Contentful Certified Professional', when: 'Sep 2025 – Sep 2027' },
-  { name: 'Vercel certification', when: '2026' },
+  { name: 'Vercel certification coursework', when: '2026' },
   { name: 'Contentful Certified Content Manager', when: 'May 2025 – May 2027' },
 ]
 
