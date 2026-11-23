@@ -10,7 +10,7 @@ import { Dot } from '@/components/ui/Dot'
 import { person } from '@/content/person'
 import { highlights } from '@/content/record'
 
-const INTRO = { inscriptionX: 296, inscriptionY: 168, kanjiX: 58, kanjiY: 112, textX: 590, textY: 170, textW: 410, highlightsX: 1084, highlightsY: 170, highlightsW: 320, catRight: 40, catBottom: 74, catH: 410, reedsX: 336, reedsBottom: 78, reedsH: 250 }
+const INTRO = { inscriptionX: 296, inscriptionY: 168, kanjiX: 58, kanjiY: 112, textX: 590, textY: 170, textW: 410, highlightsX: 1084, highlightsY: 170, highlightsW: 320, catRight: 40, catBottom: 74, catH: 410, reedsX: 336, reedsBottom: 0, reedsH: 380 }
 
 /** Panel two: 自己紹介, the first paragraph of the bio set large, the four highlights and the way to /about. */
 export function Introduction() {

@@ -53,7 +53,7 @@ export function Contact() {
       </div>
       <InkPlate plate="tex-splatter-b" layer="under" className="home-contact__splatter" />
       <ul className="home-contact__details" data-koi-avoid="">
-        {[{ label: person.email, href: `mailto:${person.email}` }, ...links].map((link) => (
+        {[{ label: person.email, href: `mailto:${person.email}` }, ...links.filter((link) => link.href !== person.resume)].map((link) => (
           <li key={link.label}>
             <ArrowLink href={link.href} direction="out">
               {link.label}

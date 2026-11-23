@@ -38,7 +38,7 @@ export function Hero() {
     <InkPlate plate="tex-wash-a" className="hero__wash" layer="under" reveal="load" duration={2.2} />
     <InkPlate plate="title-koi" className="hero__ghost" tone="soft" flip="y" layer="under" reveal="load" delay={0.3} duration={2} />
     <div className="hero__text" data-koi-avoid="">
-      <div className="hero__id"><h1 className="visually-hidden">{person.name}</h1><p className="label stone">{person.title} · {person.location}</p></div>
+      <h1 className="visually-hidden">{person.name}</h1>
       <p className="hero__standfirst t-standfirst">{before}{after === undefined ? null : <em ref={word} className="t-em">{EMPHASIS}</em>}{after}</p>
     </div>
     <span ref={underline} className="hero__underline"><InkPlate plate="mark-underline-1" tone="vermilion" layer="over" reveal="load" delay={1.5} duration={0.5} /></span>

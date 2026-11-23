@@ -61,9 +61,9 @@ export function Night() {
       <KoiSpot x={1566} y={772} size={30} weight={1} />
       <KoiPathPoint x={60} y={760} phone={[80.0, 10.9]} at={0.5} size={28} />
       <KoiPathPoint x={373} y={800} phone={[51.2, 59.2]} at={0.42} />
-      <KoiPathPoint x={889} y={470} phone={[80.0, 95.3]} at={0.5} />
-      <KoiPathPoint x={1293} y={125} at={0.55} />
-      <KoiPathPoint x={1748} y={125} at={0.58} />
+      <KoiPathPoint x={1200} y={810} phone={[80.0, 95.3]} at={0.5} />
+      <KoiPathPoint x={1540} y={620} at={0.5} />
+      <KoiPathPoint x={1775} y={290} at={0.55} />
     </div>
   )
 }

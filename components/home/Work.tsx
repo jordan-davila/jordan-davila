@@ -6,13 +6,12 @@ import Link from 'next/link'
 import { TallFrame } from '@/components/frame/TallFrame'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import { KanjiTitle } from '@/components/jp/KanjiTitle'
-import { featured } from '@/content/featured'
-import { getProject, projects } from '@/content/projects'
-import { pad } from '@/lib/format'
+import { getProject } from '@/content/projects'
+import { ArrowLink } from '@/components/ui/ArrowLink'
 import type { CSSProperties } from 'react'
 
 /** The four frames of panel three: where each hangs (vh from the top) and which slice of its recording it shows. */
-const WORK = { stampW: 152, headingX: 36, headingY: 96, framesX: 500, frameGap: 64 }
+const WORK = { stampW: 152, headingX: 36, headingY: 96, framesX: 500, frameGap: 64, allX: 2332, allY: 600 }
 const frames = [
   { slug: 'zacapa-rum', drop: 166 },
   { slug: 'smirnoff', drop: 222 },
@@ -20,17 +19,15 @@ const frames = [
   { slug: 'donjulio', drop: 228 },
 ]
 
-/** Panel three: 仕事 and the first four featured projects as tall frames with their text. */
+/** Panel three: client work, as four tall frames with their text and the way to the full index. */
 export function Work() {
   return (
     <div className="work" style={placement(WORK)}>
       <div className="work__head">
         <KanjiTitle captionSide="right" captionAlign="end" caption="selectedWork" title="work" />
         <div className="work__title" data-koi-avoid="">
-          <h2 className="label">Selected work</h2>
-          <p className="label stone">
-            {pad(featured.length)} of {pad(projects.length)}
-          </p>
+          <h2 className="label">Client work</h2>
+          <p className="label stone">Diageo · since 2021</p>
         </div>
       </div>
 
@@ -68,6 +65,10 @@ export function Work() {
         })}
       </ol>
 
+      <p className="work__all" data-koi-avoid="">
+        <ArrowLink href="/work">All work</ArrowLink>
+      </p>
+
       <KoiSpot x={1420} y={724} phone={[26, 7]} weight={2} />
       <KoiSpot x={1958} y={700} weight={2} />
       <KoiSpot x={2646} y={700} size={30} weight={2} />
@@ -76,7 +77,7 @@ export function Work() {
       <KoiPathPoint x={1121} y={125} phone={[77.3, 59.3]} at={0.53} />
       <KoiPathPoint x={1596} y={125} phone={[50.1, 84.7]} at={0.56} />
       <KoiPathPoint x={2051} y={340} at={0.5} />
-      <KoiPathPoint x={2485} y={650} at={0.5} />
+      <KoiPathPoint x={2560} y={740} at={0.5} />
     </div>
   )
 }

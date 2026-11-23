@@ -1,7 +1,5 @@
 import { KanjiTitle } from '@/components/jp/KanjiTitle'
-import { ArrowLink } from '@/components/ui/ArrowLink'
 import { Label } from '@/components/ui/Label'
-import { person } from '@/content/person'
 import { experience } from '@/content/record'
 import { KoiPathPoint } from './KoiPathPoint'
 import { KoiSpot } from './KoiSpot'
@@ -28,8 +26,6 @@ export const RECORD = {
   columnsY: 672,
   columnW: 215,
   columnStep: 223,
-  resumeX: 1540,
-  resumeY: 380,
 } satisfies Placement
 
 /** Panel seven: the career record from oldest to newest along one fine rule. */
@@ -64,13 +60,6 @@ export function Record() {
             </li>
           ))}
       </ol>
-      <ArrowLink
-        className="home-record__resume"
-        href={person.resume}
-        direction="down"
-      >
-        Résumé
-      </ArrowLink>
       <KoiSpot x={1180} y={270} phone={[40, 11]} weight={2} />
       <KoiSpot x={1696} y={196} weight={1} />
       <KoiPathPoint x={564} y={205} phone={[40.0, 16.7]} at={0.548} size={28} />
