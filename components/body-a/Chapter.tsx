@@ -1,6 +1,6 @@
 import type { ElementType, ReactNode } from 'react'
 import { KoiPoint } from './KoiPoint'
-import { roman, stagger } from './text'
+import { stagger } from './text'
 
 type TitleProps = { id?: string; title: string; as?: ElementType; className?: string }
 
@@ -16,14 +16,13 @@ export function StaggerTitle({ id, title, as: Tag = 'h2', className = '' }: Titl
 
 type Props = { id: string; title: string; number?: number; accent?: boolean; hidden?: boolean; className?: string; children: ReactNode }
 
-/** One chapter: the hairline stem, its numeral, the staggered title, the vermilion mark, then the body; it also carries the koi's point in the right margin. */
-export function Chapter({ id, title, number, accent, hidden, className = '', children }: Props) {
+/** One chapter: the hairline stem, the staggered title, the vermilion mark, then the body; it also carries the koi's point in the right margin. */
+export function Chapter({ id, title, accent, hidden, className = '', children }: Props) {
   return (
     <section id={`chapter-${id}`} className={`a-chapter ${className}`} aria-labelledby={id} data-a-chapter={hidden ? undefined : ''}>
       {hidden ? <h2 id={id} className="visually-hidden">{title}</h2> : (
         <header className={`a-head${accent ? ' a-head--accent' : ''}`} data-a-head="">
           <span className="a-head__stem" aria-hidden="true" />
-          {number ? <span className="a-head__numeral" aria-hidden="true">{roman(number)}</span> : null}
           <StaggerTitle id={id} title={title} />
           <span className="a-head__mark" aria-hidden="true" />
         </header>
@@ -39,10 +38,10 @@ export function Rise({ as: Tag = 'div', className, children }: { as?: ElementTyp
   return <Tag className={className} data-a-rise="">{children}</Tag>
 }
 
-/** Facts as centred "label / value" lines. */
+/** Facts as a table on hairlines: the label left, the value right. */
 export function Facts({ items, className = '' }: { items: (readonly [string, ReactNode])[]; className?: string }) {
   return (
-    <dl className={`a-facts ${className}`} data-a-rise="">
+    <dl className={`a-facts a-facts--table ${className}`} data-a-rise="">
       {items.map(([label, value]) => (
         <div key={label} className="a-fact">
           <dt>{label}</dt>

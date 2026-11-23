@@ -6,7 +6,6 @@ import { WorkList } from '@/components/body-a/WorkList'
 import { PAGE_CROPS, cropFocusY } from '@/components/body-a/crops'
 import { PAINTED } from '@/components/page/paintings'
 import { clientFilters, isSystem, projects, tagFilters, tagLabels } from '@/content/projects'
-import { pad } from '@/lib/format'
 
 /** Work index metadata. */
 export const metadata: Metadata = { title: 'Work', description: `${projects.length} projects`, alternates: { canonical: '/work' } }
@@ -20,7 +19,6 @@ export default function WorkPage() {
     <article className="page inner-page body-a a-page a-page--work">
       <Entrances />
       <Hero far={art.far} near={art.near} focus={[crop.at[0], cropFocusY(crop)]} farFocus={[0.5, 0.5]} crop={crop} sun={art.sun} sunPhone={art.sunPhone} sunAt={[68, 22]} mark={<InkPlate plate="title-work" reveal="load" delay={0.6} duration={1.2} />} title="Work" koi={{ from: [28, 40], to: [74, 80], heading: 26 }}>
-        <p className="a-hero__count">{pad(projects.length)} projects</p>
       </Hero>
       <div className="a-body">
         <WorkList rows={rows} clientFilters={clientFilters} tagFilters={tagFilters} tagLabels={tagLabels} />

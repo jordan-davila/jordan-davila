@@ -52,10 +52,7 @@ export default function AuditsPage() {
         title="Find what your website leaks, blocks or misses, before someone else does."
         sentence
         lead={
-          <p>
-            I build websites for Diageo&apos;s brands under their legal, accessibility and
-            claims-review rules. I check other businesses&apos; sites the same way.
-          </p>
+          <p>My Audit System crawls your site, scores it and keeps the evidence. Then I fix what it finds.</p>
         }
         koi={{ from: [26, 40], to: [87, 80], heading: 22 }}
       >

@@ -47,6 +47,12 @@ const TITLE_LINES: Record<string, readonly string[]> = {
   'What I built': ['What I', 'built'],
   'Start with the evidence. The first check is free.': ['Start with', 'the evidence.', 'The first', 'check is free.'],
   'From finding to fix': ['From finding', 'to fix'],
+  'How it runs': ['How it', 'runs'],
+  'What you get': ['What you', 'get'],
+  'After the list': ['After the', 'list'],
+  'An example': ['An', 'example'],
+  'Terms': ['Terms'],
+  'Education and certifications': ['Education and', 'certifications'],
   'Let’s look at the finding.': ['Let’s look', 'at the', 'finding.'],
 }
 

@@ -82,7 +82,7 @@
 @media (width >= 64rem) and (36rem <= height < 50rem) {
   .body-a { --a-header: calc(22 * var(--uh) * var(--tw-header-top, 1) + 3rem + 44 * var(--uw)); }
   .body-a.a-page--about { --a-header-rise: calc(40 * var(--uw) + 5.4svh - 0.5rem); }
-  .body-a.a-page--healthcare:has(.a-hero__sentence) { --a-art-min: 10.25rem; }
+  .body-a.a-page--healthcare:has(.a-hero__sentence) { --a-art-min: 9.9rem; }
 }
 
 /* ---------- The hero: the painting alone, then the title on paper ---------- */
@@ -390,3 +390,49 @@ main > article.body-a.a-page--missing { --page-band: var(--a-air); }
   .body-a .a-hero__label { margin-bottom: calc(10 * var(--uw)); }
   .body-a .a-hero__art::before { height: 2.25rem; }
 }
+
+/* ---------- Round 11: the workflow study page, About's study line and the Thorium note ---------- */
+
+.body-a .a-entry__note { max-width: calc(31em * var(--a-measure-scale, 1)); margin: 0.6em auto 0; font: var(--tw-text-weight, 400) var(--a-small) / calc(1.5 * var(--a-text-leading)) var(--font-text); text-wrap: balance; }
+main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-space-10); padding-top: var(--a-space-8); border-top: 1px solid var(--rule); }
+.body-a .a-more { display: inline-block; padding-block: 0.55em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; text-decoration-color: var(--rule-strong); transition: text-decoration-color var(--a-t1) var(--a-ease); }
+.body-a .a-more:is(:hover, :focus-visible) { text-decoration-color: var(--color-vermilion); }
+.body-a.a-page .a-chapter > .a-entries + .a-entries--tight { margin-top: var(--a-space-15); }
+.body-a.a-page--study .a-hero__art::before { content: none; }
+.body-a.a-page--study .a-hero__plate .ink-plate { width: calc(16 * var(--uw)); }
+@media (width >= 64rem) and (height >= 36rem) { .body-a.a-page--study .a-hero__plate .ink-plate { width: calc(17 * var(--a-hu)); } }
+@media (width >= 37.5rem) and (orientation: landscape) and (not ((width >= 64rem) and (height >= 36rem))) { .body-a.a-page--study .a-hero__plate .ink-plate { width: calc(11 * var(--uw)); } }
+.body-a.a-page--study .painted__layer--far { opacity: 0.5; }
+@media (width < 37.5rem) {
+  .body-a.a-page--study { --a-art: 30svh; --a-art-min: 12rem; --a-drop: 3svh; }
+  .body-a.a-page--study .a-hero__text { padding-top: calc(16 * var(--uw)); }
+  .body-a.a-page--study .a-hero__plate { margin-bottom: calc(12 * var(--uw)); }
+  .body-a.a-page--study .a-hero__plate .ink-plate { width: calc(11 * var(--uw)); }
+  .body-a.a-page--study .a-hero__label { margin-bottom: calc(12 * var(--uw)); }
+  .body-a.a-page--study .a-hero__lead { margin-top: calc(18 * var(--uw)); }
+}
+
+/* ---------- Round 13: Jordan's project page notes ---------- */
+/* More air above and below the Japanese mark on every hero; on desktop the painting gives up the same height so the lead stays on the first screen. */
+.body-a.a-page .a-hero__plate { margin-top: calc(8 * var(--uw)); margin-bottom: calc(30 * var(--uw)); }
+@media (width < 37.5rem) { .body-a.a-page.a-page--study .a-hero__plate { margin-top: calc(6 * var(--uw)); margin-bottom: calc(18 * var(--uw)); } }
+@media (width >= 37.5rem) and (orientation: landscape) and (not ((width >= 64rem) and (height >= 36rem))) {
+  .body-a.a-page .a-hero__plate { margin-top: calc(6 * var(--uw)); margin-bottom: calc(16 * var(--uw)); }
+}
+@media (width >= 64rem) and (height >= 36rem) {
+  .body-a { --a-fold: calc(10.7rem + 245 * var(--a-hu) + 36 * var(--uw)); }
+  .body-a.a-page--about { --a-fold: calc(8.2rem + 182 * var(--a-hu) + 36 * var(--uw)); }
+  .body-a.a-page .a-hero__plate { margin-top: calc(14 * var(--a-hu)); margin-bottom: calc(22 * var(--a-hu)); }
+}
+/* A chapter head without its numeral: the title hangs straight from the stem. */
+.body-a .a-head__stem + .a-title { margin-top: 1.75rem; }
+/* Facts as a table on hairlines, like the numbered rows. */
+.body-a .a-facts--table { max-width: var(--a-measure); border-bottom: 1px solid var(--rule); text-align: left; }
+.body-a .a-facts--table .a-fact { display: grid; grid-template-columns: minmax(5.5em, 8.5em) minmax(0, 1fr); column-gap: var(--a-space-5); align-items: baseline; padding: 1.1em 0; border-top: 1px solid var(--rule); text-wrap: wrap; }
+.body-a .a-facts--table .a-fact + .a-fact { margin-top: 0; }
+.body-a .a-facts--table .a-fact :is(dt, dd) { display: block; margin: 0; }
+.body-a .a-facts--table .a-fact dt { font: var(--tw-label-weight, 500) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; }
+.body-a .a-facts--table .a-fact dt::after { content: none; }
+/* More room between the "Next" kicker and the next project's painting. */
+.body-a .a-next__name { margin-top: var(--a-space-12); }
+

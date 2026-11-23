@@ -676,6 +676,11 @@
   letter-spacing: calc(-0.02em + var(--tw-display-tracking, 0em));
 }
 
+/* The longest label stays on one line on the narrowest phones. */
+@media (max-width: 23.75rem) {
+  .menu__en { font-size: calc((1.125rem + 22 * var(--uw)) * var(--scale)); white-space: nowrap; }
+}
+
 .menu__ja {
   padding-top: 0.5rem;
   line-height: 1;

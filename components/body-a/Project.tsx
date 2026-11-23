@@ -7,10 +7,9 @@ import { ArrowLink } from '@/components/ui/ArrowLink'
 import { BleedMedia } from '@/components/work/BleedMedia'
 import { NightGround } from '@/components/work/NightGround'
 import { paintings } from '@/content/paintings'
-import { diageoNote, nextProject, projects, tagLabels } from '@/content/projects'
+import { clientFilters, diageoNote, nextProject, tagLabels } from '@/content/projects'
 import { stillAlt } from '@/content/stills'
 import type { Project as ProjectContent } from '@/content/types'
-import { pad } from '@/lib/format'
 import { mediaItems } from '@/lib/media'
 import { Chapter, Facts, Rise, StaggerTitle } from './Chapter'
 import { ChapterIndex } from './ChapterIndex'
@@ -61,7 +60,6 @@ export function Project({ project }: { project: ProjectContent }) {
       <ul className="a-out__list">{project.links.map((link) => <li key={link.href}><ArrowLink href={link.href} direction="out">{link.label}</ArrowLink></li>)}</ul>
     </Rise>
   ) : null
-  const full = project.media.kind === 'clip' ? <p className="a-out__full"><a href={project.media.clip}>The full recording of {project.name} (MP4)</a></p> : null
   const study = project.tier === 'case' ? project.study : undefined
   const story = project.tier === 'story' ? project.story : undefined
   const record = project.record.filter((paragraph) => paragraph !== project.what)
@@ -90,7 +88,6 @@ export function Project({ project }: { project: ProjectContent }) {
         <>
           <div className="a-media" data-a-bleed=""><BleedMedia className="a-media__frame" frame={{ aspectRatio: String(ratio), '--a-ratio': ratio } as CSSProperties} item={item} alt={alts[0] ?? project.name} index={project.index} focus={item.h > item.w * 1.2 ? [0.5, 0] : undefined} /></div>
           {links}
-          {full}
         </>
       ),
     })
@@ -157,14 +154,11 @@ export function Project({ project }: { project: ProjectContent }) {
         sunPhone={art.sunPhone}
         sunAt={art.side === 'right' ? [30, 30] : [70, 30]}
         mark={<InkPlate plate={`num-${project.index}`} reveal="load" delay={0.6} duration={1.2} />}
-        label={<>{project.client ?? project.category} · {project.years}</>}
+        label={<>{project.client ?? clientFilters.find((filter) => filter.id === project.category)?.label ?? project.category} · {project.years}</>}
         title={project.name}
         lead={<p>{project.what}</p>}
         koi={art.side === 'right' ? { from: [72, 42], to: [85, 84], heading: 160 } : { from: [26, 42], to: [76, 82], heading: 22 }}
-      >
-        <p className="a-hero__line">{project.label}</p>
-        <p className="a-hero__count"><span>{pad(project.index)}</span> <span>/ {pad(projects.length)}</span></p>
-      </Hero>
+      />
       <div className="a-body">
         <ChapterIndex items={shown.map(({ id, title }) => ({ id, title }))} />
         {parts.map((part) => (

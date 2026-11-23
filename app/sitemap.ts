@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     '',
     '/work',
+    '/workflows',
     '/about',
     '/audits',
     '/healthcare',

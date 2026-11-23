@@ -86,10 +86,6 @@ export default function HealthcarePage() {
         }
         koi={{ from: [38, -19], to: [78, 80], heading: 4, size: 17, wide: [[14, 26], [90, 96]] }}
       >
-        <p className="a-hero__line">
-          I build websites for Diageo&apos;s brands, under its accessibility and claims-review
-          rules.
-        </p>
         <div className="a-actions">
           <BookButton />
           <a href={`mailto:${person.email}`} className="a-mail">{person.email}</a>

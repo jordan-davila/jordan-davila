@@ -14,7 +14,7 @@ import { Seal } from './Seal'
 const nav = [
   { href: '/work', label: 'Work', plate: "title-work" },
   { href: '/about', label: 'About', plate: "title-about" },
-  { href: '/audits', label: 'Audits', plate: "title-auditsFull" },
+  { href: '/workflows', label: 'Workflows', plate: "title-workflows" },
   { href: '/contact', label: 'Contact', plate: "title-contact" },
 ]
 

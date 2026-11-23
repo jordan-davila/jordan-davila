@@ -10,6 +10,8 @@ export const ja = {
     contact: 'お問い合わせ',
     record: '経歴',
     checks: '点検項目',
+    study: '業務調査',
+    workflows: '自動化',
     galaxy: '銀河',
     milkyWay: '天の川',
     lost: '迷子',

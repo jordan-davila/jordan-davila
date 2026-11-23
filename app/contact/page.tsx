@@ -39,7 +39,7 @@ export default function ContactPage() {
           <Rise className="a-out">
             <ul className="a-out__list">
               <li><ArrowLink href={`mailto:${person.email}`} direction="out">{person.email}</ArrowLink></li>
-              {links.map((link) => <li key={link.label}><ArrowLink href={link.href} direction={link.label === 'Résumé' ? 'down' : 'out'}>{link.label}</ArrowLink></li>)}
+              {links.filter((link) => link.href !== person.resume).map((link) => <li key={link.label}><ArrowLink href={link.href} direction="out">{link.label}</ArrowLink></li>)}
             </ul>
           </Rise>
           <p className="a-hero__count">{person.location}</p>

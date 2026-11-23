@@ -62,6 +62,20 @@
     "w": 768,
     "h": 3072
   },
+  "title-study": {
+    "kind": "kanji",
+    "ink": "/ink/title-study.webp",
+    "arrival": "/ink/title-study.arrival.webp",
+    "w": 768,
+    "h": 3072
+  },
+  "title-workflows": {
+    "kind": "kanji",
+    "ink": "/ink/title-workflows.webp",
+    "arrival": "/ink/title-workflows.arrival.webp",
+    "w": 768,
+    "h": 2304
+  },
   "title-galaxy": {
     "kind": "kanji",
     "ink": "/ink/title-galaxy.webp",

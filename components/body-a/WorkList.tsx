@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Category, Filter, Project, Tag } from '@/content/types'
 import { pad } from '@/lib/format'
 import { KoiPoint } from './KoiPoint'
@@ -14,12 +14,23 @@ type Props = { rows: Row[]; clientFilters: Filter<ClientId>[]; tagFilters: Filte
 export function WorkList({ rows, clientFilters, tagFilters, tagLabels }: Props) {
   const [client, setClient] = useState<ClientId>('all')
   const [tag, setTag] = useState<Tag | null>(null)
+  useEffect(() => {
+    const read = () => {
+      const wanted = new URLSearchParams(window.location.search).get('filter')
+      const chip = clientFilters.find((f) => f.id === wanted)
+      if (chip) setClient(chip.id)
+      else if (tagFilters.some((f) => f.id === wanted)) setTag(wanted as Tag)
+    }
+    read()
+    window.addEventListener('popstate', read)
+    return () => window.removeEventListener('popstate', read)
+  }, [clientFilters, tagFilters])
   const shown = rows.filter((row) => (client === 'all' || (client === 'systems' ? row.system : row.category === client)) && (!tag || row.tags.includes(tag)))
   return (
     <section className="a-work" aria-label="Projects">
       <div className="a-filters" role="group" aria-label="Filter projects">
         <div className="a-filters__row" role="group" aria-labelledby="a-filter-client">
-          <span id="a-filter-client" className="a-filters__label">Client</span>
+          <span id="a-filter-client" className="a-filters__label">Browse</span>
           <ul>{clientFilters.map((f) => <li key={f.id}><button type="button" className="a-chip" aria-pressed={client === f.id} onClick={() => setClient(f.id)}>{f.label}</button></li>)}</ul>
         </div>
         <div className="a-filters__row" role="group" aria-labelledby="a-filter-shows">
