@@ -9,9 +9,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     '',
     '/work',
+    '/websites',
     '/ai-agents',
     '/about',
-    '/audits',
     '/healthcare',
     '/contact',
     ...projects.map((p) => `/work/${p.slug}`),

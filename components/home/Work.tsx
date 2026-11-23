@@ -19,7 +19,7 @@ const frames = [
   { slug: 'donjulio', drop: 228 },
 ]
 
-/** Panel three: client work, as four tall frames with their text and the way to the full index. */
+/** Panel three: client work, as four tall frames with their text, the way to the full index and the way to the web offer. */
 export function Work() {
   return (
     <div className="work" style={placement(WORK)}>
@@ -27,7 +27,7 @@ export function Work() {
         <KanjiTitle captionSide="right" captionAlign="end" caption="selectedWork" title="work" />
         <div className="work__title" data-koi-avoid="">
           <h2 className="label">Client work</h2>
-          <p className="label stone">Diageo · since 2021</p>
+          <p className="label stone">Diageo · since 2021 · at&nbsp;Thorium&nbsp;Digital</p>
         </div>
       </div>
 
@@ -65,9 +65,10 @@ export function Work() {
         })}
       </ol>
 
-      <p className="work__all" data-koi-avoid="">
-        <ArrowLink href="/work">All work</ArrowLink>
-      </p>
+      <ul className="work__all" data-koi-avoid="">
+        <li><ArrowLink href="/work">All work</ArrowLink></li>
+        <li><ArrowLink href="/websites">Websites for your business</ArrowLink></li>
+      </ul>
 
       <KoiSpot x={1420} y={724} phone={[26, 7]} weight={2} />
       <KoiSpot x={1958} y={700} weight={2} />

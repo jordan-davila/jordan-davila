@@ -32,7 +32,7 @@ function Rows({ items }: { items: string[] }) {
   return <Rise as="ol" className="a-rows">{items.map((item) => <li key={item}>{item}</li>)}</Rise>
 }
 
-/** Body version A of a project page: the painting alone on top, the record on paper under it, then every part of the page as a centred chapter. */
+/** Body version A of a project page: the painting alone on top, the record on paper under it, every part of the page as a centred chapter, then the two offers and the next project. */
 export function Project({ project }: { project: ProjectContent }) {
   const media = mediaItems(project)
   const item = media[0]
@@ -53,7 +53,7 @@ export function Project({ project }: { project: ProjectContent }) {
     ...(project.client ? [['Client', project.client] as const] : []),
     ...(project.stack.length ? [['Stack', project.stack.join(', ')] as const] : []),
   ]
-  const note = project.category === 'diageo' ? diageoNote : null
+  const note = project.category === 'diageo' && !project.tags.includes('ai') ? diageoNote : null
   const links = project.links.length ? (
     <Rise className="a-out">
       {item ? <h3 className="a-out__label">Links</h3> : null}
@@ -166,6 +166,11 @@ export function Project({ project }: { project: ProjectContent }) {
             {part.body}
           </Chapter>
         ))}
+        <div className="a-offer">
+          <Rise as="p" className="a-note">
+            What I build for your business: <Link className="a-more" href="/websites">Websites</Link><span aria-hidden="true"> · </span><Link className="a-more" href="/ai-agents">AI agents</Link>
+          </Rise>
+        </div>
         <nav aria-label="Next project" className="a-next">
           <span className="a-close__stem" aria-hidden="true" />
           <p className="a-next__kicker">Next · <KanjiNumber value={next.index} className="a-next__number" /></p>

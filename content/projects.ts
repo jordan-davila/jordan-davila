@@ -682,7 +682,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Own work',
     client: null,
     label: 'Automated site audits',
-    what: "My own system, in use at an agency. It crawls a business's websites, scores compliance, privacy, accessibility and AI search, keeps the evidence and writes the fix list.",
+    what: "My own system, in use at an agency. It crawls a business's websites, checks for privacy, accessibility and AI search, keeps the evidence and writes the fix list.",
     record: ['In use at an agency.'],
     built: [],
     study: {
@@ -690,7 +690,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
       sections: [
         {
           label: 'Method',
-          text: 'It crawls each site, scores performance, accessibility, SEO, compliance and AI discoverability, captures the evidence (screenshots and network requests) and generates the report and the fix list.',
+          text: 'It crawls each site, checks for performance, accessibility, SEO and AI discoverability, captures the evidence (screenshots and network requests) and generates the report and the fix list.',
         },
         {
           label: 'Spirits brands',
@@ -708,7 +708,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     },
     stack: ['TypeScript', 'Node.js', 'Lighthouse', 'axe'],
     links: [
-      { label: 'Audits', href: '/audits' },
+      { label: 'Websites: the check', href: '/websites#chapter-check' },
       { label: 'Website fixes for medical groups', href: '/healthcare' },
     ],
     category: 'products',
@@ -724,18 +724,18 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     years: '2026',
     start: 2026,
     end: 2026,
-    role: 'Demo',
-    client: null,
-    label: "Demo · answers from the brand's catalog",
-    what: "A demo shopping assistant for spirits brands that answers from the brand's own product and recipe content.",
-    record: ['It is a demo, not a production feature.'],
+    role: 'Built at Thorium Digital',
+    client: 'Diageo',
+    label: "Zacapa Rum · answers from the brand's catalog",
+    what: "A chat assistant I worked on at Thorium Digital for Zacapa Rum. It answers from the brand's own product and recipe content.",
+    record: [],
     built: [
       'A chat assistant with tools that read products and recipes from Contentful.',
       'Design tokens and typography exported from Supernova.',
     ],
     stack: ['Next.js', 'TypeScript', 'Contentful'],
     links: [],
-    category: 'products',
+    category: 'diageo',
     chapter: 'open-source',
     tags: ['ai', 'commerce'],
     tier: 'entry',

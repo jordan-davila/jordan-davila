@@ -50,8 +50,8 @@ export default function AboutPage() {
         <section className="a-intro" aria-label="Biography">
           <Rise className="a-copy">{person.bio.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</Rise>
           <Rise className="a-copy a-copy--study">
-            <p>For businesses I build AI agents: I study how the work is really done, pick the few things worth handing to an agent, and build the first one.</p>
-            <p><Link className="a-more" href="/ai-agents">How it works</Link></p>
+            <p>For businesses I build websites and AI agents.</p>
+            <p><Link className="a-more" href="/websites">Websites</Link><span aria-hidden="true"> · </span><Link className="a-more" href="/ai-agents">AI agents</Link></p>
           </Rise>
           <KoiPoint x={90} y={50} at={0.5} size={13} />
         </section>

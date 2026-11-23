@@ -482,3 +482,17 @@ main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-spa
 .body-a .a-faq__item::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size var(--a-t2) var(--a-ease), opacity var(--a-t2) var(--a-ease), content-visibility var(--a-t2) allow-discrete; }
 .body-a .a-faq__item[open]::details-content { block-size: auto; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .body-a .a-faq__item::details-content { transition: none; } }
+
+/* ---------- Round 15, part 2: the Websites page, the lines between the two offers and the offer line on case pages ---------- */
+/* The Websites mark is five glyphs tall, so it is drawn narrower than the two-glyph marks. */
+.body-a.a-page--websites .a-hero__plate .ink-plate { width: calc(14 * var(--uw)); }
+@media (width >= 64rem) and (height >= 36rem) { .body-a.a-page--websites .a-hero__plate .ink-plate { width: calc(17 * var(--a-hu)); } }
+@media (width >= 37.5rem) and (orientation: landscape) and (not ((width >= 64rem) and (height >= 36rem))) { .body-a.a-page--websites .a-hero__plate .ink-plate { width: calc(10 * var(--uw)); } }
+/* A line to the other offer: a short hairline, one sentence, then its arrow link, centred. */
+.body-a .a-between, .body-a .a-offer { position: relative; padding: calc(var(--a-air) * 0.6) var(--gutter) 0; }
+.body-a .a-cross { display: flex; flex-direction: column; align-items: center; gap: var(--a-space-3); max-width: var(--a-measure); margin-inline: auto; text-align: center; }
+.body-a .a-cross::before { content: ''; display: block; width: 1.75rem; height: 1px; margin-bottom: var(--a-space-3); background: var(--rule-strong); }
+.body-a .a-cross__line { font: var(--tw-text-weight, 400) var(--a-copy) / calc(1.65 * var(--a-text-leading)) var(--font-text); text-wrap: balance; }
+.body-a .a-cross .arrow-link { align-items: center; min-height: 2.75rem; }
+/* Contact's new lead takes its height from the painting on desktop, so the large booking dot stays on the first screen. */
+@media (width >= 64rem) and (height >= 36rem) { .body-a.a-page--contact { --a-fold-more: 4rem; } }

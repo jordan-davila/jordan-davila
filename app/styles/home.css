@@ -41,7 +41,7 @@
 .hero__sign {
   position: absolute;
   top: calc(112 * var(--uw));
-  right: calc(204 * var(--uw));
+  right: calc(220 * var(--uw));
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-start;
@@ -1250,4 +1250,13 @@ html[data-koi='off'] .hero__still {
   .intro-art .art--reeds { left: calc(var(--reedsX) * var(--uw)); bottom: calc(var(--reedsBottom) * var(--uh)); height: calc(var(--reedsH) * var(--uh)); }
   .work__head { left: calc(var(--headingX) * var(--uw)); top: calc(var(--headingY) * var(--uh)); }
   .work__list { left: calc(var(--framesX) * var(--uw)); gap: calc(var(--frameGap) * var(--uw)); }
+}
+
+/* ---------- Round 15, part 2: the Introduction's links (the two offers paired, then About) and Client work's two ---------- */
+.intro__links { display: flex; flex-wrap: wrap; gap: calc(14 * var(--uw)) calc(36 * var(--uw)); margin-bottom: 0; padding: 0; list-style: none; }
+.intro__links li:last-child { flex-basis: 100%; }
+.work__all { display: grid; justify-items: start; gap: calc(14 * var(--uw)); margin-bottom: 0; padding: 0; list-style: none; }
+@media (width >= 64rem) and (height >= 36rem) {
+  .intro__links { gap: calc(16 * var(--uh)) calc(36 * var(--uw)); }
+  .work__all { gap: calc(16 * var(--uh)); }
 }

@@ -17,7 +17,7 @@ import './globals.css'
 /** Shared metadata, with indexing disabled unless opted in at build time. */
 export const metadata: Metadata = {
   metadataBase: new URL(person.site),
-  title: { default: `${person.name} · ${person.title}`, template: `%s · ${person.name}` },
+  title: { default: `${person.name} · ${person.title} · Websites and AI agents`, template: `%s · ${person.name}` },
   description: person.summary,
   robots: process.env.INDEX === '1' ? undefined : { index: false, follow: false },
   openGraph: { type: 'website', siteName: person.name, locale: 'en_US' },

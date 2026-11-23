@@ -13,12 +13,13 @@ import { Seal } from './Seal'
 
 const nav = [
   { href: '/work', label: 'Work', plate: "title-work" },
-  { href: '/about', label: 'About', plate: "title-about" },
+  { href: '/websites', label: 'Websites', plate: "title-websites" },
   { href: '/ai-agents', label: 'AI agents', plate: "title-workflows" },
+  { href: '/about', label: 'About', plate: "title-about" },
   { href: '/contact', label: 'Contact', plate: "title-contact" },
 ]
 
-/** The hanging header: seal and name on the left, the four pages with their Japanese on the right, the phone menu. Each item turns to paper on ink while it is over a night area. */
+/** The hanging header: seal and name on the left, the five pages with their Japanese on the right, the phone menu. Each item turns to paper on ink while it is over a night area. */
 export function SiteHeader() {
   const pathname = usePathname()
   const menu = useRef<HTMLDialogElement>(null)
@@ -103,7 +104,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <div className="menu__foot menu__item" style={{ '--n': 4 } as CSSProperties}>
+        <div className="menu__foot menu__item" style={{ '--n': 5 } as CSSProperties}>
           <BookButton />
           <a className="label link" href={`mailto:${person.email}`}>
             {person.email}

@@ -76,6 +76,13 @@
     "w": 768,
     "h": 2304
   },
+  "title-websites": {
+    "kind": "kanji",
+    "ink": "/ink/title-websites.webp",
+    "arrival": "/ink/title-websites.arrival.webp",
+    "w": 768,
+    "h": 3840
+  },
   "title-galaxy": {
     "kind": "kanji",
     "ink": "/ink/title-galaxy.webp",
@@ -305,7 +312,7 @@
     "ink": "/ink/line-standfirst.webp",
     "arrival": "/ink/line-standfirst.arrival.webp",
     "w": 268,
-    "h": 2048
+    "h": 2336
   },
   "line-selectedWork": {
     "kind": "inscription",
@@ -423,7 +430,7 @@
     "kind": "inscription",
     "ink": "/ink/long-bio1.webp",
     "arrival": "/ink/long-bio1.arrival.webp",
-    "w": 938,
+    "w": 1072,
     "h": 1568
   },
   "long-bio2": {

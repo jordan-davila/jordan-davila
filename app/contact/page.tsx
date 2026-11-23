@@ -12,7 +12,7 @@ import { links, person } from '@/content/person'
 /** Contact page metadata. */
 export const metadata: Metadata = { title: 'Contact', description: 'Book 15 minutes', alternates: { canonical: '/contact' } }
 
-/** Contact: the boat alone on top, the title and the booking button on paper, then the direct links. */
+/** Contact: the boat alone on top, the title, the lead and the booking button on paper, then the direct links. */
 export default function ContactPage() {
   const crop = PAGE_CROPS.contact
   return (
@@ -29,6 +29,7 @@ export default function ContactPage() {
         sunAt={[70, 22]}
         mark={<InkPlate plate="title-contact" reveal="load" delay={0.6} duration={1.2} />}
         title="Contact"
+        lead={<p>Book 15 minutes about a website or an AI agent for your business. For anything else, email me.</p>}
         koi={{ from: [26, 34], to: [76, 78], heading: 16 }}
       >
         <div className="a-actions"><BookButton large /></div>

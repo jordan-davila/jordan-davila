@@ -126,7 +126,7 @@ const CHAPTERS = [
   { id: 'agents-book', title: 'Book 15 minutes' },
 ]
 
-/** AI agents: the cairn alone on top, the offer and its marks card on paper under it, then ten centred chapters. */
+/** AI agents: the cairn alone on top, the offer and its marks card on paper under it, ten centred chapters, and the line to Websites before the close. */
 export default function AiAgentsPage() {
   return (
     <article className="page inner-page body-a a-page a-page--study">
@@ -265,6 +265,13 @@ export default function AiAgentsPage() {
             ))}
           </Rise>
         </Chapter>
+
+        <div className="a-between">
+          <Rise className="a-cross">
+            <p className="a-cross__line">Is your website bringing you calls? I build those too.</p>
+            <ArrowLink href="/websites">Websites</ArrowLink>
+          </Rise>
+        </div>
 
         <Chapter id="agents-book" title="Book 15 minutes" number={10} accent>
           <Rise as="p" className="a-statement">What&apos;s the task that eats your evenings?</Rise>

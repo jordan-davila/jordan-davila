@@ -34,7 +34,7 @@ export function OwnWork() {
         <Label as="h2" className="own__heading">
           Systems · 2024 – 2026
         </Label>
-        <p className="own__line t-lead">An agency&apos;s delivery tools, my own audit system and a demo assistant.</p>
+        <p className="own__line t-lead">Tools I built: an agency&apos;s delivery tools, my own audit system and a shopping assistant for Zacapa Rum.</p>
       </div>
       {frames.map((frame) => (
         <ProjectFrame key={frame.slug} slug={frame.slug} className={frame.className} />

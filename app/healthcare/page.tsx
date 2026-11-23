@@ -15,20 +15,20 @@ export const metadata: Metadata = {
   alternates: { canonical: '/healthcare' },
   title: { absolute: 'Website privacy and accessibility fixes for medical groups' },
   description:
-    "Jordan Davila fixes privacy and accessibility problems on medical groups' websites. Start with a free check of the finding in your email.",
+    "I fix privacy and accessibility problems on medical groups' websites, such as booking pages whose addresses reach ad platforms. The first check is free.",
 }
 
 const CHECKS = [
   ['Page addresses sent to ad platforms', 'Booking pages and condition pages whose address is sent to Google Ads, Meta or Microsoft Ads.'],
   ['Session recorders on sensitive pages', 'Hotjar, Microsoft Clarity and FullStory.'],
   ['Tracking before consent', 'Tracking that starts before the cookie banner choice.'],
-  ['Booking forms people can use', 'Forms that screen readers can’t use. WCAG 2.1 AA is the standard.'],
+  ['Booking forms people can use', 'Forms that screen readers can’t use. WCAG 2.1 AA is the standard HHS adopted.'],
 ]
 const STEPS = [
   ['A free evidence check', 'The finding in the email, with screenshots and captured requests.'],
   ['An audit', 'A whole-site check and a fix list.'],
   ['The fix', 'Tracking, accessibility or a rebuild, based on the audit.'],
-  ['A rescan and written record', 'A record for your practice’s compliance file.'],
+  ['A rescan and written record', 'A dated record of what was checked, found and fixed, for your files.'],
   ['Monitoring, if you want it', 'A monthly rescan, report and small fixes when a problem comes back.'],
 ]
 const TERMS = [
@@ -101,11 +101,11 @@ export default function HealthcarePage() {
 
         <Chapter id="checks-title" title="What I check" number={2}>
           <Entries items={CHECKS} counted />
-          <p className="a-note">HHS moved its web accessibility deadline to May 11, 2027 for practices with 15 or more employees that take Medicaid or other HHS funds.</p>
+          <p className="a-note">HHS moved its web accessibility deadline to May 11, 2027 for providers with 15 or more employees that receive HHS funds such as Medicaid, and to May 10, 2028 for smaller ones. Accessibility lawsuits under the ADA don’t wait for either date.</p>
         </Chapter>
 
         <Chapter id="process-title" title="From finding to fix" number={3}>
-          <Rise as="p" className="a-statement">Ad tracking keeps working without health data.</Rise>
+          <Rise as="p" className="a-statement">Ad tracking can keep running without sending health data.</Rise>
           <Entries items={STEPS} counted />
         </Chapter>
 
@@ -120,7 +120,7 @@ export default function HealthcarePage() {
             <BookButton large />
             <a href={`mailto:${person.email}`} className="a-mail">{person.email}</a>
           </Rise>
-          <p className="a-note">This service isn’t legal advice.</p>
+          <p className="a-note">I find and fix the technical side: what your website sends, to whom and when, and whether people can use it. Whether it meets a law is your lawyer’s call. This isn’t legal advice.</p>
           <p className="a-note"><Link href="/work/site-audits" prefetch={false} className="a-mail">Audit System</Link></p>
         </Chapter>
       </div>
