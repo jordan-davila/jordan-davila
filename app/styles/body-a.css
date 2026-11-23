@@ -436,3 +436,49 @@ main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-spa
 /* More room between the "Next" kicker and the next project's painting. */
 .body-a .a-next__name { margin-top: var(--a-space-12); }
 
+
+/* ---------- Round 15: the AI agents page, its marks card, named method rows and the questions ---------- */
+/* The marks card under the hero: a hairline frame, the label, the three marks side by side on hairlines, the line under them; stacked on phones. */
+.body-a .a-card { width: min(100%, 52rem); margin: var(--a-space-15) auto 0; padding: var(--a-space-7) 0 var(--a-space-6); border: 1px solid var(--rule); }
+.body-a .a-card__label { padding-inline: var(--a-space-6); font: var(--tw-label-weight, 500) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; text-align: center; text-wrap: balance; color: var(--fg-soft); }
+.body-a .a-card__rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; margin-top: var(--a-space-6); border-block: 1px solid var(--rule); font: var(--tw-text-weight, 400) var(--a-copy) / calc(1.5 * var(--a-text-leading)) var(--font-text); text-align: center; }
+.body-a .a-card__row { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--a-space-3); padding: var(--a-space-6) var(--a-space-5); }
+.body-a .a-card__row + .a-card__row { border-left: 1px solid var(--rule); }
+.body-a .a-card__row :is(dt, dd) { margin: 0; }
+.body-a .a-card__row dt { align-self: end; font: var(--tw-label-weight, 500) var(--a-counter) / 1.45 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; text-wrap: balance; }
+.body-a .a-card__row dd { text-wrap: balance; }
+.body-a .a-card__line { margin-top: var(--a-space-5); padding-inline: var(--a-space-6); font: var(--tw-text-weight, 400) var(--a-small) / calc(1.5 * var(--a-text-leading)) var(--font-text); text-align: center; text-wrap: balance; color: var(--fg-soft); }
+@media (width < 37.5rem) {
+  .body-a .a-card { margin-top: var(--a-space-12); padding-block: var(--a-space-6) var(--a-space-5); }
+  .body-a .a-card__rows { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .body-a .a-card__row { grid-row: auto; grid-template-rows: none; padding: var(--a-space-5); }
+  .body-a .a-card__row + .a-card__row { border-left: 0; border-top: 1px solid var(--rule); }
+}
+/* A use's outcome: a short hairline, then one line in the display face. */
+.body-a .a-entry__outcome { max-width: calc(31em * var(--a-measure-scale, 1)); margin: 1.2em auto 0; font-family: var(--font-display); font-size: calc(var(--a-copy) * 1.1); font-weight: var(--a-display-weight); line-height: calc(1.4 * var(--a-display-leading)); text-wrap: balance; }
+.body-a .a-entry__outcome::before { content: ''; display: block; width: 1.75rem; height: 1px; margin: 0 auto 1.1em; background: var(--rule-strong); }
+/* Method rows that carry a name and a line: the name in the display face, the counter level with it. */
+.body-a .a-rows--named > li { padding-block: 1.45em; }
+@media (width >= 64rem) and (height >= 36rem) {
+  .body-a .a-rows--named > li { display: grid; grid-template-columns: 3.1em minmax(0, 1fr); align-items: baseline; padding-left: 0; }
+  .body-a .a-rows--named > li::before { position: static; grid-row: 1; }
+  .body-a .a-rows--named > li > * { grid-column: 2; }
+}
+.body-a .a-rows__name { font-family: var(--font-display); font-size: calc(var(--a-name) * 0.9); font-weight: var(--a-display-weight); line-height: calc(1.25 * var(--a-display-leading)); letter-spacing: calc(-0.01em + var(--tw-display-tracking, 0em)); text-wrap: balance; }
+.body-a .a-rows__text { margin-top: 0.5em; text-wrap: pretty; }
+/* The questions: native disclosures on hairlines, every answer in the page; the plus folds to a minus and the answer opens on a timed height. */
+.body-a .a-faq { max-width: var(--a-measure); margin-inline: auto; border-bottom: 1px solid var(--rule); font: var(--tw-text-weight, 400) var(--a-copy) / calc(1.65 * var(--a-text-leading)) var(--font-text); interpolate-size: allow-keywords; }
+.body-a .a-faq__item { border-top: 1px solid var(--rule); }
+.body-a .a-faq__question { display: flex; align-items: baseline; justify-content: space-between; gap: var(--a-space-6); padding: 1.05em 0; list-style: none; cursor: pointer; font-family: var(--font-display); font-size: calc(var(--a-name) * 0.9); font-weight: var(--a-display-weight); line-height: calc(1.3 * var(--a-display-leading)); letter-spacing: calc(-0.01em + var(--tw-display-tracking, 0em)); text-wrap: pretty; }
+.body-a .a-faq__question::-webkit-details-marker { display: none; }
+.body-a .a-faq__question { margin-inline: -0.6em; padding-inline: 0.6em; }
+.body-a .a-faq__question:focus-visible { outline-offset: -1.5px; }
+.body-a .a-faq__sign { position: relative; flex: none; align-self: center; width: 0.8125rem; height: 0.8125rem; color: var(--fg-soft); transition: color var(--a-t1) var(--a-ease); }
+.body-a .a-faq__sign::before, .body-a .a-faq__sign::after { content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 1px; margin-top: -0.5px; background: currentColor; transition: rotate var(--a-t2) var(--a-ease); }
+.body-a .a-faq__sign::after { rotate: 90deg; }
+.body-a .a-faq__question:is(:hover, :focus-visible) .a-faq__sign, .body-a .a-faq__item[open] .a-faq__sign { color: var(--a-accent); }
+.body-a .a-faq__item[open] .a-faq__sign::after { rotate: 0deg; }
+.body-a .a-faq__answer { max-width: 34em; padding-bottom: 1.5em; text-wrap: pretty; }
+.body-a .a-faq__item::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size var(--a-t2) var(--a-ease), opacity var(--a-t2) var(--a-ease), content-visibility var(--a-t2) allow-discrete; }
+.body-a .a-faq__item[open]::details-content { block-size: auto; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .body-a .a-faq__item::details-content { transition: none; } }

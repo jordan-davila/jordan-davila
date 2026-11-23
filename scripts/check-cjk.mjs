@@ -1,5 +1,5 @@
 const origin = process.env.SITE_ORIGIN ?? 'http://localhost:3426'
-const routes = ['/', '/work', '/work/zacapa-rum', '/work/galaxy-gravity', '/work/site-audits', '/workflows', '/about', '/audits', '/healthcare', '/contact', '/not-a-real-page']
+const routes = ['/', '/work', '/work/zacapa-rum', '/work/galaxy-gravity', '/work/site-audits', '/ai-agents', '/about', '/audits', '/healthcare', '/contact', '/not-a-real-page']
 const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u
 const decode = (text) => text.replace(/&#(x[\da-f]+|\d+);?/gi, (_, value) => String.fromCodePoint(value[0].toLowerCase() === 'x' ? parseInt(value.slice(1), 16) : Number(value)))
 let failed = false

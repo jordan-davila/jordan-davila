@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   turbopack: { root: import.meta.dirname },
+  async redirects() {
+    return [{ source: '/workflows', destination: '/ai-agents', permanent: true }]
+  },
 }
 
 /** Standalone app configuration without v21's engine aliases. */

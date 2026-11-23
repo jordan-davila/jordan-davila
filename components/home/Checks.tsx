@@ -8,15 +8,15 @@ import { KoiPathPoint } from './KoiPathPoint'
 import { KoiSpot } from './KoiSpot'
 import { placement, type Placement } from './placement'
 
-const STATEMENT = 'I watch how the work is really done, pick the few things worth automating, and build the first one.'
-const MARKS = 'Each task is marked: AI does it, AI drafts it and a person approves, or it stays with a person.'
+const STATEMENT = 'I study how the work is really done, pick the few things worth handing to an agent, and build the first one.'
+const MARKS = 'Each task is marked: the agent does it, the agent drafts it and you approve, or it stays with you.'
 const STEPS = [
   'A first call',
-  "A week of your business's real work, recorded",
+  'A week of your work, recorded',
   'The ranked list',
-  'One first build, in your own accounts',
+  'The first agent, in your accounts',
   'The number, before and after',
-  'Kept running, and the next one built',
+  'Kept running, then the next one quoted',
 ]
 
 type Stone = { y: number; left: number; right: number }
@@ -61,13 +61,13 @@ const CHECKS = {
 const { stones, petals, ...positions } = CHECKS
 const map: Placement = positions
 
-/** Panel five: the workflow study, its six steps joined to the measured centres of the painted stones, from the bottom up. */
+/** Panel five: the AI agents offer, its six steps joined to the measured centres of the painted stones, from the bottom up. */
 export function Checks() {
   return (
     <div className="home-panel checks" style={placement(map)}>
       <KanjiTitle className="home-checks__kanji" title="workflows" />
       <div className="home-checks__heading" data-koi-avoid="">
-        <Label as="h2">AI Workflows</Label>
+        <Label as="h2">AI agents</Label>
         <p className="home-checks__statement t-lead">{STATEMENT}</p>
       </div>
       <ol className="home-checks__list">
@@ -100,7 +100,7 @@ export function Checks() {
       <div className="home-checks__aside" data-koi-avoid="">
         <p className="home-checks__marks t-body stone">{MARKS}</p>
         <BookButton className="home-checks__book" />
-        <ArrowLink className="home-checks__more" href="/workflows">
+        <ArrowLink className="home-checks__more" href="/ai-agents">
           How it works
         </ArrowLink>
       </div>

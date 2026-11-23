@@ -27,7 +27,7 @@ export default function HomePage() {
           { id: 'galaxy', name: 'Galaxy', width: 130, body: <Night />, under: <NightArt /> },
           {
             id: 'checks',
-            name: 'AI Workflows',
+            name: 'AI agents',
             width: 134,
             body: <Checks />,
             under: <ChecksArt />,
