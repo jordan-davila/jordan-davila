@@ -4,8 +4,8 @@ import { links, person } from '@/content/person'
 
 const pages = [
   { href: '/work', label: 'Work' },
-  { href: '/websites', label: 'Websites' },
-  { href: '/ai-agents', label: 'AI agents' },
+  { href: '/sites', label: 'Sites' },
+  { href: '/ai-agents', label: 'Agents' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ]

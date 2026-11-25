@@ -42,7 +42,7 @@ type Tex = { url: string; texture: WebGLTexture | null; w: number; h: number; re
 type Media = { el: HTMLVideoElement | HTMLImageElement; texture: WebGLTexture | null; w: number; h: number; ready: boolean; dirty: boolean; live: boolean; src: string; watching: boolean; poster: boolean; bytes: number }
 type Plate = {
   el: HTMLElement; id: string; kind: InkKind; tune: KindTuning; layer: 'under' | 'over'; reveal: 'enter' | 'load' | 'manual' | 'none'
-  homeNight: boolean; soft: boolean; cover: boolean; fx: number; fy: number; density: number; vermilion: number; flipX: number; flipY: number; cos: number; sin: number; quarter: number; night: boolean; backing: number
+  homeNight: boolean; soft: boolean; cover: boolean; fx: number; fy: number; density: number; vermilion: number; flipX: number; flipY: number; cos: number; sin: number; quarter: number; night: boolean; backing: number; ft: number; fb: number
   inkUrl: string; arrivalUrl: string; pw: number; ph: number; from: number; to: number; delay: number; duration: number; axis: string
   x: number; y: number; w: number; h: number; hot: number; proof: number; ox: number; oy: number
   target: number; p: number; wet: number; seen: boolean; started: number; state: string
@@ -51,7 +51,7 @@ type Plate = {
 }
 
 const KINDS: InkKind[] = ['kanji', 'inscription', 'stamp', 'painting', 'texture', 'ground', 'bleed']
-const WATCHED = ['data-ink-plate', 'data-ink-src', 'data-ink-arrival', 'data-ink-kind', 'data-ink-layer', 'data-ink-reveal', 'data-ink-fit', 'data-ink-focus', 'data-ink-tone', 'data-ink-flip', 'data-ink-rotate', 'data-ink-night', 'data-ink-backing', 'data-ink-window', 'data-ink-delay', 'data-ink-duration', 'data-ink-media-on', 'data-ink-axis', 'data-ink-size']
+const WATCHED = ['data-ink-plate', 'data-ink-src', 'data-ink-arrival', 'data-ink-kind', 'data-ink-layer', 'data-ink-reveal', 'data-ink-fit', 'data-ink-focus', 'data-ink-tone', 'data-ink-flip', 'data-ink-rotate', 'data-ink-night', 'data-ink-backing', 'data-ink-feather', 'data-ink-window', 'data-ink-delay', 'data-ink-duration', 'data-ink-media-on', 'data-ink-axis', 'data-ink-size']
 const clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x))
 const num = (value: string | undefined, fallback: number): number => { const n = parseFloat(value ?? ''); return Number.isFinite(n) ? n : fallback }
 
@@ -194,6 +194,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
   const parse = (el: HTMLElement, old: Plate | undefined): Plate => {
     const d = el.dataset
     const kind = KINDS.includes(d.inkKind as InkKind) ? (d.inkKind as InkKind) : 'painting'
+    const feather = (d.inkFeather ?? '').split(/[\s,]+/)
     const focus = (d.inkFocus ?? '').split(/[\s,]+/), span = (d.inkWindow ?? '').split(/[\s,]+/), size = (d.inkSize ?? '').split(/[\s,]+/)
     // A quarter turn happens inside the box. Any other angle turns the box about its centre.
     const degrees = num(d.inkRotate, 0), quarter = Math.abs(degrees / 90 - Math.round(degrees / 90)) < 1e-4 ? ((Math.round(degrees / 90) % 4) + 4) % 4 : -1
@@ -204,7 +205,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       homeNight: el.classList.contains('night-art__ground'), soft: d.inkTone === 'soft',
       cover: d.inkFit === 'cover', fx: clamp(num(focus[0], 0.5), 0, 1), fy: clamp(num(focus[1], 0.5), 0, 1),
       density: d.inkTone === 'soft' ? T.softDensity : 1, vermilion: d.inkTone === 'vermilion' ? 1 : 0,
-      flipX: d.inkFlip?.includes('x') ? 1 : 0, flipY: d.inkFlip?.includes('y') ? 1 : 0, cos: Math.cos(turn), sin: Math.sin(turn), quarter: Math.max(0, quarter), night: d.inkNight !== undefined, backing: d.inkBacking === undefined ? 0 : d.inkBacking === 'shape' ? 2 : 1,
+      flipX: d.inkFlip?.includes('x') ? 1 : 0, flipY: d.inkFlip?.includes('y') ? 1 : 0, cos: Math.cos(turn), sin: Math.sin(turn), quarter: Math.max(0, quarter), night: d.inkNight !== undefined, backing: d.inkBacking === undefined ? 0 : d.inkBacking === 'shape' ? 2 : 1, ft: num(feather[0], 0), fb: num(feather[1], 0),
       inkUrl: d.inkSrc ?? '', arrivalUrl: d.inkArrival ?? '', pw: num(size[0], 0), ph: num(size[1], 0),
       from: num(span[0], NaN), to: num(span[1], NaN), delay: num(d.inkDelay, 0), duration: num(d.inkDuration, NaN), axis: el.closest<HTMLElement>('[data-ink-axis]')?.dataset.inkAxis ?? '',
       x: old?.x ?? 0, y: old?.y ?? 0, w: old?.w ?? 0, h: old?.h ?? 0, hot: old?.hot ?? 0, proof: 0, ox: 0, oy: 0,
@@ -422,6 +423,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     gl.uniform4f(u('uGrain'), k.blot, k.fibre, k.tooth, k.grain)
     gl.uniform4f(u('uTone'), (p.soft ? T.softDensity : p.density) * T.density * (p.id === 'tex-stars' ? NIGHT_TUNING.stars : 1) * (p.media ? 1 - p.soak : 1), p.vermilion, p.night ? 1 : 0, coverage ? 1 : 0)
     gl.uniform1f(u('uBack'), coverage ? 0 : p.backing)
+    gl.uniform2f(u('uFeather'), Math.min(p.ft, p.h * 0.3), Math.min(p.fb, p.h * 0.15))
     gl.uniform3f(u('uKind'), isMedia ? 1 : 0, isMedia || p.cover && !p.night ? T.deckle : 0, k.mapBlur)
     gl.uniform1f(u('uPack'), p.ink?.texture ? p.ink.pack : 0)
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, p.arrival?.texture ?? dummy)

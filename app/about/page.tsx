@@ -25,6 +25,12 @@ const CHAPTERS = [
   { id: 'education', title: 'Education and certifications' },
 ]
 
+/** One row of a record table: what and who on the first line, where and any note on a quieter second line. */
+function Row({ main, sub }: { main: string[]; sub: (string | undefined)[] }) {
+  const line = (parts: (string | undefined)[]) => parts.filter(Boolean).map((part, i) => <span key={part}>{i ? <span aria-hidden="true"> · </span> : null}{part}</span>)
+  return <><span className="a-fact__main">{line(main)}</span><span className="a-fact__sub">{line(sub)}</span></>
+}
+
 /** About: the portrait alone on top, then the biography and the career record as centred chapters. */
 export default function AboutPage() {
   const [opening, ...rest] = systems
@@ -40,6 +46,7 @@ export default function AboutPage() {
         sunPhone={[0.66, 0.2]}
         sunAt={[58.5, 13]}
         portrait
+        koiBehind
         mark={<InkPlate plate="title-about" reveal="load" delay={0.6} duration={1.2} />}
         title="About"
         lead={<p>{person.bio[0]}</p>}
@@ -50,8 +57,8 @@ export default function AboutPage() {
         <section className="a-intro" aria-label="Biography">
           <Rise className="a-copy">{person.bio.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</Rise>
           <Rise className="a-copy a-copy--study">
-            <p>For businesses I build websites and AI agents.</p>
-            <p><Link className="a-more" href="/websites">Websites</Link><span aria-hidden="true"> · </span><Link className="a-more" href="/ai-agents">AI agents</Link></p>
+            <p>For businesses I build sites and AI agents.</p>
+            <p><Link className="a-more" href="/sites">Sites</Link><span aria-hidden="true"> · </span><Link className="a-more" href="/ai-agents">AI agents</Link></p>
           </Rise>
           <KoiPoint x={90} y={50} at={0.5} size={13} />
         </section>
@@ -66,16 +73,7 @@ export default function AboutPage() {
         </Chapter>
 
         <Chapter id="experience" title="Experience" number={3}>
-          <Rise as="ol" className="a-entries">
-            {experience.map((entry) => (
-              <li key={entry.where + entry.when} className="a-entry">
-                <h3 className="a-entry__name">{entry.where}</h3>
-                <p className="a-entry__text">{entry.role}</p>
-                <p className="a-entry__meta"><span>{entry.when}</span><span>{entry.place}</span></p>
-                {'note' in entry && entry.note ? <p className="a-entry__note">{entry.note}</p> : null}
-              </li>
-            ))}
-          </Rise>
+          <Facts className="a-facts--rows" items={experience.map((entry) => [entry.when, <Row key={entry.when} main={[entry.where, entry.role]} sub={[entry.place, 'note' in entry ? entry.note : undefined]} />] as const)} />
         </Chapter>
 
         <Chapter id="skills" title="Skills" number={4}>
@@ -83,23 +81,8 @@ export default function AboutPage() {
         </Chapter>
 
         <Chapter id="education" title="Education and certifications" number={5}>
-          <Rise as="ul" className="a-entries">
-            {education.map((entry) => (
-              <li key={entry.school} className="a-entry">
-                <h3 className="a-entry__name">{entry.school}</h3>
-                <p className="a-entry__text">{entry.study}</p>
-                <p className="a-entry__meta"><span>{entry.when}</span><span>{entry.place}</span></p>
-              </li>
-            ))}
-          </Rise>
-          <Rise as="ul" className="a-entries a-entries--tight">
-            {certifications.map((certification) => (
-              <li key={certification.name} className="a-entry">
-                <h3 className="a-entry__name">{certification.name}</h3>
-                <p className="a-entry__meta"><span>{certification.when}</span></p>
-              </li>
-            ))}
-          </Rise>
+          <Facts className="a-facts--rows" items={education.map((entry) => [entry.when, <Row key={entry.when} main={[entry.school, entry.study]} sub={[entry.place]} />] as const)} />
+          <Facts className="a-facts--names" items={certifications.map((certification) => [certification.name, certification.when] as const)} />
         </Chapter>
 
         <div className="a-close" aria-hidden="true">

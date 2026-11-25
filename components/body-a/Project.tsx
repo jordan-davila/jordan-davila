@@ -71,7 +71,7 @@ export function Project({ project }: { project: ProjectContent }) {
       hidden: !project.tags.length,
       body: (
         <>
-          {project.tags.length ? <Rise as="ul" className="a-lines">{project.tags.map((tag) => <li key={tag}>{tagLabels[tag]}</li>)}</Rise> : null}
+          {project.tags.length ? <Rise as="ul" className="a-statement a-shows">{project.tags.map((tag) => <li key={tag}>{tagLabels[tag]}</li>)}</Rise> : null}
           {note ? <p className="a-note">{note}</p> : null}
           <Facts items={facts} />
         </>
@@ -114,7 +114,7 @@ export function Project({ project }: { project: ProjectContent }) {
   } else if (story) {
     parts.push({ id: 'site', title: 'The site', body: <Passage text={story.site} /> })
     parts.push({ id: 'built', title: 'What I built', body: <Passage text={story.built} /> })
-    if (story.highlights.length) parts.push({ id: 'highlights', title: 'Highlights', body: <Rise as="ol" className="a-lines a-lines--counted">{story.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</Rise> })
+    if (story.highlights.length) parts.push({ id: 'highlights', title: 'Highlights', body: <Rows items={story.highlights} /> })
   } else {
     parts.push({ id: 'overview', title: 'Overview', body: <><Passage text={project.what} />{record.length ? <Rows items={record} /> : null}</> })
     if (project.built.length) parts.push({ id: 'built', title: 'What I built', body: <Rows items={project.built} /> })
@@ -150,6 +150,7 @@ export function Project({ project }: { project: ProjectContent }) {
         near={art.near}
         focus={[focus[0], cropFocusY(crop)]}
         crop={crop}
+        night={night}
         sun={art.sun}
         sunPhone={art.sunPhone}
         sunAt={art.side === 'right' ? [30, 30] : [70, 30]}
@@ -168,7 +169,7 @@ export function Project({ project }: { project: ProjectContent }) {
         ))}
         <div className="a-offer">
           <Rise as="p" className="a-note">
-            What I build for your business: <Link className="a-more" href="/websites">Websites</Link><span aria-hidden="true"> · </span><Link className="a-more" href="/ai-agents">AI agents</Link>
+            What I build for your business: <Link className="a-more" href="/sites">Sites</Link><span aria-hidden="true"> · </span><Link className="a-more" href="/ai-agents">AI agents</Link>
           </Rise>
         </div>
         <nav aria-label="Next project" className="a-next">

@@ -708,7 +708,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     },
     stack: ['TypeScript', 'Node.js', 'Lighthouse', 'axe'],
     links: [
-      { label: 'Websites: the check', href: '/websites#chapter-check' },
+      { label: 'Sites: the check', href: '/sites#chapter-check' },
       { label: 'Website fixes for medical groups', href: '/healthcare' },
     ],
     category: 'products',

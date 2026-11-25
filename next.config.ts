@@ -9,7 +9,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/workflows', destination: '/ai-agents', permanent: true },
-      { source: '/audits', destination: '/websites', permanent: true },
+      { source: '/websites', destination: '/sites', permanent: true },
+      { source: '/audits', destination: '/sites', permanent: true },
       { source: '/resume', destination: '/about', permanent: true },
       { source: '/projects/blocky-skies', destination: '/work/unity-games', permanent: true },
       { source: '/projects/even-monkeys-count', destination: '/work/unity-games', permanent: true },

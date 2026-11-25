@@ -67,7 +67,7 @@ export function Work() {
 
       <ul className="work__all" data-koi-avoid="">
         <li><ArrowLink href="/work">All work</ArrowLink></li>
-        <li><ArrowLink href="/websites">Websites for your business</ArrowLink></li>
+        <li><ArrowLink href="/sites">Sites for your business</ArrowLink></li>
       </ul>
 
       <KoiSpot x={1420} y={724} phone={[26, 7]} weight={2} />

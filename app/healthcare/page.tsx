@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { InkPlate } from '@/components/Plate'
-import { Chapter, Rise } from '@/components/body-a/Chapter'
+import { Chapter, Facts, Rise } from '@/components/body-a/Chapter'
 import { ChapterIndex } from '@/components/body-a/ChapterIndex'
 import { Entrances } from '@/components/body-a/Entrances'
 import { Hero } from '@/components/body-a/Hero'
@@ -45,14 +45,14 @@ const CHAPTERS = [
   { id: 'hc-book', title: 'Let’s look at the finding.' },
 ]
 
-/** One list of named entries with a line of copy each. */
-function Entries({ items, counted }: { items: string[][]; counted?: boolean }) {
+/** Numbered rows, each a name and a line of copy. */
+function Rows({ items }: { items: string[][] }) {
   return (
-    <Rise as={counted ? 'ol' : 'ul'} className={`a-entries${counted ? ' a-entries--counted' : ''}`}>
+    <Rise as="ol" className="a-rows a-rows--named">
       {items.map(([name, text]) => (
-        <li key={name} className="a-entry">
-          <h3 className="a-entry__name">{name}</h3>
-          <p className="a-entry__text">{text}</p>
+        <li key={name}>
+          <h3 className="a-rows__name">{name}</h3>
+          <p className="a-rows__text">{text}</p>
         </li>
       ))}
     </Rise>
@@ -100,18 +100,18 @@ export default function HealthcarePage() {
         </Chapter>
 
         <Chapter id="checks-title" title="What I check" number={2}>
-          <Entries items={CHECKS} counted />
+          <Rows items={CHECKS} />
           <p className="a-note">HHS moved its web accessibility deadline to May 11, 2027 for providers with 15 or more employees that receive HHS funds such as Medicaid, and to May 10, 2028 for smaller ones. Accessibility lawsuits under the ADA don’t wait for either date.</p>
         </Chapter>
 
         <Chapter id="process-title" title="From finding to fix" number={3}>
           <Rise as="p" className="a-statement">Ad tracking can keep running without sending health data.</Rise>
-          <Entries items={STEPS} counted />
+          <Rows items={STEPS} />
         </Chapter>
 
         <Chapter id="healthcare-pricing" title="Pricing" number={4}>
           <Rise as="p" className="a-statement">Flat fees, agreed before any work starts.</Rise>
-          <Entries items={TERMS} />
+          <Facts items={TERMS.map(([name, text]) => [name, text] as const)} />
         </Chapter>
 
         <Chapter id="hc-book" title="Let’s look at the finding." number={5} accent>

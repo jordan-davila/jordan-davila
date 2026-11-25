@@ -41,6 +41,7 @@ uniform float uWetStrength;
 uniform float uInkChanged;
 uniform float uNightChanged;
 uniform float uBack;   // 0 none, 1 the whole box, 2 the painted shape: an opaque ground (paper, or night in the night) under the ink
+uniform vec2 uFeather; // fade into the paper over this many pixels from the box's top and bottom edges, 0 for none
 uniform float uPack;   // ink texture layout: 0 premultiplied RGBA, 1 alpha only (ink colour uPackInk), 2 alpha and premultiplied grey with a fixed tint
 uniform vec3 uPackInk;
 in vec2 vL;
@@ -149,6 +150,9 @@ void main() {
     float deckle = (vnoise(q * 0.19 + 3.3) - 0.5) * 2.6 + (tooth - 0.5) * 1.8;
     clip *= smoothstep(-0.7, 0.7, min(rim.x, rim.y) - (1.3 + deckle) * uKind.y);
   }
+  // A banner fades into the paper at its top and bottom, so its crop never shows and nothing is laid over the koi.
+  if (uFeather.x > 0.0) clip *= smoothstep(0.0, uFeather.x, vL.y);
+  if (uFeather.y > 0.0) clip *= smoothstep(0.0, uFeather.y, uSize.y - vL.y);
   d *= uTone.x * clip;
   h *= uTone.x * clip * (1.0 - d);
   if (uTone.w > 0.5) { frag = vec4(d + h); return; }

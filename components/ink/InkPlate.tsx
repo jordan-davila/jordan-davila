@@ -18,6 +18,7 @@ export type InkPlateProps = {
   rotate?: number
   night?: boolean
   backing?: boolean | 'shape'
+  feather?: [number, number]
   media?: RefObject<HTMLVideoElement | HTMLImageElement | null>
   alt?: string
   className?: string
@@ -25,7 +26,7 @@ export type InkPlateProps = {
 }
 
 /** One baked ink plate: an empty box the ink stage paints, with a plain image inside for when the stage is off. */
-export function InkPlate({ plate, layer = 'over', reveal = 'enter', progress, window: span, delay, duration, fit = 'contain', focus, tone = 'ink', flip, rotate, night, backing = false, media, alt, className, style }: InkPlateProps) {
+export function InkPlate({ plate, layer = 'over', reveal = 'enter', progress, window: span, delay, duration, fit = 'contain', focus, tone = 'ink', flip, rotate, night, backing = false, feather, media, alt, className, style }: InkPlateProps) {
   const entry = PLATES[plate]
   if (!entry) {
     if (process.env.NODE_ENV !== 'production') console.warn(`ink: no plate "${plate}" in public/ink/plates.json`)
@@ -62,6 +63,7 @@ export function InkPlate({ plate, layer = 'over', reveal = 'enter', progress, wi
       data-ink-rotate={rotate}
       data-ink-night={night ? '' : undefined}
       data-ink-backing={backing === 'shape' ? 'shape' : backing ? '' : undefined}
+      data-ink-feather={feather ? feather.join(' ') : undefined}
     >
       {ink && tone === 'vermilion' ? <span className="ink-plate__img ink-plate__img--mark" style={{ WebkitMask: mask, mask, transform: turn || undefined }} /> : null}
       {/* eslint-disable-next-line @next/next/no-img-element -- the plain fallback of a canvas plate: no layout to shift, lazy, sized by its box */}

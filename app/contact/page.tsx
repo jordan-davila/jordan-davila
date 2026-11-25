@@ -29,7 +29,7 @@ export default function ContactPage() {
         sunAt={[70, 22]}
         mark={<InkPlate plate="title-contact" reveal="load" delay={0.6} duration={1.2} />}
         title="Contact"
-        lead={<p>Book 15 minutes about a website or an AI agent for your business. For anything else, email me.</p>}
+        lead={<p>Book 15 minutes about a site or an AI agent for your business. For anything else, email me.</p>}
         koi={{ from: [26, 34], to: [76, 78], heading: 16 }}
       >
         <div className="a-actions"><BookButton large /></div>

@@ -26,7 +26,7 @@ export function Introduction() {
         </h2>
         <p className="intro__bio t-lead">{person.bio[0]}</p>
         <ul className="intro__more intro__links">
-          <li><ArrowLink href="/websites">Websites</ArrowLink></li>
+          <li><ArrowLink href="/sites">Sites</ArrowLink></li>
           <li><ArrowLink href="/ai-agents">AI agents</ArrowLink></li>
           <li><ArrowLink href="/about">More about me</ArrowLink></li>
         </ul>
