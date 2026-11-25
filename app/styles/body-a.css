@@ -242,9 +242,9 @@
 /* ---------- Work: filters and rows ---------- */
 
 .body-a .a-work { padding-top: calc(var(--a-air) * 0.45); }
-/* The filters open the list as two hairline rows: the label on the left, the choices inline, the count at the end of the last row. */
+/* The filters open the list as two hairline rows: the label on the left, the choices inline. */
 .body-a .a-filters { max-width: 55rem; margin-inline: auto; text-align: start; border-top: 1px solid var(--rule); }
-.body-a .a-filters__row { display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto; align-items: center; column-gap: var(--a-space-5); padding-block: var(--a-space-2); }
+.body-a .a-filters__row { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; column-gap: var(--a-space-5); padding-block: var(--a-space-2); }
 .body-a .a-filters__row + .a-filters__row { border-top: 1px solid var(--rule); }
 .body-a .a-filters__label { display: block; margin: 0; font: var(--tw-label-weight, 500) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; color: var(--fg-soft); }
 .body-a .a-filters ul { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 var(--a-space-4); }
@@ -253,11 +253,9 @@
 .body-a .a-chip:focus-visible { outline: 1px solid var(--fg); outline-offset: 0.25rem; }
 .body-a.a-page .a-chip[aria-pressed='true'] { background: transparent; color: var(--fg); }
 .body-a .a-chip[aria-pressed='true']::before { content: ''; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--color-vermilion); }
-.body-a .a-filters__count { grid-column: 3; margin: 0; white-space: nowrap; font: var(--tw-label-weight, 500) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; color: var(--fg-soft); }
 @media (width < 37.5rem) {
-  .body-a .a-filters__row { grid-template-columns: minmax(0, 1fr) auto; padding-block: var(--a-space-5) var(--a-space-1); }
+  .body-a .a-filters__row { grid-template-columns: minmax(0, 1fr); padding-block: var(--a-space-5) var(--a-space-1); }
   .body-a .a-filters ul { grid-column: 1 / -1; grid-row: 2; column-gap: var(--a-space-5); }
-  .body-a .a-filters__count { grid-column: 2; grid-row: 1; }
 }
 .body-a.a-page .a-work > .a-projects { max-width: 55rem; margin: var(--a-space-4) auto 0; border-bottom: 1px solid var(--rule); }
 .body-a .a-project { position: relative; border-top: 1px solid var(--rule); }
@@ -447,6 +445,9 @@ main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-spa
 @media (width >= 37.5rem) and (orientation: landscape) and (not ((width >= 64rem) and (height >= 36rem))) { .body-a.a-page--sites .a-hero__plate .ink-plate { width: calc(10 * var(--uw)); } }
 /* The line to both offers before the next project. */
 .body-a .a-offer { position: relative; padding: calc(var(--a-air) * 0.6) var(--gutter) 0; }
+
+/* A centrepiece stands a fifth taller than the banner, rises out of its top edge and keeps its foot on the banner's bottom; the koi swims behind it. Phones already fill the banner with it. */
+@media (width >= 37.5rem) { .body-a .a-hero__art[data-a-crop] .painted__layer--near .a-hero__centerpiece { top: -20%; height: 120%; --a-crop-w: calc(120cqh * 1.5); } }
 
 /* ---------- Round 16: no stacked content ---------- */
 /* What it shows: the tags as one centred line in the statement's serif, split by middle dots, wrapping like a sentence on phones. */

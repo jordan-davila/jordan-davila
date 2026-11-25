@@ -10,7 +10,7 @@ type Row = Pick<Project, 'slug' | 'index' | 'name' | 'years' | 'label' | 'catego
 type ClientId = 'all' | 'systems' | Exclude<Category, 'thorium'>
 type Props = { rows: Row[]; clientFilters: Filter<ClientId>[]; tagFilters: Filter<Tag>[]; tagLabels: Record<Tag, string> }
 
-/** The filterable work catalogue: the filters as a hairline table (label, choices, count), then one column of plain rows with number, name and line on the left, client and years on the right. */
+/** The filterable work catalogue: the filters as a hairline table (label and choices, with the count spoken to screen readers only), then one column of plain rows with number, name and line on the left, client and years on the right. */
 export function WorkList({ rows, clientFilters, tagFilters, tagLabels }: Props) {
   const [client, setClient] = useState<ClientId>('all')
   const [tag, setTag] = useState<Tag | null>(null)
@@ -36,7 +36,7 @@ export function WorkList({ rows, clientFilters, tagFilters, tagLabels }: Props) 
         <div className="a-filters__row" role="group" aria-labelledby="a-filter-shows">
           <span id="a-filter-shows" className="a-filters__label">Shows</span>
           <ul>{tagFilters.map((f) => <li key={f.id}><button type="button" className="a-chip" aria-pressed={tag === f.id} onClick={() => setTag(tag === f.id ? null : f.id)}>{tagLabels[f.id]}</button></li>)}</ul>
-          <p className="a-filters__count" aria-live="polite" aria-atomic="true">{pad(shown.length)} of {pad(rows.length)}</p>
+          <p className="visually-hidden" aria-live="polite" aria-atomic="true">{pad(shown.length)} of {pad(rows.length)}</p>
         </div>
       </div>
       {shown.length ? (

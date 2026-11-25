@@ -20,7 +20,7 @@ export default function WorkPage() {
   return (
     <article className="page inner-page body-a a-page a-page--work">
       <Entrances />
-      <Hero far={art.far} near={art.near} focus={[crop.at[0], cropFocusY(crop)]} farFocus={[0.5, 0.5]} crop={crop} sun={art.sun} sunPhone={art.sunPhone} sunAt={[68, 22]} mark={<InkPlate plate="title-work" reveal="load" delay={0.6} duration={1.2} />} title="Work" lead={<p>Sites for my own clients, sites I built at Thorium Digital for Diageo and Galaxy Digital, and the AI systems I run.</p>} koi={{ from: [28, 40], to: [74, 80], heading: 26 }}>
+      <Hero far={art.far} near={art.near} focus={[crop.at[0], cropFocusY(crop)]} farFocus={[0.5, 0.5]} crop={crop} centerpiece sun={art.sun} sunPhone={art.sunPhone} sunAt={[68, 22]} mark={<InkPlate plate="title-work" reveal="load" delay={0.6} duration={1.2} />} title="Work" lead={<p>Sites for my own clients, sites I built at Thorium Digital for Diageo and Galaxy Digital, and the AI systems I run.</p>} koi={{ from: [28, 40], to: [74, 80], heading: 26 }}>
         <div className="a-actions">
           <BookButton />
           <a href={`mailto:${person.email}`} className="a-mail">{person.email}</a>

@@ -1,5 +1,5 @@
 /** Work taxonomy for the /work client chips. */
-export type Category = 'diageo' | 'galaxy' | 'thorium' | 'own' | 'products' | 'early'
+export type Category = 'diageo' | 'galaxy' | 'mesh' | 'thorium' | 'own' | 'products' | 'early'
 
 /** Chapters of the scroll, in order. */
 export type ChapterId = 'first-wood' | 'thorium' | 'galaxy' | 'diageo' | 'own' | 'open-source'

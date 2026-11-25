@@ -520,7 +520,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     ],
     stack: ['Astro', 'Webflow', 'Next.js', 'Contentful', 'GSAP', 'Lenis'],
     links: [{ label: 'meshpay.com', href: 'https://www.meshpay.com/' }],
-    category: 'galaxy',
+    category: 'mesh',
     chapter: 'galaxy',
     tags: ['motion', 'cms'],
     tier: 'entry',
@@ -861,10 +861,11 @@ export const clientFilters: Filter<'all' | 'systems' | Exclude<Category, 'thoriu
   { id: 'all', label: 'All' },
   { id: 'systems', label: 'AI & systems' },
   { id: 'diageo', label: 'Diageo' },
-  { id: 'galaxy', label: 'Galaxy & Mesh' },
-  { id: 'own', label: 'Own clients' },
-  { id: 'products', label: 'Products & open source' },
-  { id: 'early', label: 'Early work' },
+  { id: 'galaxy', label: 'Galaxy' },
+  { id: 'mesh', label: 'Mesh' },
+  { id: 'own', label: 'Own Clients' },
+  { id: 'products', label: 'Products' },
+  { id: 'early', label: 'Early Work' },
 ]
 
 /** Tag filters for the work index in display order. */
