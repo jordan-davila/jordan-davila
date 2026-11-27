@@ -664,6 +664,20 @@
     "w": 1024,
     "h": 1536
   },
+  "paint-agents-near": {
+    "kind": "painting",
+    "ink": "/ink/paint-agents-near.webp",
+    "arrival": "/ink/paint-agents-near.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
+  "paint-contact-near": {
+    "kind": "painting",
+    "ink": "/ink/paint-contact-near.webp",
+    "arrival": "/ink/paint-contact-near.arrival.webp",
+    "w": 1536,
+    "h": 1024
+  },
   "paint-portrait": {
     "kind": "painting",
     "ink": "/ink/paint-portrait.webp",

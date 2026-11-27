@@ -1,32 +1,41 @@
 import type { Metadata } from 'next'
 import { InkPlate } from '@/components/Plate'
-import { Rise } from '@/components/body-a/Chapter'
+import { Facts } from '@/components/body-a/Chapter'
 import { Entrances } from '@/components/body-a/Entrances'
 import { Hero } from '@/components/body-a/Hero'
 import { KoiPoint } from '@/components/body-a/KoiPoint'
 import { PAGE_CROPS, cropFocusY } from '@/components/body-a/crops'
-import { ArrowLink } from '@/components/ui/ArrowLink'
+import { PAINTED } from '@/components/page/paintings'
 import { BookButton } from '@/components/ui/BookButton'
 import { links, person } from '@/content/person'
 
 /** Contact page metadata. */
 export const metadata: Metadata = { title: 'Contact', description: 'Book 15 minutes', alternates: { canonical: '/contact' } }
 
-/** Contact: the boat alone on top, the title, the lead and the booking button on paper, then the direct links. */
+/** The direct links as table rows: the label, then the address or the handle at the end of the profile's URL. */
+const DETAILS = [
+  ['Email', <a key="email" href={`mailto:${person.email}`}>{person.email}</a>],
+  ...links.filter((link) => link.href !== person.resume).map((link) => [link.label, <a key={link.label} href={link.href}>{link.href.split('/').filter(Boolean).pop()}</a>] as const),
+  ['Based in', person.location],
+] as const
+
+/** Contact: the moored boat rising out of the banner, the title, the lead and the booking button on paper, then the direct links as one hairline table. */
 export default function ContactPage() {
+  const art = PAINTED.contact
   const crop = PAGE_CROPS.contact
   return (
     <article className="page inner-page body-a a-page a-page--contact">
       <Entrances />
       <Hero
-        far="paint-ridge-far"
-        near="leaf-boat"
+        far={art.far}
+        near={art.near}
         focus={[crop.at[0], cropFocusY(crop)]}
-        farFocus={[0.5, 0.78]}
+        farFocus={[0.5, 0.3]}
         crop={crop}
-        sun={[0.7, 0.2]}
-        sunPhone={[0.7, 0.1]}
-        sunAt={[70, 22]}
+        centerpiece
+        sun={art.sun}
+        sunPhone={art.sunPhone}
+        sunAt={[75, 20]}
         mark={<InkPlate plate="title-contact" reveal="load" delay={0.6} duration={1.2} />}
         title="Contact"
         lead={<p>Book 15 minutes about a site or an AI agent for your business. For anything else, email me.</p>}
@@ -37,13 +46,7 @@ export default function ContactPage() {
       <div className="a-body">
         <section className="a-close" aria-label="Contact details">
           <span className="a-close__stem" aria-hidden="true" />
-          <Rise className="a-out">
-            <ul className="a-out__list">
-              <li><ArrowLink href={`mailto:${person.email}`} direction="out">{person.email}</ArrowLink></li>
-              {links.filter((link) => link.href !== person.resume).map((link) => <li key={link.label}><ArrowLink href={link.href} direction="out">{link.label}</ArrowLink></li>)}
-            </ul>
-          </Rise>
-          <p className="a-hero__count">{person.location}</p>
+          <Facts className="a-facts--links" items={[...DETAILS]} />
           <InkPlate plate="stamp-seal" className="a-close__seal" layer="over" reveal="enter" window={[0.92, 0.7]} tone="vermilion" rotate={-4} />
           <KoiPoint x={90} y={40} at={0.5} size={13} />
         </section>

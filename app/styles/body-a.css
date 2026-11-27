@@ -107,7 +107,7 @@
 .body-a.a-page--project .a-hero__plate .ink-plate { width: calc(30 * var(--uw)); }
 .body-a.a-page--about .a-hero__plate .ink-plate { width: calc(16 * var(--uw)); }
 .body-a .a-hero__label { display: flex; align-items: center; gap: var(--a-space-3); margin-bottom: calc(20 * var(--uw)); font: var(--tw-label-weight, 500) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; }
-.body-a .a-hero__sentence { max-width: 19em; font-family: var(--font-display); font-size: calc((0.5rem + 23 * var(--uw)) * var(--scale) * var(--tw-size-display, 1) * var(--tw-size-standfirst, 1)); font-weight: var(--a-display-weight); line-height: calc(1.1 * var(--a-display-leading)); letter-spacing: calc(-0.01em + var(--tw-display-tracking, 0em)); text-wrap: balance; }
+.body-a .a-hero__sentence { max-width: 16em; font-family: var(--font-display); font-size: calc((0.5rem + 23 * var(--uw)) * var(--scale) * var(--tw-size-display, 1) * var(--tw-size-standfirst, 1)); font-weight: var(--a-display-weight); line-height: calc(1.1 * var(--a-display-leading)); letter-spacing: calc(-0.01em + var(--tw-display-tracking, 0em)); text-wrap: balance; }
 .body-a .a-hero__lead { max-width: 27em; margin-top: calc(26 * var(--uw)); font-family: var(--font-display); font-size: var(--a-lead); font-weight: var(--a-display-weight); line-height: calc(1.5 * var(--a-display-leading)); text-wrap: pretty; }
 .body-a .a-hero__line { margin-top: var(--a-space-6); font: var(--tw-text-weight, 400) var(--a-copy) / calc(1.6 * var(--a-text-leading)) var(--font-text); }
 .body-a .a-hero__count { margin-top: var(--a-space-4); font: var(--tw-label-weight, 500) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; color: var(--fg-soft); }
@@ -334,8 +334,6 @@
 
 .body-a .a-hero__more { margin-top: var(--a-space-5); }
 .body-a .a-hero__more a, .body-a .a-note a { display: inline-block; padding-block: 0.55em; }
-.body-a.a-page--contact .a-hero__art[data-a-crop] .painted__layer--near .painted__plate { --a-crop-w: calc(100cqh * 1.5 / 0.62); }
-@media (width >= 64rem) and (height >= 36rem) { .body-a.a-page--contact .a-hero__art[data-a-crop] .painted__layer--near .painted__plate { --a-crop-w: calc(100cqh * 1.5 / var(--a-crop-share)); } }
 .body-a.a-page--contact .a-hero__plate .ink-plate { width: calc(13 * var(--a-hu)); }
 .body-a.a-page .a-close > .a-out { margin-top: var(--a-space-9); }
 .body-a.a-page .a-close > .a-hero__count { margin-top: var(--a-space-9); }
@@ -478,3 +476,20 @@ main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-spa
 .body-a .a-facts--names .a-fact { grid-template-columns: minmax(0, 1fr) auto; }
 .body-a .a-facts--names .a-fact dt { font: inherit; letter-spacing: normal; text-transform: none; color: var(--fg); }
 .body-a .a-facts--names .a-fact dd { font: var(--tw-label-weight, 500) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; text-align: right; color: var(--fg-soft); }
+
+/* ---------- Round 17: centrepieces everywhere, About's portrait and sun, Contact's links ---------- */
+/* Narrow desktops: the banner is as tall as on wide ones under the same header, so a centrepiece rises a tenth instead of a fifth and stays clear of the header's links; Galaxy Ventures' smoke fills the top right of its sheet and stands on the banner there. */
+@media (64rem <= width < 80rem) and (height >= 36rem) {
+  .body-a .a-hero__art[data-a-crop] .painted__layer--near .a-hero__centerpiece { top: -10%; height: 110%; --a-crop-w: calc(110cqh * 1.5); }
+  .body-a .a-hero__art[data-a-crop] .painted__layer--near .a-hero__centerpiece[data-ink-plate='project-galaxy-ventures'] { top: 0; height: 100%; --a-crop-w: calc(100cqh * 1.5); }
+}
+/* Jordan's portrait sits lower: his shoulders (72% down its sheet) end on the banner's bottom edge. */
+.body-a.a-page--about .a-hero__art .a-hero__portrait { top: 10%; }
+/* The sun keeps his forehead's height and stands one face-width clear of his face (the face's right edge is 0.175 banner heights right of centre, the face 0.325 wide). */
+.body-a.a-page--about .a-hero__art[data-a-sun] .painted__sun { left: calc(50% + 50cqh + var(--sun-size) / 2); top: 35%; }
+@media not ((width >= 64rem) and (height >= 36rem)) { .body-a.a-page--about .a-hero__art[data-a-sun] .painted__sun { left: min(calc(50% + 50cqh + var(--sun-size) / 2), calc(100% - var(--sun-size))); top: 35%; } }
+@media (width < 37.5rem) { .body-a.a-page--about .a-hero__art[data-a-sun] .painted__sun { left: calc(100% - var(--sun-size) * 1.5); top: 7%; } }
+/* Contact's direct links: one hairline table as wide as the others, the link's hit area taller than its line without moving it. */
+.body-a.a-page .a-close > .a-facts { width: 100%; margin-top: var(--a-space-9); }
+.body-a.a-page--contact .a-facts a { display: inline-block; padding-block: 0.35em; margin-block: -0.35em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; text-decoration-color: var(--rule-strong); overflow-wrap: anywhere; transition: text-decoration-color var(--a-t1) var(--a-ease); }
+.body-a.a-page--contact .a-facts a:is(:hover, :focus-visible) { text-decoration-color: var(--color-vermilion); }

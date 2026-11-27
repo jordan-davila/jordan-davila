@@ -45,6 +45,8 @@ PAINTINGS = {
     'paint-audits-far': (os.path.join(ART26, 'pages', 'audits-far-plate.png'), {'sweep': (-1.0, 0.0)}),
     'paint-audits-near': (os.path.join(ART26, 'pages', 'audits-near-plate.png'), {'sweep': (0.1, 1.0)}),
     'paint-about-hero': (HERO_PORTRAIT, {'sweep': (0.1, 1.0), 'lean': 0.5}),
+    'paint-agents-near': (os.path.join(ART26, 'pages', 'agents-near-plate.png'), {'sweep': (0.0, -1.0)}),
+    'paint-contact-near': (os.path.join(ART26, 'pages', 'contact-near-plate.png'), {'sweep': (1.0, 0.1)}),
 }
 PROJECTS = {
     'zacapa-rum': {'sweep': (1.0, -0.1)},

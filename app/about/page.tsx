@@ -7,14 +7,14 @@ import { Entrances } from '@/components/body-a/Entrances'
 import { Hero } from '@/components/body-a/Hero'
 import { KoiPoint } from '@/components/body-a/KoiPoint'
 import { person } from '@/content/person'
-import { certifications, education, experience, highlights, skills, systems } from '@/content/record'
+import { certifications, experience, highlights, skills, systems } from '@/content/record'
 
 /** About metadata. */
 export const metadata: Metadata = {
   alternates: { canonical: '/about' },
   title: 'About',
   description:
-    'Jordan Davila, AI engineer in Elizabeth, New Jersey: experience, highlights, skills, certifications and education.',
+    'Jordan Davila, AI engineer in Elizabeth, New Jersey: experience, highlights, skills and certifications.',
 }
 
 const CHAPTERS = [
@@ -22,7 +22,7 @@ const CHAPTERS = [
   { id: 'highlights', title: 'Highlights' },
   { id: 'experience', title: 'Experience' },
   { id: 'skills', title: 'Skills' },
-  { id: 'education', title: 'Education and certifications' },
+  { id: 'certifications', title: 'Certifications' },
 ]
 
 /** One row of a record table: what and who on the first line, where and any note on a quieter second line. */
@@ -80,8 +80,7 @@ export default function AboutPage() {
           <Facts items={skills.map((skill) => [skill.group, skill.items.join(', ')] as const)} />
         </Chapter>
 
-        <Chapter id="education" title="Education and certifications" number={5}>
-          <Facts className="a-facts--rows" items={education.map((entry) => [entry.when, <Row key={entry.when} main={[entry.school, entry.study]} sub={[entry.place]} />] as const)} />
+        <Chapter id="certifications" title="Certifications" number={5}>
           <Facts className="a-facts--names" items={certifications.map((certification) => [certification.name, certification.when] as const)} />
         </Chapter>
 

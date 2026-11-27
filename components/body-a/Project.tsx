@@ -150,6 +150,7 @@ export function Project({ project }: { project: ProjectContent }) {
         near={art.near}
         focus={[focus[0], cropFocusY(crop)]}
         crop={crop}
+        centerpiece
         night={night}
         sun={art.sun}
         sunPhone={art.sunPhone}

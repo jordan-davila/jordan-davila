@@ -4,6 +4,8 @@ import { Chapter, Facts, Rise } from '@/components/body-a/Chapter'
 import { ChapterIndex } from '@/components/body-a/ChapterIndex'
 import { Entrances } from '@/components/body-a/Entrances'
 import { Hero } from '@/components/body-a/Hero'
+import { PAGE_CROPS, cropFocusY } from '@/components/body-a/crops'
+import { PAINTED } from '@/components/page/paintings'
 import { BookButton } from '@/components/ui/BookButton'
 import { person } from '@/content/person'
 
@@ -79,20 +81,23 @@ const CHAPTERS = [
   { id: 'agents-book', title: 'Book 15 minutes' },
 ]
 
-/** AI agents: the cairn alone on top, the offer on paper under it, then six centred chapters that close on the large Book button. */
+/** AI agents: the cairn by the river rising out of the banner, the offer on paper under it, then six centred chapters that close on the large Book button. */
 export default function AiAgentsPage() {
+  const art = PAINTED.agents
+  const crop = PAGE_CROPS.agents
   return (
     <article className="page inner-page body-a a-page a-page--study">
       <Entrances />
       <Hero
-        far="paint-ridge-far"
-        near="paint-stones"
-        focus={[0.5, 0.5]}
-        farFocus={[0.5, 0.3]}
-        sun={[0.66, 0.16]}
-        sunPhone={[0.7, 0.14]}
-        sunAt={[64, 18]}
-        portrait
+        far={art.far}
+        near={art.near}
+        focus={[crop.at[0], cropFocusY(crop)]}
+        farFocus={[0.5, 0.45]}
+        crop={crop}
+        centerpiece
+        sun={art.sun}
+        sunPhone={art.sunPhone}
+        sunAt={[77, 20]}
         mark={<InkPlate plate="title-workflows" reveal="load" delay={0.6} duration={1.2} />}
         title="AI agents for the work your business repeats."
         sentence

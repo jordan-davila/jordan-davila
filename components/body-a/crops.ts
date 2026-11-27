@@ -34,7 +34,8 @@ export const PAGE_CROPS = {
   work: { at: [0.69, 0.46], share: 0.78 },
   audits: { at: [0.75, 0.45], share: 0.8 },
   healthcare: { at: [0.4, 0.38], share: 0.56 },
-  contact: { at: [0.17, 0.72], share: 0.42 },
+  agents: { at: [0.5, 0.5], share: 1 },
+  contact: { at: [0.5, 0.6], share: 1 },
 } satisfies Record<string, Crop>
 
 /** The vertical focus that centres a crop's window on its subject. */

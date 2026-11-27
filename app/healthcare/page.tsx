@@ -71,6 +71,7 @@ export default function HealthcarePage() {
         focus={[crop.at[0], cropFocusY(crop)]}
         farFocus={[0.5, 0.5]}
         crop={crop}
+        centerpiece
         sun={[0.7, 0.2]}
         sunPhone={[0.7, 0.1]}
         sunAt={[73, 24]}

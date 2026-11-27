@@ -4,8 +4,20 @@ export type SheetPoint = [number, number]
 /** Plate ids and sun positions for a painted opening. */
 export type PaintedConfig = { far: string; near: string; sun: SheetPoint; sunPhone: SheetPoint }
 
-/** The work and audits paintings with their vermilion suns. */
+/** The work, audits, AI agents and contact paintings with their vermilion suns. */
 export const PAINTED = {
+  agents: {
+    far: 'paint-work-far',
+    near: 'paint-agents-near',
+    sun: [0.66, 0.16] as SheetPoint,
+    sunPhone: [0.7, 0.14] as SheetPoint,
+  },
+  contact: {
+    far: 'paint-ridge-far',
+    near: 'paint-contact-near',
+    sun: [0.7, 0.2] as SheetPoint,
+    sunPhone: [0.7, 0.1] as SheetPoint,
+  },
   work: {
     far: 'paint-work-far',
     near: 'paint-work-near',

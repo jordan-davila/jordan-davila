@@ -72,6 +72,7 @@ export default function SitesPage() {
         focus={[crop.at[0], cropFocusY(crop)]}
         farFocus={[0.5, 0.5]}
         crop={crop}
+        centerpiece
         sun={art.sun}
         sunPhone={art.sunPhone}
         sunAt={[35, 24]}
