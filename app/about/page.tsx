@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/about' },
   title: 'About',
   description:
-    'Jordan Davila, AI engineer in Elizabeth, New Jersey: experience, highlights, skills and certifications.',
+    'Jordan Davila, agentic engineer in Elizabeth, New Jersey: experience, highlights, skills and certifications.',
 }
 
 const CHAPTERS = [

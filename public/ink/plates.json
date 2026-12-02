@@ -298,7 +298,7 @@
     "ink": "/ink/line-title.webp",
     "arrival": "/ink/line-title.arrival.webp",
     "w": 134,
-    "h": 624
+    "h": 1472
   },
   "line-place": {
     "kind": "inscription",
@@ -430,7 +430,7 @@
     "kind": "inscription",
     "ink": "/ink/long-bio1.webp",
     "arrival": "/ink/long-bio1.arrival.webp",
-    "w": 1072,
+    "w": 1206,
     "h": 1568
   },
   "long-bio2": {
