@@ -94,7 +94,8 @@
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: calc(78 * var(--uw));
+  /* The joined gap to the Introduction, less the 6.4 the brush underline reaches below the text. */
+  bottom: calc(var(--home-gap-joined) + 6.4 * var(--uw));
   display: flex;
   flex-direction: column-reverse;
   gap: calc(20 * var(--uw));
@@ -128,7 +129,7 @@ html[data-koi='off'] .hero__still {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: calc(18 * var(--uw));
-  padding: calc(110 * var(--uw)) var(--gutter) calc(330 * var(--uw));
+  padding: 0 var(--gutter);
 }
 
 .intro__kanji {
@@ -178,21 +179,28 @@ html[data-koi='off'] .hero__still {
   align-items: baseline;
 }
 
-.art--cat {
-  right: calc(6 * var(--uw));
-  bottom: calc(28 * var(--uw));
-  height: calc(250 * var(--uw));
-}
-
 .art--reeds {
   display: none;
 }
 
 /* ---------- 3. Work ---------- */
 
+/* Scroll to text, and one step from an item's last text to the next scroll's paper: the item gap plus the rod's overhang. */
+:root {
+  --work-text-gap: calc(18 * var(--uw) * var(--tw-work-text-gap, 1));
+}
+
+@media (width >= 64rem) and (height >= 36rem) {
+  :root {
+    --work-text-gap: calc(28 * var(--uw) * var(--tw-work-text-gap, 1));
+    --work-step: calc(var(--home-gap-item) + var(--tw-rod-overhang, 7) * var(--uw));
+  }
+}
+
 .work {
   position: relative;
-  padding: calc(96 * var(--uw)) var(--gutter) calc(96 * var(--uw));
+  /* A section gap after the Introduction's inscription, less its ink's 5 and the Work character's 26.1 of margin; a joined gap to the night, less the links' 7. */
+  padding: calc(var(--home-gap-section) - 31.1 * var(--uw)) var(--gutter) calc(var(--home-gap-joined) - 7 * var(--uw));
 }
 
 .work__head {
@@ -218,18 +226,26 @@ html[data-koi='off'] .hero__still {
   display: none;
 }
 
+/* One item to a row, its scroll beside its text, so each item gap is the token from whichever ends lower. */
 .work__list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: calc(20 * var(--uw));
-  row-gap: calc(52 * var(--uw));
-  margin: calc(52 * var(--uw)) 0 0;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--home-gap-item);
+  margin: var(--home-gap-item) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.work-item:nth-child(even) {
-  margin-top: calc(84 * var(--uw));
+.work-item {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--work-text-gap);
+  align-items: start;
+}
+
+/* The systems join the work: a small title, then the three as the same scrolls. */
+.work__title--systems {
+  margin-top: var(--home-gap-item);
 }
 
 .work-item .frame {
@@ -239,7 +255,7 @@ html[data-koi='off'] .hero__still {
 .work-item__text {
   display: grid;
   justify-items: start;
-  padding-top: calc(18 * var(--uw));
+  padding-top: calc(8 * var(--uw));
 }
 
 .work-item__name {
@@ -276,7 +292,7 @@ html[data-koi='off'] .hero__still {
 }
 
 .work__all {
-  margin-top: calc(52 * var(--uw));
+  margin-top: var(--home-gap-item);
 }
 
 /* ---------- Sideways composition, drawn at 1440 x 900 ---------- */
@@ -294,6 +310,11 @@ html[data-koi='off'] .hero__still {
     height: 100%;
     min-height: 0;
     padding: 0;
+  }
+
+  /* The hero is drawn for the first screen; its panel ends where the joined gap to the Introduction says. */
+  .hero {
+    width: calc(1440 * var(--uw));
   }
 
   /* Hero */
@@ -426,12 +447,6 @@ html[data-koi='off'] .hero__still {
     grid-template-columns: calc(40 * var(--uw)) minmax(0, 1fr);
   }
 
-  .art--cat {
-    right: calc(40 * var(--uw));
-    bottom: calc(74 * var(--uh));
-    height: calc(410 * var(--uh));
-  }
-
   .art--reeds {
     left: calc(56 * var(--uw));
     bottom: calc(52 * var(--uh));
@@ -457,21 +472,42 @@ html[data-koi='off'] .hero__still {
     margin-bottom: calc(118 * var(--uh));
   }
 
-  .work__list {
+  /* One row of seven: each scroll and its text, then the item gap to the next scroll's rod. */
+  .work__row {
     position: absolute;
-    left: calc(500 * var(--uw));
+    left: calc((var(--framesX) + var(--tw-work-items-x, 0)) * var(--uw));
     top: 0;
     display: flex;
-    gap: calc(64 * var(--uw) * var(--tw-work-gap, 1));
+    gap: var(--work-step);
+    height: 100%;
+  }
+
+  .work__list {
+    display: flex;
+    gap: var(--work-step);
     height: 100%;
     margin: 0;
+  }
+
+  .work__group {
+    position: relative;
+    height: 100%;
+  }
+
+  .work__title.work__title--systems {
+    position: absolute;
+    left: 0;
+    top: calc((var(--dropMean) + (var(--drop) - var(--dropMean)) * var(--tw-work-drop, 1) - var(--systemsY)) * var(--uh));
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
   }
 
   .work-item,
   .work-item:nth-child(even) {
     display: flex;
     align-items: flex-start;
-    gap: calc(28 * var(--uw));
+    gap: var(--work-text-gap);
     margin: 0;
     padding-top: calc(var(--drop) * var(--uh));
   }
@@ -482,7 +518,7 @@ html[data-koi='off'] .hero__still {
 
   .work-item__text {
     flex: none;
-    width: calc(260 * var(--uw));
+    width: calc(var(--text-w) * var(--uw));
     padding-top: calc(26 * var(--uh));
   }
 
@@ -508,9 +544,10 @@ html[data-koi='off'] .hero__still {
 
   .work__all {
     position: absolute;
-    left: calc(var(--allX) * var(--uw));
+    left: calc(100% - var(--last-text-w) * var(--uw));
     top: calc(var(--allY) * var(--uh));
     margin: 0;
+    white-space: nowrap;
   }
 
 }
@@ -654,17 +691,9 @@ html[data-koi='off'] .hero__still {
 .night-art__wide {
   display: none;
 }
-.own__line {
-  margin-top: calc(20 * var(--uw));
-}
-.own__frame {
-  margin-top: calc(56 * var(--uw));
-}
-.own__all {
-  margin-top: calc(48 * var(--uw));
-}
 .checks {
-  padding-top: calc(96 * var(--uw));
+  padding-top: var(--home-gap-section);
+  padding-bottom: 0;
 }
 .home-checks__heading {
   min-height: calc(600 * var(--uw));
@@ -733,12 +762,18 @@ html[data-koi='off'] .hero__still {
   background: var(--color-vermilion);
   animation: petal-fall calc(var(--duration) * 1s) linear calc(var(--delay) * 1s) infinite;
 }
+/* The record's character, sun and ridges rise together so its character sits a section gap after the AI agents' last link (7 below its line). */
+:root {
+  --record-rise: calc(129.8 * var(--uw) - var(--home-gap-section));
+  --contact-rise: calc(127 * var(--uw) - var(--home-gap-section));
+}
 .record {
-  padding-top: calc(430 * var(--uw));
+  padding-top: calc(430 * var(--uw) - var(--record-rise));
+  padding-bottom: 0;
 }
 .home-record__kanji {
   position: absolute;
-  top: calc(100 * var(--uw));
+  top: calc(100 * var(--uw) - var(--record-rise));
   right: calc(8 * var(--uw));
 }
 .home-record__list {
@@ -779,14 +814,14 @@ html[data-koi='off'] .hero__still {
 .record-art__far {
   position: absolute;
   width: calc(360 * var(--uw));
-  top: calc(95 * var(--uw));
+  top: calc(95 * var(--uw) - var(--record-rise));
   left: calc(-50 * var(--uw));
   opacity: 0.85;
 }
 .record-art__near {
   position: absolute;
   width: calc(370 * var(--uw));
-  top: calc(210 * var(--uw));
+  top: calc(210 * var(--uw) - var(--record-rise));
   left: calc(-30 * var(--uw));
 }
 .record-art__near > .record-art__plate {
@@ -796,7 +831,7 @@ html[data-koi='off'] .hero__still {
 .record-art__sun {
   position: absolute;
   left: calc(205 * var(--uw));
-  top: calc(120 * var(--uw));
+  top: calc(120 * var(--uw) - var(--record-rise));
   width: calc(28 * var(--uw));
   height: calc(28 * var(--uw));
   border-radius: 50%;
@@ -833,15 +868,15 @@ html[data-koi='off'] .hero__still {
 }
 
 .home-contact {
-  min-height: calc(1000 * var(--uw));
-  padding-top: calc(140 * var(--uw));
+  min-height: calc(1000 * var(--uw) - var(--contact-rise));
+  padding-top: calc(140 * var(--uw) - var(--contact-rise));
 }
 .home-contact__heading {
   width: fit-content;
 }
 .home-contact__kanji {
   position: absolute;
-  top: calc(110 * var(--uw));
+  top: calc(110 * var(--uw) - var(--contact-rise));
   right: calc(12 * var(--uw));
 }
 .home-contact__book {
@@ -871,7 +906,7 @@ html[data-koi='off'] .hero__still {
 }
 .home-contact__sign {
   position: absolute;
-  top: calc(330 * var(--uw));
+  top: calc(330 * var(--uw) - var(--contact-rise));
   right: calc(104 * var(--uw));
   display: flex;
   flex-direction: row-reverse;
@@ -989,39 +1024,6 @@ html[data-koi='off'] .hero__still {
   }
   .night-art__tall {
     display: none;
-  }
-  .own__intro {
-    position: absolute;
-    left: calc(var(--kickerX) * var(--uw));
-    top: calc(var(--kickerY) * var(--uh));
-    width: calc(var(--lineW) * var(--uw));
-  }
-  .own__line {
-    margin-top: calc(24 * var(--uh));
-  }
-  .own__frame {
-    margin: 0;
-  }
-  .own__frame .work-item__text {
-    width: calc(var(--frameTextW) * var(--uw));
-  }
-  .own__frame--a {
-    left: calc(var(--frameAX) * var(--uw));
-    top: calc(var(--frameAY) * var(--uh));
-  }
-  .own__frame--b {
-    left: calc(var(--frameBX) * var(--uw));
-    top: calc(var(--frameBY) * var(--uh));
-  }
-  .own__frame--c {
-    left: calc(var(--frameCX) * var(--uw));
-    top: calc(var(--frameCY) * var(--uh));
-  }
-  .own__all {
-    position: absolute;
-    left: calc(var(--allX) * var(--uw));
-    top: calc(var(--allY) * var(--uh));
-    margin: 0;
   }
   .home-checks__kanji {
     left: calc(var(--kanjiX) * var(--uw));
@@ -1246,10 +1248,10 @@ html[data-koi='off'] .hero__still {
   .intro__kanji { left: calc(var(--kanjiX) * var(--uw)); top: calc(var(--kanjiY) * var(--uh)); }
   .intro__text { left: calc(var(--textX) * var(--uw)); top: calc(var(--textY) * var(--uh)); width: calc(var(--textW) * var(--uw)); }
   .intro__highlights { left: calc(var(--highlightsX) * var(--uw)); top: calc(var(--highlightsY) * var(--uh)); width: calc(var(--highlightsW) * var(--uw)); }
-  .intro-art .art--cat { right: calc(var(--catRight) * var(--uw)); bottom: calc(var(--catBottom) * var(--uh)); height: calc(var(--catH) * var(--uh)); }
   .intro-art .art--reeds { left: calc(var(--reedsX) * var(--uw)); bottom: calc(var(--reedsBottom) * var(--uh)); height: calc(var(--reedsH) * var(--uh)); }
-  .work__head { left: calc(var(--headingX) * var(--uw)); top: calc(var(--headingY) * var(--uh)); }
-  .work__list { left: calc(var(--framesX) * var(--uw)); gap: calc(var(--frameGap) * var(--uw)); }
+  .work__head { left: calc((var(--headingX) + var(--tw-work-head-x, 0)) * var(--uw)); top: calc((var(--headingY) + var(--tw-work-head-y, 0)) * var(--uh)); }
+  .work__title { padding-top: calc(20 * var(--uh) * var(--tw-work-title-gap, 1)); }
+  .work-item, .work-item:nth-child(even) { padding-top: calc((var(--dropMean) + (var(--drop) - var(--dropMean)) * var(--tw-work-drop, 1)) * var(--uh)); }
 }
 
 /* ---------- Round 15, part 2: the Introduction's links (the two offers paired, then About) and Client work's two ---------- */

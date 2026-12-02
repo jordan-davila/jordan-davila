@@ -21,7 +21,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'default-v2',
     name: 'Default v2',
-    note: 'Jordan’s look of 2026-11-16: more paper fibre, a soft vignette, a slower night flood, a wider night panel, finer outlines, smaller nav plates, no progress ticks.',
+    note: 'Jordan’s look of 2026-11-16: more paper fibre, a soft vignette, a slower night flood, finer outlines, smaller nav plates, no progress ticks.',
     card: { paper: '#fafafa', ink: '#0e0e0f', accent: '#f73c3c' },
     values: {
       'colour.fibre': 0.035,
@@ -31,7 +31,6 @@ export const PRESETS: Preset[] = [
       'night.desktopFrom': 0.91,
       'night.desktopTo': -0.16,
       'night.clearance': 0.02,
-      'layout.panel.galaxy': 1.11,
       'effects.outline.width': 0.6,
       'chrome.nav.plateSize': 11,
       'chrome.progress.ticks': false,

@@ -1,18 +1,36 @@
 // GLSL for ink plates. Positions are CSS pixels of the canvas, y down. Paper noise is fixed to the page (space pixels).
 import { COMMON } from '@/lib/koi/shaders'
 
-/** A plate quad at its DOM box, turned about the box centre. vL is the unturned position inside the box. */
+/** A plate quad at its DOM box, turned about the box centre; a hanging scroll is a strip of rows bent along its centreline. vL is the unbent position inside the box. */
 export const PLATE_VS = /* glsl */ `#version 300 es
 ${COMMON}
 uniform vec4 uBox;
 uniform vec2 uRot;
+uniform float uRows;   // rows of the strip: 1 for the plain quad
+uniform vec4 uHang;    // a hanging scroll: 1 while it bends, its stretch below the rod, side hairline px, hover tone; (0, 1, 0, 0) for none
+uniform vec4 uKnot[9]; // its centreline at s = k/8: x and y in paper lengths from the top centre, the angle (radians, clockwise), a shade
 out vec2 vL;
 out vec2 vP;
+out vec2 vQ;
+out float vShade;
 void main() {
-  vec2 c = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1));
+  vec2 c = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1) / uRows);
   vec2 l = c * uBox.zw, d = l - uBox.zw * 0.5;
   vec2 p = uBox.xy + uBox.zw * 0.5 + vec2(d.x * uRot.x - d.y * uRot.y, d.x * uRot.y + d.y * uRot.x);
-  vL = l; vP = p;
+  vL = l; vQ = p - uOrigin; vShade = 0.0;
+  // A hanging scroll: each row sits on the centreline (a cubic between knots), square to it; the paper keeps its grain (vQ) while it moves.
+  if (uHang.x > 0.5) {
+    float f = c.y * 8.0, t = f - min(floor(f), 7.0);
+    int k = int(min(floor(f), 7.0));
+    vec4 a = uKnot[k], b = uKnot[k + 1];
+    vec2 ta = vec2(-sin(a.z), cos(a.z)) * 0.125, tb = vec2(-sin(b.z), cos(b.z)) * 0.125;
+    float t2 = t * t, t3 = t2 * t;
+    vec2 line = (2.0 * t3 - 3.0 * t2 + 1.0) * a.xy + (t3 - 2.0 * t2 + t) * ta + (3.0 * t2 - 2.0 * t3) * b.xy + (t3 - t2) * tb;
+    float turn = mix(a.z, b.z, t);
+    p = uBox.xy + vec2(uBox.z * 0.5, 0.0) + line * uBox.w * uHang.y + vec2(cos(turn), sin(turn)) * d.x;
+    vShade = mix(a.w, b.w, t);
+  }
+  vP = p;
   gl_Position = clipOf(p);
 }`
 
@@ -42,10 +60,15 @@ uniform float uInkChanged;
 uniform float uNightChanged;
 uniform float uBack;   // 0 none, 1 the whole box, 2 the painted shape: an opaque ground (paper, or night in the night) under the ink
 uniform vec2 uFeather; // fade into the paper over this many pixels from the box's top and bottom edges, 0 for none
+uniform vec3 uUnroll;  // a hanging scroll: the share of the box unrolled from its top, the depth of that soft edge in pixels, 1 while it hangs (paper before ink, grain on the paper); (1, 0, 0) for none
+uniform vec4 uHang;    // a hanging scroll: 1 while it bends, its stretch, side hairline px, hover tone
+uniform vec4 uHair;    // its side hairlines: colour and alpha
 uniform float uPack;   // ink texture layout: 0 premultiplied RGBA, 1 alpha only (ink colour uPackInk), 2 alpha and premultiplied grey with a fixed tint
 uniform vec3 uPackInk;
 in vec2 vL;
 in vec2 vP;
+in vec2 vQ;
+in float vShade;
 out vec4 frag;
 
 const vec3 WET = vec3(0.40, 0.45, 0.55);
@@ -73,9 +96,14 @@ void main() {
   vec2 uv = (at - uImg.xy) / uImg.zw;
   vec2 border = min(uv, 1.0 - uv) * uImg.zw;
   float clip = clamp(min(border.x, border.y) + 0.5, 0.0, 1.0);
+  // A hanging scroll is drawn down to its unrolled share; the edge is soft and slightly ragged, never below the share.
+  if (uUnroll.x < 1.0) {
+    float edge = uUnroll.x * uSize.y - uUnroll.y * (0.3 + 0.5 * vnoise(vec2(vL.x * 0.045, 3.7)) + 0.2 * vnoise(vec2(vL.x * 0.23, 8.1)));
+    clip *= 1.0 - smoothstep(edge - uUnroll.y, edge, vL.y);
+  }
   if (clip <= 0.0) discard;
   vec2 suv = mix(uv, 1.0 - uv, uFlip);
-  vec2 q = vP - uOrigin;
+  vec2 q = uUnroll.z > 0.5 ? vQ : vP - uOrigin;
   float media = uKind.x;
 
   float inked = 1.0, pool = 0.0, fresh = 0.0, halo = 0.0, tooth = 0.5;
@@ -160,12 +188,22 @@ void main() {
   float a = d + h;
   // A backed plate is a sheet of its own: the ground behind it is hidden, paper on paper and night in the night.
   // It arrives with the ink. A shape backing is the painting's own silhouette: its ink blurred and filled.
-  float back = uBack > 0.0 ? clip * inked : 0.0;
+  float back = uBack > 0.0 ? clip * (uUnroll.z > 0.5 ? 1.0 : inked) : 0.0;
   if (uBack > 1.5) back *= smoothstep(0.05, 0.2, inkOf(textureLod(uInk, suv, 4.5)).a);
   if (back > 0.0) {
     vec3 ground = mix(PAPER, NIGHT, uTone.z < 0.5 ? nightAt(vP) : 0.0);
     rgb += ground * back * (1.0 - a);
     a += back * (1.0 - a);
+  }
+  // A hanging scroll's sheet: a faint shade where it curves from the light, the hover tone, and its side hairlines bending with it.
+  if (uHang.x > 0.5) {
+    rgb *= 1.0 - 0.07 * max(vShade, 0.0) + 0.03 * max(-vShade, 0.0);
+    rgb = mix(rgb, INK * a, uHang.w);
+    if (uHang.z > 0.0) {
+      float side = (1.0 - smoothstep(uHang.z - 0.5, uHang.z + 0.5, min(vL.x, uSize.x - vL.x))) * clip * uHair.a;
+      rgb = uHair.rgb * side + rgb * (1.0 - side);
+      a = side + a * (1.0 - side);
+    }
   }
   frag = vec4(rgb, a);
 }`

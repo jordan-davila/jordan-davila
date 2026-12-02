@@ -1,3 +1,4 @@
+import { BEND_SEGMENTS, bendKnots } from './bend'
 import { NIGHT_TUNING } from './night'
 import { preload } from './preload'
 import type { KoiRenderer, Program } from '@/lib/koi/renderer'
@@ -43,6 +44,7 @@ type Media = { el: HTMLVideoElement | HTMLImageElement; texture: WebGLTexture | 
 type Plate = {
   el: HTMLElement; id: string; kind: InkKind; tune: KindTuning; layer: 'under' | 'over'; reveal: 'enter' | 'load' | 'manual' | 'none'
   homeNight: boolean; soft: boolean; cover: boolean; fx: number; fy: number; density: number; vermilion: number; flipX: number; flipY: number; cos: number; sin: number; quarter: number; night: boolean; backing: number; ft: number; fb: number
+  hang: boolean; unroll: number; stretch: number; knots: Float32Array | null; bend: string; tone: number; side: number; hair: number[]; hairKey: string
   inkUrl: string; arrivalUrl: string; pw: number; ph: number; from: number; to: number; delay: number; duration: number; axis: string
   x: number; y: number; w: number; h: number; hot: number; proof: number; ox: number; oy: number
   target: number; p: number; wet: number; seen: boolean; started: number; state: string
@@ -51,9 +53,22 @@ type Plate = {
 }
 
 const KINDS: InkKind[] = ['kanji', 'inscription', 'stamp', 'painting', 'texture', 'ground', 'bleed']
-const WATCHED = ['data-ink-plate', 'data-ink-src', 'data-ink-arrival', 'data-ink-kind', 'data-ink-layer', 'data-ink-reveal', 'data-ink-fit', 'data-ink-focus', 'data-ink-tone', 'data-ink-flip', 'data-ink-rotate', 'data-ink-night', 'data-ink-backing', 'data-ink-feather', 'data-ink-window', 'data-ink-delay', 'data-ink-duration', 'data-ink-media-on', 'data-ink-axis', 'data-ink-size']
+const WATCHED = ['data-ink-plate', 'data-ink-src', 'data-ink-arrival', 'data-ink-kind', 'data-ink-layer', 'data-ink-reveal', 'data-ink-fit', 'data-ink-focus', 'data-ink-tone', 'data-ink-flip', 'data-ink-rotate', 'data-ink-night', 'data-ink-backing', 'data-ink-feather', 'data-ink-hang', 'data-ink-window', 'data-ink-delay', 'data-ink-duration', 'data-ink-media-on', 'data-ink-axis', 'data-ink-size']
 const clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x))
 const num = (value: string | undefined, fallback: number): number => { const n = parseFloat(value ?? ''); return Number.isFinite(n) ? n : fallback }
+// A hanging scroll is drawn as a strip of this many rows, so it can bend; its side hairlines default to --color-hair.
+const HANG_ROWS = 32
+const HAIR = [14 / 255, 14 / 255, 15 / 255, 0.16]
+const STRAIGHT = bendKnots([], null)
+// A CSS colour as rgb() or #hex, 0..1 with alpha, or null.
+const colorOf = (value: string): number[] | null => {
+  const v = value.trim()
+  const hex = v.match(/^#([\da-f]{6})([\da-f]{2})?$/i)
+  if (hex) { const n = parseInt(hex[1], 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255, hex[2] ? parseInt(hex[2], 16) / 255 : 1] }
+  const parts = v.match(/^rgba?\(([^)]*)\)$/i)?.[1].split(/[\s,/]+/).filter(Boolean).map((part) => part.endsWith('%') ? parseFloat(part) / 100 : parseFloat(part))
+  if (!parts || parts.length < 3 || parts.some((n) => !Number.isFinite(n))) return null
+  return [parts[0] / 255, parts[1] / 255, parts[2] / 255, parts[3] ?? 1]
+}
 
 /** Ink plates on the koi's canvas: finds the boxes, measures them, runs each reveal and draws the two layers and the night mask. */
 export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
@@ -206,6 +221,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       cover: d.inkFit === 'cover', fx: clamp(num(focus[0], 0.5), 0, 1), fy: clamp(num(focus[1], 0.5), 0, 1),
       density: d.inkTone === 'soft' ? T.softDensity : 1, vermilion: d.inkTone === 'vermilion' ? 1 : 0,
       flipX: d.inkFlip?.includes('x') ? 1 : 0, flipY: d.inkFlip?.includes('y') ? 1 : 0, cos: Math.cos(turn), sin: Math.sin(turn), quarter: Math.max(0, quarter), night: d.inkNight !== undefined, backing: d.inkBacking === undefined ? 0 : d.inkBacking === 'shape' ? 2 : 1, ft: num(feather[0], 0), fb: num(feather[1], 0),
+      hang: d.inkHang !== undefined, unroll: old?.unroll ?? 1, stretch: old?.stretch ?? 1, knots: old?.knots ?? null, bend: old?.bend ?? '', tone: old?.tone ?? 0, side: old?.side ?? 1, hair: old?.hair ?? HAIR, hairKey: old?.hairKey ?? '',
       inkUrl: d.inkSrc ?? '', arrivalUrl: d.inkArrival ?? '', pw: num(size[0], 0), ph: num(size[1], 0),
       from: num(span[0], NaN), to: num(span[1], NaN), delay: num(d.inkDelay, 0), duration: num(d.inkDuration, NaN), axis: el.closest<HTMLElement>('[data-ink-axis]')?.dataset.inkAxis ?? '',
       x: old?.x ?? 0, y: old?.y ?? 0, w: old?.w ?? 0, h: old?.h ?? 0, hot: old?.hot ?? 0, proof: 0, ox: 0, oy: 0,
@@ -289,7 +305,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
         else if (Math.abs(sr.left - p.ox) + Math.abs(sr.top - p.oy) > 8) { p.proof++; p.ox = sr.left; p.oy = sr.top }
       } else if (p.hot > now) measure(p, sr)
       const bx = p.x + ox, by = p.y + oy
-      const reach = p.sin !== 0 ? Math.hypot(p.w, p.h) * 0.5 : 0
+      const reach = p.sin !== 0 ? Math.hypot(p.w, p.h) * 0.5 : p.hang ? Math.hypot(p.w, p.h) * 0.5 + p.h * 0.1 : 0
       const l = bx + p.w * 0.5 - Math.max(p.w * 0.5, reach), r = bx + p.w * 0.5 + Math.max(p.w * 0.5, reach), t = by + p.h * 0.5 - Math.max(p.h * 0.5, reach), b = by + p.h * 0.5 + Math.max(p.h * 0.5, reach)
       const has = p.w > 0.5 && p.h > 0.5
       p.visible = has && r > 0 && l < cr.width && b > 0 && t < cr.height
@@ -314,6 +330,21 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
         if (p.arrival) p.arrival.prio = Math.min(p.arrival.prio, away)
       }
       if (p.visible) syncMedia(p)
+      // A hanging scroll: how far it is unrolled and how it bends, from the same custom properties its DOM rods read; its hover tone and hairlines.
+      const style = p.hang && p.near ? getComputedStyle(p.el) : null
+      if (style && !f.reduced) {
+        const unroll = num(style.getPropertyValue('--ink-unroll'), 1), bend = style.getPropertyValue('--ink-bend')
+        p.unroll = clamp(unroll, 0, 1); p.stretch = clamp(unroll, 1, 1.25)
+        if (bend !== p.bend) {
+          p.bend = bend
+          const [turns, shade] = bend.split('/'), deg = (turns ?? '').trim().split(/\s+/).map((v) => num(v, 0) * Math.PI / 180), light = (shade ?? '').trim().split(/\s+/).map((v) => num(v, 0))
+          p.knots = deg.length === BEND_SEGMENTS ? bendKnots(deg, light.length === BEND_SEGMENTS + 1 ? light : null, p.knots ?? undefined) : null
+        }
+        p.tone = clamp(num(style.getPropertyValue('--hang-tone'), 0), 0, 1) * num(style.getPropertyValue('--tw-frame-tone'), 0.05)
+        p.side = Math.max(0, num(style.getPropertyValue('--tw-frame-side'), 1))
+        const rule = style.getPropertyValue('--rule')
+        if (rule !== p.hairKey) { p.hairKey = rule; p.hair = colorOf(rule) ?? HAIR }
+      } else if (p.hang && f.reduced) { p.unroll = 1; p.stretch = 1; p.knots = null; p.bend = ''; p.tone = 0 }
 
       // Progress.
       let target = 1
@@ -329,7 +360,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       else if (pin !== null) target = pin
       else if (p.reveal === 'manual') {
         const given = p.el.dataset.inkProgress
-        target = given !== undefined ? num(given, 1) : p.near ? num(getComputedStyle(p.el).getPropertyValue('--ink-progress'), 1) : p.target
+        target = given !== undefined ? num(given, 1) : p.near ? num((style ?? getComputedStyle(p.el)).getPropertyValue('--ink-progress'), 1) : p.target
       } else if (p.reveal === 'load') {
         if (p.started < 0 && p.visible && ready(p)) p.started = now
         const k = p.started < 0 ? 0 : clamp(((now - p.started) * T.loadSpeed - p.delay) / Math.max(0.05, Number.isNaN(p.duration) ? T.loadSeconds : p.duration), 0, 1)
@@ -380,13 +411,15 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     peak = Math.max(peak, total())
   }
 
+  // A hanging scroll's paper is drawn as soon as it unrolls, before its ink.
+  const shows = (p: Plate): boolean => p.p > 0 || p.hang && p.backing > 0 && p.unroll > 0
   const ready = (p: Plate): boolean => {
     if (p.kind === 'bleed' || !p.inkUrl) return !!p.media?.ready && (p.arrival?.state === 'ready' || p.arrival?.state === 'failed' || !p.arrivalUrl)
     return p.ink?.state === 'ready' && (p.arrival?.state === 'ready' || p.arrival?.state === 'failed' || !p.arrivalUrl)
   }
 
   const paint = (p: Plate, coverage: boolean): void => {
-    if (!T.visible[p.kind] || !frame || !p.visible || p.p <= 0 || !ready(p)) return
+    if (!T.visible[p.kind] || !frame || !p.visible || !shows(p) || !ready(p)) return
     const { canvas: cr, space: sr } = frame
     const u = (name: string): WebGLUniformLocation | null => renderer.loc(program, name)
     const isMedia = p.kind === 'bleed' || !p.inkUrl
@@ -412,7 +445,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       const mw = wide ? bw : bh * aspect, mh = wide ? bw / aspect : bh
       gl.uniform4f(u('uMediaR'), (bw - mw) * p.fx, (bh - mh) * p.fy, mw, mh)
     }
-    const live = p.p < 1 && p.arrival?.state === 'ready'
+    const live = p.p <= 0 || p.p < 1 && p.arrival?.state === 'ready'
     gl.uniform2f(u('uFlip'), p.flipX, p.flipY)
     gl.uniform1f(u('uP'), p.p)
     gl.uniform1f(u('uWet'), p.wet)
@@ -424,11 +457,16 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     gl.uniform4f(u('uTone'), (p.soft ? T.softDensity : p.density) * T.density * (p.id === 'tex-stars' ? NIGHT_TUNING.stars : 1) * (p.media ? 1 - p.soak : 1), p.vermilion, p.night ? 1 : 0, coverage ? 1 : 0)
     gl.uniform1f(u('uBack'), coverage ? 0 : p.backing)
     gl.uniform2f(u('uFeather'), Math.min(p.ft, p.h * 0.3), Math.min(p.fb, p.h * 0.15))
-    gl.uniform3f(u('uKind'), isMedia ? 1 : 0, isMedia || p.cover && !p.night ? T.deckle : 0, k.mapBlur)
+    gl.uniform3f(u('uUnroll'), p.unroll, T.unrollEdge, p.hang ? 1 : 0)
+    gl.uniform1f(u('uRows'), p.hang ? HANG_ROWS : 1)
+    gl.uniform4f(u('uHang'), p.hang ? 1 : 0, p.hang ? p.stretch : 1, p.hang && !coverage ? p.side : 0, p.hang && !coverage ? p.tone : 0)
+    if (p.hang) { gl.uniform4fv(u('uKnot[0]'), p.knots ?? STRAIGHT); gl.uniform4f(u('uHair'), p.hair[0], p.hair[1], p.hair[2], p.hair[3]) }
+    // A hanging scroll's edges are its hairlines, so they stay straight: no deckle.
+    gl.uniform3f(u('uKind'), isMedia ? 1 : 0, !p.hang && (isMedia || p.cover && !p.night) ? T.deckle : 0, k.mapBlur)
     gl.uniform1f(u('uPack'), p.ink?.texture ? p.ink.pack : 0)
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, p.arrival?.texture ?? dummy)
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.ink?.texture ?? dummy)
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, p.hang ? 2 * (HANG_ROWS + 1) : 4)
   }
   const pass = (): void => {
     renderer.shared(program)
@@ -454,7 +492,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
   function draw(layer: 'under' | 'over'): void {
     let begun = false
     for (const p of plates) {
-      if (p.layer !== layer || !p.visible || p.p <= 0) continue
+      if (p.layer !== layer || !p.visible || !shows(p)) continue
       if (!begun) { pass(); begun = true }
       paint(p, false)
     }

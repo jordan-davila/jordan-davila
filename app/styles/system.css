@@ -33,6 +33,12 @@
   /* The tall frame. */
   --frame-w: calc(165 * var(--uw) * var(--tw-frame-w, 1));
   --frame-h: calc(396 * var(--uw) * var(--tw-frame-h, 1));
+
+  /* Home spacing on the 4px base in design pixels: section 120, joined pair 60, work item 60 at 1440; two thirds at 390. */
+  --home-space: calc(4 * var(--uw));
+  --home-gap-section: round(nearest, calc(var(--tw-home-section, 120) / 6 * var(--home-space)), var(--home-space));
+  --home-gap-joined: round(nearest, calc(var(--tw-home-joined, 60) / 6 * var(--home-space)), var(--home-space));
+  --home-gap-item: round(nearest, calc(var(--tw-home-item, 60) / 6 * var(--home-space)), var(--home-space));
 }
 
 @media (width >= 64rem) and (height >= 36rem) {
@@ -58,6 +64,10 @@
 
     --frame-w: calc(187 * var(--uw) * var(--tw-frame-w, 1)); /* 13vw */
     --frame-h: calc(600 * var(--uh) * var(--tw-frame-h, 1)); /* 66.7vh */
+
+    --home-gap-section: calc(var(--tw-home-section, 120) / 4 * var(--home-space));
+    --home-gap-joined: calc(var(--tw-home-joined, 60) / 4 * var(--home-space));
+    --home-gap-item: calc(var(--tw-home-item, 60) / 4 * var(--home-space));
   }
 }
 
@@ -455,6 +465,153 @@
     opacity calc(0.2s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--tw-ease-soft, ease) var(--tw-dot-delay, calc(0.12s * var(--tw-dur, 1) * var(--tw-slow, 1)));
 }
 
+/* ---------- The hanging scroll ---------- */
+
+/* The stage draws the bent paper, painting, hairlines and tone; here the top rod stays square and the roll and bottom rod ride the end. */
+@property --hang-tone {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.frame--hang {
+  --frame-roll: calc(13 * var(--uw));
+  --pin-y: calc((var(--frame-roll) + var(--tw-rod, 2px)) * 0.5);
+  --hang-tone: 0;
+  transition: --hang-tone calc(0.4s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--tw-ease-soft, ease);
+}
+
+.frame--hang[data-open] {
+  --hang-tone: 1;
+}
+
+.frame--hang::before,
+.frame--hang::after,
+.frame--hang .frame__clip::after {
+  content: none;
+}
+
+.frame--hang .frame__clip {
+  box-shadow: none;
+}
+
+.frame__hang {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+
+.frame__side,
+.frame__tone {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  scale: 1 var(--ink-unroll, 1);
+}
+
+.frame__side {
+  box-shadow: inset var(--tw-frame-side, 1px) 0 0 var(--rule), inset calc(-1 * var(--tw-frame-side, 1px)) 0 0 var(--rule);
+}
+
+.frame__tone {
+  background: rgb(14 14 15 / var(--tw-frame-tone, 0.05));
+  opacity: 0;
+  transition: opacity calc(0.4s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--tw-ease-soft, ease);
+}
+
+.frame[data-open] .frame__tone {
+  opacity: 1;
+}
+
+/* With the stage running, the hairlines and the tone bend with the paper there. */
+:root[data-ink='on'] .frame--hang :is(.frame__side, .frame__tone) {
+  display: none;
+}
+
+.frame__rod {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--tw-rod-overhang, 7) * var(--uw));
+  right: calc(-1 * var(--tw-rod-overhang, 7) * var(--uw));
+  height: var(--tw-rod, 2px);
+  background: var(--fg);
+  transition: scale calc(0.4s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--ease);
+}
+
+.frame[data-open] .frame__rod {
+  scale: 1 var(--tw-rod-firm, 1.75);
+}
+
+/* The roll: the paper still wound on the bottom rod. It rides the unrolled edge and thins as the paper leaves it. */
+.frame__roll {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--frame-roll) - var(--tw-rod, 2px));
+  background: linear-gradient(rgb(14 14 15 / 0.16), rgb(14 14 15 / 0.03) 30%, rgb(14 14 15 / 0) 55%, rgb(14 14 15 / 0.07) 80%, rgb(14 14 15 / 0.2)), var(--ground);
+  box-shadow: inset 1px 0 0 var(--rule), inset -1px 0 0 var(--rule);
+  scale: 1 var(--hang-roll, 0);
+}
+
+.frame__roll,
+.frame__rod--bottom {
+  transform-origin: 50% 0;
+  translate: calc(var(--hang-ex, 0) * 100cqh) max(var(--tw-rod, 2px), calc(var(--hang-ey, var(--ink-unroll, 1)) * 100cqh - var(--tw-rod, 2px)));
+  rotate: calc(var(--hang-tilt, 0) * 1deg);
+}
+
+.frame__rod--bottom {
+  transform: translateY(calc(var(--hang-roll, 0) * (var(--frame-roll) - var(--tw-rod, 2px))));
+}
+
+/* Rolled until the stage takes it (with scripts, motion and the stage): the pin holds the roll under the top rod. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-ink='off']) .frame--hang[data-hang='rolled'] {
+    --ink-unroll: 0;
+    --hang-roll: 1;
+  }
+
+  :root:not([data-ink='off']) .frame--hang[data-hang='rolled'] .ink-plate__img {
+    visibility: hidden;
+  }
+
+  :root:not([data-ink='off']) .frame.frame--hang[data-hang='rolled'] .frame__dot {
+    opacity: 1;
+    transform: translateY(var(--pin-y));
+    transition: none;
+  }
+
+  :root:not([data-ink='off']) .frame.frame--hang[data-hang='falling'] .frame__dot {
+    animation: frame-pin calc(0.42s * var(--tw-dur, 1) * var(--tw-slow, 1)) cubic-bezier(0.3, 0, 0.6, 1) both;
+  }
+}
+
+/* The pin lets go: it swells as it is pulled, then flies up and fades where the hover dot waits. */
+@keyframes frame-pin {
+  0% {
+    opacity: 1;
+    transform: translateY(var(--pin-y));
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(calc(var(--pin-y) - 0.125rem)) scale(1.35);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--tw-dot-drop, 1.5rem))) scale(0.4);
+  }
+}
+
+@media (width >= 64rem) and (height >= 36rem) {
+  .frame--hang {
+    --frame-roll: calc(16 * var(--uh));
+  }
+}
+
 /* ---------- Header ---------- */
 
 .site-header {
@@ -827,7 +984,7 @@
 /* Sideways: the sheet sticks for the length of the track, and both tracks take the same translateX. */
 @media (width >= 64rem) and (height >= 36rem) {
   .sheet-run {
-    height: calc(100svh + var(--sheet-travel, calc((var(--sheet-total) - 100) * 1vw)));
+    height: calc(100svh + var(--sheet-travel, calc(var(--sheet-total) * var(--uw) - 100vw)));
   }
 
   .sheet {
@@ -857,11 +1014,17 @@
     z-index: 2;
   }
 
+  /* A panel ends the home gap after its last content, less where the next panel's first content sits. The last is one screen. */
   .sheet__cell,
   .panel {
     flex: none;
-    width: calc(var(--w) * 1vw * var(--tw-panel-w, 1) * var(--tw-panel-one, 1));
+    width: calc(var(--tail) + var(--gap) - var(--next) * var(--uw));
     height: 100%;
+  }
+
+  .sheet__cell:last-child,
+  .panel:last-child {
+    width: 100vw;
   }
 
   .sheet-progress {

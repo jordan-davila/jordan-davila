@@ -68,10 +68,13 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
       let starts: number[] = []
       let shown = -1
 
+      const ticks = gsap.utils.toArray<HTMLElement>('[data-sheet-tick]', root)
       const measure = () => {
         travel = Math.max(0, overTrack.scrollWidth - sheet.clientWidth)
         starts = panels.map((panel) => panel.offsetLeft)
         root.style.setProperty('--sheet-travel', `${travel}px`)
+        // The panels' widths follow the home gaps, so the ticks are placed from the panels as laid out.
+        if (travel > 0) ticks.forEach((tick, i) => { tick.style.left = `${Math.min(1, (starts[i + 1] ?? travel) / travel) * 100}%` })
       }
       const progress = (p: number) => {
         if (dot && line) { if (!reduced && SCROLL_TUNING.dotSmoothing > 0) gsap.to(dot, { x: p * line.offsetWidth, duration: SCROLL_TUNING.dotSmoothing, overwrite: true }); else gsap.set(dot, { x: p * line.offsetWidth }) }
@@ -209,8 +212,8 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
             <span className="sheet-progress__total"><KanjiNumber value={names.length} cell={16} spoken={false} /></span>
           </span>
           <span className="sheet-progress__line" data-sheet-line="">
-            {ticks.map((at) => (
-              <span key={at} className="sheet-progress__tick" style={{ left: `${at * 100}%` }} />
+            {ticks.map((at, i) => (
+              <span key={i} className="sheet-progress__tick" data-sheet-tick="" style={{ left: `${at * 100}%` }} />
             ))}
             <span className="sheet-progress__dot" data-sheet-dot="" />
           </span>

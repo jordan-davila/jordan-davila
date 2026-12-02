@@ -54,6 +54,8 @@ export const INK_TUNING = {
   softDensity: 0.14,
   // Width in pixels of the uneven edge of a cropped box: media plates and cover-fit plates.
   deckle: 1,
+  // Depth in pixels of the soft, ragged edge of a hanging scroll while it unrolls.
+  unrollEdge: 3,
   // Longest side of an ink texture, on phones and elsewhere.
   maxTexturePhone: 2048,
   maxTexture: 4096,

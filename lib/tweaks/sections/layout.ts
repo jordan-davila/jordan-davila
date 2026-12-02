@@ -1,9 +1,5 @@
-import { group, n, range, rule } from '../define'
+import { group, range, rule } from '../define'
 import type { Section } from '../types'
-
-const SIDEWAYS = '@media (width >= 64rem) and (height >= 36rem)'
-const panel = (id: string, label: string) =>
-  range(`layout.panel.${id}`, label, 1, 0.6, 1.8, 0.01, rule((v) => `${SIDEWAYS} { :is(.panel--${id}, .sheet__cell--${id}) { --tw-panel-one: ${n(v)}; } }`), { unit: '×', wild: [0.9, 1.15] })
 
 /** Layout and space controls. Owner: the tweak bar agent. */
 export const section: Section = {
@@ -14,17 +10,18 @@ export const section: Section = {
       range('layout.gutter', 'Gutter', 1, 0, 4, 0.01, '--tw-gutter', { unit: '×', wild: [0.6, 1.8], hint: 'The page margin: header, hero text, footer, inner pages.' }),
       range('layout.gridGap', 'Column gap', 1, 0, 4, 0.01, '--tw-grid-gap', { unit: '×', wild: [0.6, 1.8] }),
     ]),
-    group('sheet', 'The sideways home', [
-      range('layout.panels', 'All panel widths', 1, 0.6, 1.8, 0.01, '--tw-panel-w', { unit: '×', wild: [0.92, 1.18], hint: 'Widens the eight panels of the sheet; the scroll length follows.' }),
-      panel('koi', 'Hero panel'),
-      panel('introduction', 'Introduction panel'),
-      panel('work', 'Work panel'),
-      panel('galaxy', 'Night panel'),
-      panel('own-work', 'Systems panel'),
-      panel('checks', 'Workflow study panel'),
-      panel('record', 'Record panel'),
-      panel('contact', 'Contact panel'),
-      range('layout.workGap', 'Gap between scrolls', 1, 0, 3, 0.01, '--tw-work-gap', { unit: '×', wild: [0.7, 1.5] }),
+    group('sheet', 'Home spacing', [
+      range('layout.home.section', 'Section gap', 120, 0, 400, 4, '--tw-home-section', { wild: [96, 160], hint: 'Design pixels on the 4px base: from the last content of one section to the first of the next. Phones get two thirds.' }),
+      range('layout.home.joined', 'Joined gap', 60, 0, 240, 4, '--tw-home-joined', { wild: [40, 88], hint: 'Design pixels inside a joined pair: hero and Introduction, Work and Galaxy. Phones get two thirds.' }),
+      range('layout.home.item', 'Item gap', 60, 0, 240, 4, '--tw-home-item', { wild: [40, 88], hint: 'Design pixels from a work item’s text to the next scroll. Phones get two thirds, between rows.' }),
+    ]),
+    group('work', 'Work panel', [
+      range('layout.work.headX', 'Headline x', 0, -400, 800, 1, '--tw-work-head-x', { wild: [-30, 30], hint: 'Design pixels. Moves the character and the Client work title together.' }),
+      range('layout.work.headY', 'Headline y', 0, -300, 500, 1, '--tw-work-head-y', { wild: [-30, 30], hint: 'Design pixels. Moves the character and the Client work title together.' }),
+      range('layout.work.titleGap', 'Character to title', 1, 0, 8, 0.01, '--tw-work-title-gap', { unit: '×', wild: [0.5, 2], hint: 'The space between the character and the Client work lines.' }),
+      range('layout.work.itemsX', 'Items x', 0, -400, 800, 1, '--tw-work-items-x', { wild: [-40, 40], hint: 'Design pixels. Where the row of scrolls starts.' }),
+      range('layout.work.drop', 'Drop', 1, 0, 3, 0.01, '--tw-work-drop', { unit: '×', wild: [0.5, 1.6], hint: 'Scales how far the scrolls step up and down from their average height.' }),
+      range('layout.work.textGap', 'Scroll to text', 1, 0, 4, 0.01, '--tw-work-text-gap', { unit: '×', wild: [0.7, 1.5], hint: 'The space between each scroll and its text.' }),
     ]),
     group('kanji', 'Giant characters', [
       range('layout.kanji', 'Scale', 1, 0.4, 1.6, 0.01, '--tw-kanji', { unit: '×', wild: [0.82, 1.16], hint: 'Every title character, the hero’s 鯉 included.' }),

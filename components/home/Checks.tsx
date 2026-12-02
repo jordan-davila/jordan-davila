@@ -105,10 +105,10 @@ export function Checks() {
         </ArrowLink>
       </div>
       <KoiSpot x={1760} y={790} phone={[70, 14]} size={26} />
-      <KoiPathPoint x={160} y={118} phone={[30, 14]} at={0.45} />
+      <KoiPathPoint x={160} y={118} phone={[36, 20]} at={0.45} />
       <KoiPathPoint x={720} y={124} at={0.5} />
       <KoiPathPoint x={1216} y={440} phone={[62, 48]} at={0.52} />
-      <KoiPathPoint x={1850} y={330} phone={[30, 88]} at={0.56} />
+      <KoiPathPoint x={1725} y={450} phone={[30, 88]} at={0.56} />
     </div>
   )
 }
