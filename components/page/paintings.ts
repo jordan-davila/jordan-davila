@@ -71,12 +71,12 @@ export const PROJECT_ART: Record<string, ProjectSpot> = {
 /** Visible share of the sheet's width in the phone crop (a 390 by 506 box over a 3:2 sheet). */
 const PHONE_SHARE = 0.514
 
-/** The painted opening of one project: its painting near, a far layer dealt by number and the sun. */
+/** The painted opening of one project: its painting near, a far layer dealt by number (offset by 2 since early work moved to the end, so each page keeps its layer) and the sun. */
 export function projectPainting(slug: string, index: number, focusX = 0.5): PaintedConfig & { side: 'left' | 'right' } {
   const spot = PROJECT_ART[slug] ?? { sun: [0.7, 0.2] as SheetPoint }
   const left = (1 - PHONE_SHARE) * focusX
   return {
-    far: PROJECT_FARS[index % PROJECT_FARS.length],
+    far: PROJECT_FARS[(index + 2) % PROJECT_FARS.length],
     near: `project-${slug}`,
     sun: spot.sun,
     sunPhone: [left + PHONE_SHARE * 0.8, 0.1],

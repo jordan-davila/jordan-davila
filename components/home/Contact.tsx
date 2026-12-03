@@ -74,11 +74,11 @@ export function Contact() {
       <KoiPathPoint x={403} y={60} at={0.787} size={21.4} />
       <KoiPathPoint x={512} y={89} at={0.808} />
       <KoiPathPoint x={591} y={168} at={0.808} />
-      <KoiPathPoint x={620} y={275} at={0.773} />
-      <KoiPathPoint x={591} y={382} at={0.698} />
-      <KoiPathPoint x={512} y={461} at={0.588} />
-      <KoiPathPoint x={403} y={490} at={0.458} />
-      <KoiPathPoint x={184} y={470} phone={[26.7, 17.2]} at={0.147} atPhone={0.45} />
+      <KoiPathPoint x={632} y={290} at={0.773} />
+      <KoiPathPoint x={652} y={385} at={0.7} />
+      <KoiPathPoint x={690} y={500} at={0.63} />
+      <KoiPathPoint x={722} y={630} at={0.57} />
+      <KoiPathPoint x={738} y={760} phone={[26.7, 17.2]} at={0.52} atPhone={0.45} heading={90} />
     </div>
   )
 }

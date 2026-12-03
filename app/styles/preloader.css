@@ -50,11 +50,12 @@ html[data-preload] .preloader {
 
 .preloader__name {
   inset-block-start: calc(100% + clamp(1.5rem, 4.4vmin, 2.75rem));
-  font-family: var(--font-display, serif);
-  font-size: clamp(1.25rem, 0.95rem + 0.9vw, 1.75rem);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.012em;
+  font-family: var(--tw-label-font, var(--font-text, sans-serif));
+  font-size: var(--t-label);
+  font-weight: var(--tw-label-weight, 500);
+  line-height: 1.35;
+  letter-spacing: var(--tw-name-tracking, 0.3em);
+  text-transform: uppercase;
   animation-delay: 0.08s;
 }
 

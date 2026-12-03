@@ -3,8 +3,8 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', '
 const TITLE_LINES: Record<string, readonly string[]> = {
   'Terribooks': ['Terribooks'],
   'Blocky Skies and Even Monkeys Count': ['Blocky Skies', 'and Even', 'Monkeys Count'],
-  'Guinness.com': ['Guinness.com'],
-  'Smirnoff.com': ['Smirnoff.com'],
+  'Guinness': ['Guinness'],
+  'Smirnoff': ['Smirnoff'],
   'Diageo Rare & Exceptional': ['Diageo', 'Rare &', 'Exceptional'],
   'Ketel One': ['Ketel One'],
   'Johnnie Walker Walk Beyond': ['Johnnie Walker', 'Walk Beyond'],

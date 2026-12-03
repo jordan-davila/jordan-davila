@@ -106,81 +106,9 @@ function gallery(slug: string): Still[] {
 
 const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   {
-    slug: 'terribooks',
-    index: 1,
-    name: 'Terribooks',
-    years: '2019 – 2022',
-    start: 2019,
-    end: 2022,
-    role: 'Personal project',
-    client: null,
-    label: 'Territory management · Laravel, Vue, Leaflet',
-    what: 'A free, open-source territory management system with Leaflet maps, built in Laravel and Vue.',
-    record: [
-      'It helps congregations keep a well-organized territory system. I wrote the first version in 2019, then rebuilt it on Laravel, Inertia and Vue in 2021.',
-    ],
-    built: [
-      'Interactive territory maps in Leaflet, with boundaries you can draw and edit.',
-      'Assignments, permissions and printable territory pages.',
-      'A dark theme, added in the rebuild.',
-    ],
-    stack: ['Laravel', 'Inertia.js', 'Vue', 'Tailwind CSS', 'Leaflet'],
-    links: [
-      { label: 'terribooks.com', href: 'https://terribooks.com/' },
-      { label: 'GitHub', href: 'https://github.com/Jordan-Davila/terribooks' },
-    ],
-    category: 'early',
-    chapter: 'first-wood',
-    tags: [],
-    tier: 'entry',
-  },
-  {
-    slug: 'unity-games',
-    index: 2,
-    name: 'Blocky Skies and Even Monkeys Count',
-    years: '2018 – 2019',
-    start: 2018,
-    end: 2019,
-    role: 'Personal projects',
-    client: null,
-    label: 'Two Unity games · iOS and Android',
-    what: 'Two Unity games on iOS and Android: an endless arcade game and a number puzzle.',
-    record: [
-      'Blocky Skies (2018) is an endless arcade game: dodge barriers, collect coins, unlock themes and maps. Even Monkeys Count (2019) is a minimalist puzzle where you connect a sequence of numbers to make a bigger one.',
-    ],
-    built: [
-      'Player movement and object spawning for Blocky Skies.',
-      'Touch controls, themes, a tutorial and cloud saves for Even Monkeys Count.',
-      'Both games published on the App Store and Google Play.',
-    ],
-    stack: ['Unity', 'C#'],
-    links: [
-      {
-        label: 'Blocky Skies · App Store',
-        href: 'https://itunes.apple.com/us/app/blocky-skies/id1287630601',
-      },
-      {
-        label: 'Blocky Skies · Play Store',
-        href: 'https://play.google.com/store/apps/details?id=com.nyanku.blockyskies',
-      },
-      {
-        label: 'Even Monkeys Count · App Store',
-        href: 'https://itunes.apple.com/us/app/even-monkeys-count/id1450755670',
-      },
-      {
-        label: 'Even Monkeys Count · Play Store',
-        href: 'https://play.google.com/store/apps/details?id=com.nyanku.evenmonkeyscount',
-      },
-    ],
-    category: 'early',
-    chapter: 'first-wood',
-    tags: [],
-    tier: 'entry',
-  },
-  {
     slug: 'guinness',
-    index: 3,
-    name: 'Guinness.com',
+    index: 1,
+    name: 'Guinness',
     years: '2022 – 2024',
     start: 2022,
     end: 2024,
@@ -210,8 +138,8 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'smirnoff',
-    index: 4,
-    name: 'Smirnoff.com',
+    index: 2,
+    name: 'Smirnoff',
     years: '2022 – 2026',
     start: 2022,
     end: 2026,
@@ -246,7 +174,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'rare-and-exceptional',
-    index: 5,
+    index: 3,
     name: 'Diageo Rare & Exceptional',
     years: '2022 – 2025',
     start: 2022,
@@ -278,7 +206,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'ketel-one',
-    index: 6,
+    index: 4,
     name: 'Ketel One',
     years: '2022 – 2025',
     start: 2022,
@@ -305,7 +233,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'johnnie-walker',
-    index: 7,
+    index: 5,
     name: 'Johnnie Walker Walk Beyond',
     years: '2023',
     start: 2023,
@@ -330,7 +258,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'the-bar-spain',
-    index: 8,
+    index: 6,
     name: 'The Bar Spain',
     years: '2023 – 2024',
     start: 2023,
@@ -357,7 +285,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'thorium-tools',
-    index: 9,
+    index: 7,
     name: 'Tools for Thorium',
     years: '2024 – 2026',
     start: 2024,
@@ -384,7 +312,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'digital-assets-academy',
-    index: 10,
+    index: 8,
     name: 'Digital Assets Academy',
     years: '2023',
     start: 2023,
@@ -414,7 +342,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'galaxy-ventures',
-    index: 11,
+    index: 9,
     name: 'Galaxy Ventures',
     years: '2024 – 2025',
     start: 2024,
@@ -439,7 +367,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'galaxy-gravity',
-    index: 12,
+    index: 10,
     name: 'Galaxy Gravity',
     years: '2025',
     start: 2025,
@@ -470,7 +398,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'galaxy-asset-management',
-    index: 13,
+    index: 11,
     name: 'Galaxy Asset Management',
     years: '2025 – 2026',
     start: 2025,
@@ -502,7 +430,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'mesh',
-    index: 14,
+    index: 12,
     name: 'Mesh',
     years: '2025 – 2026',
     start: 2025,
@@ -527,7 +455,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'donjulio',
-    index: 15,
+    index: 13,
     name: 'Don Julio',
     years: '2024 – 2026',
     start: 2024,
@@ -559,7 +487,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'zacapa-rum',
-    index: 16,
+    index: 14,
     name: 'Zacapa Rum',
     years: '2025 – 2026',
     start: 2025,
@@ -591,7 +519,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'stitzel-weller',
-    index: 17,
+    index: 15,
     name: 'Stitzel-Weller Distillery',
     years: '2025 – 2026',
     start: 2025,
@@ -621,7 +549,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'jeymyramos',
-    index: 18,
+    index: 16,
     name: 'Jeymy Ramos',
     years: '2024 – 2026',
     start: 2024,
@@ -645,7 +573,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'lawt',
-    index: 19,
+    index: 17,
     name: 'LAWT',
     years: '2025 – 2026',
     start: 2025,
@@ -674,7 +602,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'site-audits',
-    index: 20,
+    index: 18,
     name: 'Audit System',
     years: '2025 – 2026',
     start: 2025,
@@ -719,7 +647,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'alcohol-commerce-ai-assistant',
-    index: 21,
+    index: 19,
     name: 'Commerce AI Assistant',
     years: '2026',
     start: 2026,
@@ -742,7 +670,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'glyphscape',
-    index: 22,
+    index: 20,
     name: 'Glyphscape',
     years: '2026',
     start: 2026,
@@ -768,7 +696,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'facet',
-    index: 23,
+    index: 21,
     name: 'Facet',
     years: '2026',
     start: 2026,
@@ -793,7 +721,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
   },
   {
     slug: 'fluid-canvas',
-    index: 24,
+    index: 22,
     name: 'Fluid Canvas',
     years: '2025 – 2026',
     start: 2025,
@@ -826,6 +754,78 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     category: 'products',
     chapter: 'open-source',
     tags: ['design'],
+    tier: 'entry',
+  },
+  {
+    slug: 'terribooks',
+    index: 23,
+    name: 'Terribooks',
+    years: '2019 – 2022',
+    start: 2019,
+    end: 2022,
+    role: 'Personal project',
+    client: null,
+    label: 'Territory management · Laravel, Vue, Leaflet',
+    what: 'A free, open-source territory management system with Leaflet maps, built in Laravel and Vue.',
+    record: [
+      'It helps congregations keep a well-organized territory system. I wrote the first version in 2019, then rebuilt it on Laravel, Inertia and Vue in 2021.',
+    ],
+    built: [
+      'Interactive territory maps in Leaflet, with boundaries you can draw and edit.',
+      'Assignments, permissions and printable territory pages.',
+      'A dark theme, added in the rebuild.',
+    ],
+    stack: ['Laravel', 'Inertia.js', 'Vue', 'Tailwind CSS', 'Leaflet'],
+    links: [
+      { label: 'terribooks.com', href: 'https://terribooks.com/' },
+      { label: 'GitHub', href: 'https://github.com/Jordan-Davila/terribooks' },
+    ],
+    category: 'early',
+    chapter: 'first-wood',
+    tags: [],
+    tier: 'entry',
+  },
+  {
+    slug: 'unity-games',
+    index: 24,
+    name: 'Blocky Skies and Even Monkeys Count',
+    years: '2018 – 2019',
+    start: 2018,
+    end: 2019,
+    role: 'Personal projects',
+    client: null,
+    label: 'Two Unity games · iOS and Android',
+    what: 'Two Unity games on iOS and Android: an endless arcade game and a number puzzle.',
+    record: [
+      'Blocky Skies (2018) is an endless arcade game: dodge barriers, collect coins, unlock themes and maps. Even Monkeys Count (2019) is a minimalist puzzle where you connect a sequence of numbers to make a bigger one.',
+    ],
+    built: [
+      'Player movement and object spawning for Blocky Skies.',
+      'Touch controls, themes, a tutorial and cloud saves for Even Monkeys Count.',
+      'Both games published on the App Store and Google Play.',
+    ],
+    stack: ['Unity', 'C#'],
+    links: [
+      {
+        label: 'Blocky Skies · App Store',
+        href: 'https://itunes.apple.com/us/app/blocky-skies/id1287630601',
+      },
+      {
+        label: 'Blocky Skies · Play Store',
+        href: 'https://play.google.com/store/apps/details?id=com.nyanku.blockyskies',
+      },
+      {
+        label: 'Even Monkeys Count · App Store',
+        href: 'https://itunes.apple.com/us/app/even-monkeys-count/id1450755670',
+      },
+      {
+        label: 'Even Monkeys Count · Play Store',
+        href: 'https://play.google.com/store/apps/details?id=com.nyanku.evenmonkeyscount',
+      },
+    ],
+    category: 'early',
+    chapter: 'first-wood',
+    tags: [],
     tier: 'entry',
   },
 ]

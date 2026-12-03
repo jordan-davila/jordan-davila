@@ -86,7 +86,7 @@ export function Project({ project }: { project: ProjectContent }) {
       className: 'a-chapter--media',
       body: (
         <>
-          <div className="a-media" data-a-bleed=""><BleedMedia className="a-media__frame" frame={{ aspectRatio: String(ratio), '--a-ratio': ratio } as CSSProperties} item={item} alt={alts[0] ?? project.name} index={project.index} focus={item.h > item.w * 1.2 ? [0.5, 0] : undefined} /></div>
+          <div className="a-media" data-a-bleed=""><BleedMedia className="a-media__frame" frame={{ aspectRatio: String(ratio), '--a-ratio': ratio } as CSSProperties} item={item} alt={alts[0] ?? project.name} index={project.index + 2} focus={item.h > item.w * 1.2 ? [0.5, 0] : undefined} /></div>
           {links}
         </>
       ),
