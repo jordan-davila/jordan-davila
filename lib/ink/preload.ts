@@ -20,7 +20,7 @@ export const preload = {
 /** The first drop, in seconds of drawn time (the clock stops while the tab is hidden). */
 export const PRELOAD_TUNING = {
   // The dot lands, then the brush touches down.
-  everyLoad: false, name: true, label: true, variant: 'enso' as 'enso' | 'stroke',
+  everyLoad: false, name: true, label: true, variant: 'stroke' as 'enso' | 'stroke',
   dotAt: 0.1,
   ensoAt: 0.38,
   // The fastest the whole circle is brushed, so the loading never ends before about 1.4 s.

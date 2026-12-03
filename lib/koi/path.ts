@@ -17,7 +17,7 @@ export const PATH_TUNING = {
   drift: 0.2,
   driftPeriod: 9,
   sway: 0.025,
-  lazyTurns: true,
+  lazyTurns: false,
   lazyMin: 10,
   lazyMax: 20,
   // Text at rest: how far along the path (in viewports) the koi may glide to clear [data-koi-avoid] text, and the clearance.

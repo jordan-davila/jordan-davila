@@ -17,12 +17,12 @@ export const section: Section = {
       }), { hint: 'Recolours every red mark the stylesheets draw: dots, seal, cursor, selection, underline. The canvas’s own reds live in Ink and Koi.' }),
     ]),
     group('paper', 'Paper and ink', [
-      color('colour.paper', 'Paper', '#fafafa', token('--color-paper')),
-      color('colour.ink', 'Ink', '#0e0e0f', token('--color-ink')),
-      color('colour.stone', 'Stone', '#6b6b6e', token('--color-stone'), { hint: 'Secondary text.' }),
+      color('colour.paper', 'Paper', '#f7f7f5', token('--color-paper')),
+      color('colour.ink', 'Ink', '#000000', token('--color-ink')),
+      color('colour.stone', 'Stone', '#3f3f42', token('--color-stone'), { hint: 'Secondary text.' }),
       color('colour.mist', 'Mist', '#b9b9bb', token('--color-mist')),
-      color('colour.hair', 'Hairline', '#0e0e0f29', token('--color-hair')),
-      color('colour.ruleStrong', 'Strong hairline', '#0e0e0f6b', rule((v) => `html:root { --rule-strong: ${v}; }`), { hint: 'Underlines, the progress line, ticks.' }),
+      color('colour.hair', 'Hairline', '#0e0e0f42', token('--color-hair')),
+      color('colour.ruleStrong', 'Strong hairline', '#0e0e0fa8', rule((v) => `html:root { --rule-strong: ${v}; }`), { hint: 'Underlines, the progress line, ticks.' }),
     ]),
     group('canvas', 'Canvas', [
       action('colour.toCanvas', 'Send paper, ink and red to the canvas', () => {
@@ -30,16 +30,16 @@ export const section: Section = {
         if (!t) return
         const value = (id: string, fallback: string) => String(t.get(id) ?? fallback)
         const accent = ACCENTS[value('colour.accent', 'vermilion')]
-        const own = value('colour.vermilion', '#f73c3c')
-        const red = own !== '#f73c3c' || !accent ? own : accent.mark
-        t.set('ink.paper', value('colour.paper', '#fafafa'))
-        t.set('ink.ink', value('colour.ink', '#0e0e0f'))
+        const own = value('colour.vermilion', '#e02a22')
+        const red = own !== '#e02a22' || !accent || value('colour.accent', 'vermilion') === 'vermilion' ? own : accent.mark
+        t.set('ink.paper', value('colour.paper', '#f7f7f5'))
+        t.set('ink.ink', value('colour.ink', '#000000'))
         t.set('ink.vermilion', red)
         t.set('koi.crown', red)
       }, 'The koi, the stamps and the paintings are drawn on the canvas, which keeps its own colours (Ink › Canvas colours, Koi › Painted appearance). This copies the paper, ink and red chosen here into them.'),
     ]),
     group('red', 'Red', [
-      color('colour.vermilion', 'Vermilion', '#f73c3c', token('--color-vermilion')),
+      color('colour.vermilion', 'Vermilion', '#e02a22', token('--color-vermilion')),
       color('colour.redText', 'Red text', '#c8281e', token('--color-vermilion-text')),
     ]),
     group('night', 'Night', [
@@ -54,18 +54,18 @@ export const section: Section = {
     ]),
     group('texture', 'Paper texture', [
       range('colour.warmth', 'Warmth', 0, -100, 100, 1, rule((v) => show('warm', `background: ${Number(v) > 0 ? '#ffd29a' : '#a9c8ff'}; opacity: ${n(Math.abs(Number(v)) / 100 * 0.32)};`)), { wild: [-25, 45], hint: 'Warms (or cools) the whole sheet, ink included.' }),
-      range('colour.fibre', 'Fibre', 0.022, 0, 0.25, 0.001, '--tw-fibre', { wild: [0, 0.09], hint: 'The paper fibre under everything.' }),
+      range('colour.fibre', 'Fibre', 0.05, 0, 0.25, 0.001, '--tw-fibre', { wild: [0, 0.09], hint: 'The paper fibre under everything.' }),
       range('colour.fibreSize', 'Fibre scale', 240, 40, 900, 1, '--tw-fibre-size', { unit: 'px', wild: [120, 520] }),
       range('colour.aged', 'Aged paper', 0, 0, 1, 0.01, rule((v) => show('age', `opacity: ${n(v)};`)), { wild: [0, 0.4], hint: 'Foxing and a tea tone, multiplied over the sheet.' }),
     ]),
     group('grain', 'Grain', [
-      range('colour.grain', 'Strength', 0, 0, 0.5, 0.005, rule((v) => show('grain', `opacity: ${n(v)};`)), { wild: [0, 0.14] }),
+      range('colour.grain', 'Strength', 0.07, 0, 0.5, 0.005, rule((v) => show('grain', `opacity: ${n(v)};`)), { wild: [0, 0.14] }),
       range('colour.grainSize', 'Size', 160, 40, 600, 1, '--tw-grain-size', { unit: 'px', wild: [80, 300] }),
       range('colour.grainSpeed', 'Speed', 8, 0, 30, 1, rule((v) => (Number(v) ? `.tw-fx__grain { animation-duration: ${n(8 / Number(v))}s; }` : `.tw-fx__grain { animation: none; }`)), { unit: 'fps', wild: [0, 14] }),
       select('colour.grainBlend', 'Blend', 'multiply', [['multiply', 'Multiply'], ['overlay', 'Overlay'], ['soft-light', 'Soft light'], ['screen', 'Screen'], ['difference', 'Difference']], rule((v) => `.tw-fx__grain { mix-blend-mode: ${v}; }`)),
     ]),
     group('vignette', 'Vignette', [
-      range('colour.vignette', 'Strength', 0, 0, 1, 0.01, rule((v) => show('vignette', `opacity: ${n(v)};`)), { wild: [0, 0.4] }),
+      range('colour.vignette', 'Strength', 0.16, 0, 1, 0.01, rule((v) => show('vignette', `opacity: ${n(v)};`)), { wild: [0, 0.4] }),
       range('colour.vignetteSize', 'Clear centre', 55, 0, 100, 1, '--tw-vignette-size', { unit: '%', wild: [30, 75] }),
       color('colour.vignetteColor', 'Colour', '#0e0e0f', rule((v) => `.tw-fx__vignette { --tw-vignette-color: ${v}; }`)),
     ]),

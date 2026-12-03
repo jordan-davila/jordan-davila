@@ -9,7 +9,7 @@ const r = (key: keyof typeof T, label: string, min: number, max: number, step = 
 /** The design, first-drop timing and next-visit controls; replay keeps the current URL and forces a reload. */
 export const section: Section = { id: 'preloader', label: 'Preloader', groups: [
   { id: 'preloader.design', label: 'Design', controls: [
-    { id: 'preloader.variant', label: 'Preloader', type: 'select', default: T.variant, random: false, hint: 'Mirrored to this browser, read before the page paints. Replay to see it.', options: [{ value: 'enso', label: 'Ensō and koi' }, { value: 'stroke', label: 'The first stroke' }], apply: { engine(value) { T.variant = value === 'stroke' ? 'stroke' : 'enso'; try { if (T.variant === 'stroke') localStorage.setItem('nijimi:preload-variant', 'stroke'); else localStorage.removeItem('nijimi:preload-variant') } catch { /* storage unavailable */ } } } },
+    { id: 'preloader.variant', label: 'Preloader', type: 'select', default: T.variant, random: false, hint: 'Mirrored to this browser, read before the page paints. Replay to see it.', options: [{ value: 'enso', label: 'Ensō and koi' }, { value: 'stroke', label: 'The first stroke' }], apply: { engine(value) { T.variant = value === 'enso' ? 'enso' : 'stroke'; try { if (T.variant === 'enso') localStorage.setItem('nijimi:preload-variant', 'enso'); else localStorage.removeItem('nijimi:preload-variant') } catch { /* storage unavailable */ } } } },
   ] },
   { id: 'preloader.visits', label: 'Visits', controls: [
     { id: 'preloader.next', label: 'Show on next visit', type: 'action', run() { try { sessionStorage.removeItem('nijimi:preloaded') } catch { /* storage unavailable */ } } },

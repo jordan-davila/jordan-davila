@@ -12,12 +12,12 @@
 @import './styles/body-a.css';
 
 @theme static {
-  --color-paper: #fafafa;
-  --color-ink: #0e0e0f;
-  --color-stone: #6b6b6e;
+  --color-paper: #f7f7f5;
+  --color-ink: #000000;
+  --color-stone: #3f3f42;
   --color-mist: #b9b9bb;
-  --color-hair: rgb(14 14 15 / 0.16);
-  --color-vermilion: #f73c3c;
+  --color-hair: #0e0e0f42;
+  --color-vermilion: #e02a22;
   --color-vermilion-text: #c8281e;
   --color-night: #0e0e0f;
   --color-night-paper: #f4f4f2;

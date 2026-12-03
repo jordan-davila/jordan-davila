@@ -15,7 +15,7 @@ const editing = (t: EventTarget | null) =>
   (t.isContentEditable ||
     t.matches('input:not([type=range]):not([type=checkbox]):not([type=color]), textarea, select'))
 
-/** Starts the store (applies saved values before anything else), the page layers, the toggle, the keys and, on first open, the panel. */
+/** Starts the store (applies saved values before anything else), the toggle, the keys and, on first open, the panel. */
 export default function Boot() {
   const store = useMemo(() => getStore(SECTIONS), [])
   useVersion(store)
@@ -92,52 +92,6 @@ export default function Boot() {
 
   return createPortal(
     <>
-      <div className="tw-fx" aria-hidden="true">
-        <div className="tw-fx__warm" />
-        <div className="tw-fx__age" />
-        <div className="tw-fx__grain" />
-        <div className="tw-fx__vignette" />
-        <div className="tw-fx__grade" />
-        <div className="tw-fx__grid">
-          {Array.from({ length: 12 }, (_, i) => (
-            <span key={i} />
-          ))}
-        </div>
-        <div className="tw-fx__baseline" />
-        <div className="tw-fx__canvas" />
-      </div>
-      <svg
-        id="tw-svg"
-        width="0"
-        height="0"
-        aria-hidden="true"
-        focusable="false"
-        style={{ position: 'absolute', width: 0, height: 0 }}
-      >
-        <filter
-          id="tw-bleed"
-          x="-5%"
-          y="-10%"
-          width="110%"
-          height="120%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.9"
-            numOctaves={2}
-            seed={4}
-            result="noise"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="0"
-            xChannelSelector="R"
-            yChannelSelector="G"
-          />
-        </filter>
-      </svg>
       <ShadowSurface>
         <button
           type="button"

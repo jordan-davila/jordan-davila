@@ -29,7 +29,7 @@ export const section: Section = {
           : `.sheet-progress__count :is(.kanji-number, .sheet-progress__slash, .sheet-progress__total) { display: none !important; }\n.sheet-progress [data-sheet-current] > span:not([hidden])::after { content: counter(tw-n, ${NUMERALS[String(v)]}) " / " counter(tw-t, ${NUMERALS[String(v)]}); counter-reset: tw-n attr(data-number type(<integer>), 1) tw-t sibling-count(); font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }`,
       )),
       range('chrome.progress.line', 'Line length', 1, 0, 3, 0.01, '--tw-progress-line', { unit: '×', wild: [0.6, 1.6] }),
-      toggle('chrome.progress.ticks', 'Ticks', true, rule(() => `.sheet-progress__tick { display: none; }`)),
+      toggle('chrome.progress.ticks', 'Ticks', false, rule(() => `.sheet-progress__tick { display: block; }`)),
       toggle('chrome.progress.name', 'Panel name', true, rule(() => `.sheet-progress__name { display: none; }`)),
     ]),
     group('footer', 'Footer', [

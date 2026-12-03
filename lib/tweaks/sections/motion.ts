@@ -19,7 +19,7 @@ export const section: Section = {
       ease('motion.dot.ease', 'Dot landing', [0.3, 1.5, 0.5, 1], '--tw-dot-ease'),
       range('motion.dot.delay', 'Dot delay', 0.12, 0, 1, 0.01, '--tw-dot-delay', { unit: 's', wild: [0, 0.3] }),
       range('motion.dot.size', 'Dot size', 0.625, 0.2, 2, 0.005, '--tw-dot-size', { unit: 'rem', wild: [0.4, 1] }),
-      range('motion.rod.firm', 'Rods firm up', 1.75, 1, 5, 0.05, '--tw-rod-firm', { unit: '×', wild: [1, 2.6] }),
+      range('motion.rod.firm', 'Rods firm up', 2.4, 1, 5, 0.05, '--tw-rod-firm', { unit: '×', wild: [1, 2.6] }),
       range('motion.frame.tone', 'Paper tone', 0.05, 0, 0.3, 0.005, '--tw-frame-tone', { wild: [0, 0.1] }),
     ]),
     group('cue', 'Scroll cue', [
@@ -28,7 +28,7 @@ export const section: Section = {
       range('motion.cue.distance', 'Travel', 0.5, 0, 3, 0.05, '--tw-cue-dist', { unit: 'rem', wild: [0.2, 1.2] }),
     ]),
     group('links', 'Links', [
-      range('motion.link.thickness', 'Underline weight', 1, 0.5, 6, 0.25, '--tw-link-thick', { unit: 'px', wild: [0.75, 2] }),
+      range('motion.link.thickness', 'Underline weight', 2, 0.5, 6, 0.25, '--tw-link-thick', { unit: 'px', wild: [0.75, 2] }),
       range('motion.link.offset', 'Underline offset', 0.3, 0, 1, 0.01, '--tw-link-offset', { unit: 'em', wild: [0.15, 0.45] }),
       range('motion.link.gap', 'Drawn line gap', 0.35, 0, 1, 0.01, '--tw-ul-gap', { unit: 'em', wild: [0.15, 0.55], hint: 'The line that draws under arrow links and project names.' }),
       select('motion.link.from', 'Line draws from', '0', [['0', 'Left'], ['50%', 'Centre'], ['100%', 'Right']], { css: '--tw-ul-origin' }),

@@ -28,10 +28,10 @@ const items = [...clients, ...systems]
 const WORK = { stampW: 152, headingX: 36, headingY: 96, framesX: 500, systemsY: 60, allY: 676, dropMean: items.reduce((sum, item) => sum + item.drop, 0) / items.length }
 
 /** The Work panel's last visible content from its left edge, as CSS: it follows the item gap, the scroll and text tweaks. */
-export const workTail = `calc((${WORK.framesX} + var(--tw-work-items-x, 0) + ${items.reduce((sum, item) => sum + item.textW, 0)}) * var(--uw) + ${items.length} * (var(--frame-w) + var(--work-text-gap)) + ${items.length - 1} * var(--work-step))`
+export const workTail = `calc((${WORK.framesX} + var(--tw-work-items-x, 120) + ${items.reduce((sum, item) => sum + item.textW, 0)}) * var(--uw) + ${items.length} * (var(--frame-w) + var(--work-text-gap)) + ${items.length - 1} * var(--work-step))`
 
-/** The same edge at the default tweaks, in design px: scrolls 187, scroll to text 28, item gap 60 plus the rod's 7. */
-export const WORK_TAIL = WORK.framesX + items.reduce((sum, item) => sum + item.textW, 0) + items.length * (187 + 28) + (items.length - 1) * (60 + 7)
+/** The same edge at the default tweaks, in design px: items x 120, scrolls 187, scroll to text 42, item gap 60 plus the rod's 7. */
+export const WORK_TAIL = WORK.framesX + 120 + items.reduce((sum, item) => sum + item.textW, 0) + items.length * (187 + 42) + (items.length - 1) * (60 + 7)
 
 function WorkItem({ item }: { item: Item }) {
   const project = getProject(item.slug)

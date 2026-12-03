@@ -19,9 +19,9 @@ export const section: Section = {
       range('layout.work.headX', 'Headline x', 0, -400, 800, 1, '--tw-work-head-x', { wild: [-30, 30], hint: 'Design pixels. Moves the character and the Client work title together.' }),
       range('layout.work.headY', 'Headline y', 0, -300, 500, 1, '--tw-work-head-y', { wild: [-30, 30], hint: 'Design pixels. Moves the character and the Client work title together.' }),
       range('layout.work.titleGap', 'Character to title', 1, 0, 8, 0.01, '--tw-work-title-gap', { unit: '×', wild: [0.5, 2], hint: 'The space between the character and the Client work lines.' }),
-      range('layout.work.itemsX', 'Items x', 0, -400, 800, 1, '--tw-work-items-x', { wild: [-40, 40], hint: 'Design pixels. Where the row of scrolls starts.' }),
+      range('layout.work.itemsX', 'Items x', 120, -400, 800, 1, '--tw-work-items-x', { wild: [-40, 40], hint: 'Design pixels. Where the row of scrolls starts.' }),
       range('layout.work.drop', 'Drop', 1, 0, 3, 0.01, '--tw-work-drop', { unit: '×', wild: [0.5, 1.6], hint: 'Scales how far the scrolls step up and down from their average height.' }),
-      range('layout.work.textGap', 'Scroll to text', 1, 0, 4, 0.01, '--tw-work-text-gap', { unit: '×', wild: [0.7, 1.5], hint: 'The space between each scroll and its text.' }),
+      range('layout.work.textGap', 'Scroll to text', 1.5, 0, 4, 0.01, '--tw-work-text-gap', { unit: '×', wild: [0.7, 1.5], hint: 'The space between each scroll and its text.' }),
     ]),
     group('kanji', 'Giant characters', [
       range('layout.kanji', 'Scale', 1, 0.4, 1.6, 0.01, '--tw-kanji', { unit: '×', wild: [0.82, 1.16], hint: 'Every title character, the hero’s 鯉 included.' }),
@@ -30,7 +30,7 @@ export const section: Section = {
     ]),
     group('frames', 'Hanging scrolls', [
       range('layout.frameW', 'Width', 1, 0.5, 2.2, 0.01, '--tw-frame-w', { unit: '×', wild: [0.85, 1.3] }),
-      range('layout.frameH', 'Height', 1, 0.5, 1.4, 0.01, '--tw-frame-h', { unit: '×', wild: [0.85, 1.08] }),
+      range('layout.frameH', 'Height', 0.95, 0.5, 1.4, 0.01, '--tw-frame-h', { unit: '×', wild: [0.85, 1.08] }),
       range('layout.rod', 'Rod thickness', 2, 0, 10, 0.5, '--tw-rod', { unit: 'px', wild: [1, 4] }),
       range('layout.rodOverhang', 'Rod overhang', 7, -10, 40, 1, '--tw-rod-overhang', { wild: [0, 18], hint: 'Design pixels past the paper at each side.' }),
       range('layout.frameSide', 'Side hairline', 1, 0, 6, 0.5, '--tw-frame-side', { unit: 'px', wild: [0, 2] }),

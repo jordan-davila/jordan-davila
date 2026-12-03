@@ -1,5 +1,5 @@
-/* The tweak bar: the page-side layers its controls switch on, then the bar itself. Nothing here shows until the bar
-   is mounted and a control asks for it, so the site at its defaults is untouched. */
+/* The tweak bar: the page-side layers its controls switch on, then the bar itself. The layers are part of the site:
+   grain, vignette and the wet-ink filter on display type show at the defaults, the rest only when a control asks. */
 
 /* ---------- Page layers (grain, warmth, age, vignette, grade, grids) ---------- */
 
@@ -32,7 +32,15 @@
   inset: -50%;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / var(--tw-grain-size, 160px);
   mix-blend-mode: multiply;
+  display: block;
+  opacity: 0.07;
   animation: tw-grain 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-fx__grain {
+    animation: none;
+  }
 }
 
 @keyframes tw-grain {
@@ -47,6 +55,8 @@
 }
 
 .tw-fx__vignette {
+  display: block;
+  opacity: 0.16;
   background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent var(--tw-vignette-size, 55%), var(--tw-vignette-color, #0e0e0f) 140%);
 }
 
@@ -83,6 +93,11 @@
   background:
     repeating-linear-gradient(to right, rgb(0 150 110 / 0.28) 0 1px, transparent 1px calc(100 * var(--uw))),
     repeating-linear-gradient(to bottom, rgb(0 150 110 / 0.28) 0 1px, transparent 1px calc(100 * var(--uh)));
+}
+
+/* Wet ink: display type bleeds into the paper through the #tw-bleed filter (Effects > Print). */
+:is(h1, h2, h3, .t-lead, .t-name, .t-standfirst, .menu__en, .home-contact__book .book__label, .body-a :is(.a-title, .a-hero__sentence, .a-hero__lead, .a-statement, .a-lines, .a-entry__name, .a-project__name, .a-out .arrow-link__label, .a-cta)) {
+  filter: url(#tw-bleed);
 }
 
 /* Fraunces' own axes, read from controls in the Type section while it is the display face. */

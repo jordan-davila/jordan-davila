@@ -187,12 +187,12 @@ html[data-koi='off'] .hero__still {
 
 /* Scroll to text, and one step from an item's last text to the next scroll's paper: the item gap plus the rod's overhang. */
 :root {
-  --work-text-gap: calc(18 * var(--uw) * var(--tw-work-text-gap, 1));
+  --work-text-gap: calc(18 * var(--uw) * var(--tw-work-text-gap, 1.5));
 }
 
 @media (width >= 64rem) and (height >= 36rem) {
   :root {
-    --work-text-gap: calc(28 * var(--uw) * var(--tw-work-text-gap, 1));
+    --work-text-gap: calc(28 * var(--uw) * var(--tw-work-text-gap, 1.5));
     --work-step: calc(var(--home-gap-item) + var(--tw-rod-overhang, 7) * var(--uw));
   }
 }
@@ -263,13 +263,13 @@ html[data-koi='off'] .hero__still {
 }
 
 .work-item__name a {
-  background: linear-gradient(currentColor, currentColor) no-repeat var(--tw-ul-origin, 0) 100% / 0 var(--tw-link-thick, 1px);
+  background: linear-gradient(currentColor, currentColor) no-repeat var(--tw-ul-origin, 0) 100% / 0 var(--tw-link-thick, 2px);
   transition: background-size calc(0.5s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--ease);
 }
 
 @media (hover: hover) {
   .work-item__name a:hover {
-    background-size: 100% var(--tw-link-thick, 1px);
+    background-size: 100% var(--tw-link-thick, 2px);
   }
 }
 
@@ -475,7 +475,7 @@ html[data-koi='off'] .hero__still {
   /* One row of seven: each scroll and its text, then the item gap to the next scroll's rod. */
   .work__row {
     position: absolute;
-    left: calc((var(--framesX) + var(--tw-work-items-x, 0)) * var(--uw));
+    left: calc((var(--framesX) + var(--tw-work-items-x, 120)) * var(--uw));
     top: 0;
     display: flex;
     gap: var(--work-step);
@@ -894,7 +894,7 @@ html[data-koi='off'] .hero__still {
 }
 .home-contact__book .book__label {
   font-family: var(--font-display);
-  font-weight: var(--tw-display-weight, 300);
+  font-weight: var(--tw-display-weight, 540);
   font-size: calc(1rem + 18 * var(--uw));
   line-height: calc(1.08 * var(--tw-display-leading, 1));
   letter-spacing: calc(-0.015em + var(--tw-display-tracking, 0em));
