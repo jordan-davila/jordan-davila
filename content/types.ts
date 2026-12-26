@@ -40,8 +40,8 @@ export type CaseStudy = {
   result: string
 }
 
-/** Project story: the site, what I built, and highlights shown with media. */
-export type Story = { site: string; built: string; highlights: string[] }
+/** Project story: the site and what I built. */
+export type Story = { site: string; built: string }
 
 /** One numbered project, in scroll order. */
 export type Project = {

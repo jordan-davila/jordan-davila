@@ -29,7 +29,7 @@ export const chapters: Chapter[] = [
     kicker: 'THORIUM DIGITAL',
     title: '2021 — 2024',
     years: '2021 – 2024',
-    line: "Joined in 2021. Lead engineer on Diageo's global rebuilds.",
+    line: 'Joined in 2021. Lead engineer on Diageo’s global rebuilds.',
   },
   {
     id: 'galaxy',
@@ -57,7 +57,7 @@ export const chapters: Chapter[] = [
     kicker: 'PRODUCTS, AI AND OPEN SOURCE',
     title: '2025 — 2026',
     years: '2025 – 2026',
-    line: "Things I build to find out what's possible.",
+    line: 'Things I build to find out what’s possible.',
   },
 ]
 
@@ -114,20 +114,14 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     end: 2024,
     role: 'Lead engineer and PR reviewer',
     client: 'Diageo',
-    label: "Global rebuild on Diageo's CMS",
-    what: "Led the rebuild of Guinness's global site on Diageo's CMS: story pages, a video hero, a new component system and on-demand revalidation.",
+    label: 'Global rebuild on Diageo’s CMS',
+    what: 'Led the rebuild of Guinness’s global site on Diageo’s CMS: story pages, a video hero, a new component system and on-demand revalidation.',
     record: [],
     built: [],
     story: {
-      site: "Guinness's global website and its US version, rebuilt on Diageo's global CMS in 2022.",
+      site: 'Guinness’s global website and its US version, rebuilt on Diageo’s global CMS in 2022.',
       built:
-        "Led the rebuild and reviewed its pull requests: story pages, a video hero, a new component and typography system, on-demand revalidation so editors' changes go live without a rebuild, and an SEO and accessibility update.",
-      highlights: [
-        'The video hero',
-        'A story page',
-        'The component system',
-        'Publishing without a rebuild',
-      ],
+        'Led the rebuild and reviewed its pull requests: story pages, a video hero, a new component and typography system, on-demand revalidation so editors’ changes go live without a rebuild, and an SEO and accessibility update.',
     },
     stack: ['Next.js', 'React', 'TypeScript'],
     links: [{ label: 'guinness.com', href: 'https://www.guinness.com/en' }],
@@ -151,9 +145,9 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     built: [],
     study: {
       problem:
-        "Rebuild one of the world's biggest vodka brands on Diageo's new global CMS, then keep it current through four years of campaigns, a platform move and a new store.",
+        'Rebuild one of the world’s biggest vodka brands on Diageo’s new global CMS, then keep it current through four years of campaigns, a platform move and a new store.',
       constraints:
-        "Diageo's accessibility review, consent rules, market-specific content, campaign deadlines, and a move from Diageo's global CMS to DDP2 on Bedrock.",
+        'Diageo’s accessibility review, consent rules, market-specific content, campaign deadlines, and a move from Diageo’s global CMS to DDP2 on Bedrock.',
       did: [
         '2022: led the rebuild. I built a cache layer for faster builds, the 404 and redirect logic, keyboard navigation and an accessibility overhaul, and a high-contrast mode for the quiz.',
         '2023 – 2024: led the campaign work: a Web3 music mint for the Super Bowl, an Australian cash-back promotion, a cocktail generator, and moving consent management (OneTrust) to its own integration.',
@@ -181,13 +175,13 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     end: 2025,
     role: 'Lead engineer',
     client: 'Diageo',
-    label: "Move to Diageo's DDP platform",
-    what: "Led the move of Diageo's rare-spirits site to its DDP platform, with Thorium's shared package, the CRM feed and the lookbook.",
+    label: 'Move to Diageo’s DDP platform',
+    what: 'Led the move of Diageo’s rare-spirits site to its DDP platform, with Thorium’s shared package, the CRM feed and the lookbook.',
     record: [
-      "I worked on the site for three years, first on Diageo's global CMS and then through its move to DDP.",
+      'I worked on the site for three years, first on Diageo’s global CMS and then through its move to DDP.',
     ],
     built: [
-      "Thorium's shared npm package on top of Diageo's DDP starter kit: commit hooks, TypeScript config and tooling.",
+      'Thorium’s shared npm package on top of Diageo’s DDP starter kit: commit hooks, TypeScript config and tooling.',
       'The contact-form data feed into MuleSoft and Salesforce CRM, with form-validation middleware and a mail service.',
       'Product search filters, and a product schema that carries prices in markets with e-commerce.',
       'The lookbook, with pages prefetched for faster rendering.',
@@ -216,10 +210,10 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     label: 'Redesign from the first commit',
     what: 'Led the Ketel One redesign from the first commit: recipes, buy-now flows and the sitemap generator.',
     record: [
-      "I set up the repository on Diageo's DDP platform in November 2022 and led the site through 2025.",
+      'I set up the repository on Diageo’s DDP platform in November 2022 and led the site through 2025.',
     ],
     built: [
-      "The base repository, with Thorium's shared package and configs.",
+      'The base repository, with Thorium’s shared package and configs.',
       'Recipe pages, product components and their CMS mappers.',
       'Buy-now actions for product pages and carousels, wired to MikMak.',
       'A sitemap generator, reCAPTCHA forms and accessibility fixes.',
@@ -244,7 +238,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     what: 'Built the Walk Beyond competition site and the reusable competition starter kit behind it: entry forms, age checks and campaign email.',
     record: [],
     built: [
-      "A competition starter kit on Diageo's DDP stack.",
+      'A competition starter kit on Diageo’s DDP stack.',
       'Entry forms with validation and age checks.',
       'Campaign email.',
       'Deployment setup for staging and production.',
@@ -268,7 +262,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     label: 'Filters, event discovery, Shopify events',
     what: 'Set the architecture, then led the product and recipe filters, Mapbox event discovery and Shopify events. The site has since been retired.',
     record: [
-      "Diageo's The Bar site for Spain, built on Next.js and Contentful between late 2023 and mid 2024.",
+      'Diageo’s The Bar site for Spain, built on Next.js and Contentful between late 2023 and mid 2024.',
     ],
     built: [
       'The project architecture, with Contentful dictionary and config models and i18n middleware.',
@@ -293,8 +287,8 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Built them',
     client: 'Thorium Digital',
     label: 'AI agents, QA, dashboards, docs, CMS sync',
-    what: "Built the agency's delivery tooling: AI agents that run routine checks, automated visual and accessibility QA, client reporting dashboards, a documentation platform and CMS sync tools.",
-    record: ["Alongside the tools, I started the agency's developer standards in 2025."],
+    what: 'Built the agency’s delivery tooling: AI agents that run routine checks, automated visual and accessibility QA, client reporting dashboards, a documentation platform and CMS sync tools.',
+    record: ['Alongside the tools, I started the agency’s developer standards in 2025.'],
     built: [
       'Automated QA: visual regression against baselines, with accessibility and performance checks.',
       'Client reporting dashboards for deployments, accessibility, performance and security.',
@@ -320,7 +314,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Built it',
     client: 'Galaxy Digital',
     label: 'A course for investors',
-    what: "Built Galaxy's Digital Assets Academy, a course for investors: video lessons, quizzes with progress and a glossary.",
+    what: 'Built Galaxy’s Digital Assets Academy, a course for investors: video lessons, quizzes with progress and a glossary.',
     record: [],
     built: [
       'Lessons with video through the Wistia API.',
@@ -350,7 +344,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Built it',
     client: 'Galaxy Digital',
     label: 'Eleventy and multi-space Contentful',
-    what: "Built Galaxy Ventures' site on Eleventy and multi-space Contentful, with portfolio filters and video testimonials.",
+    what: 'Built Galaxy Ventures’ site on Eleventy and multi-space Contentful, with portfolio filters and video testimonials.',
     record: [],
     built: [
       'The architecture: Eleventy with content from more than one Contentful space, and build caching.',
@@ -375,19 +369,13 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Lead engineer',
     client: 'Galaxy Digital',
     label: 'The string animation',
-    what: 'Researched and built the string animation at the centre of Galaxy Gravity, then the event site around it.',
+    what: 'Researched and built the string animation at the center of Galaxy Gravity, then the event site around it.',
     record: [],
     built: [],
     story: {
       site: 'An event site that had to feel like its name.',
       built:
         'Researched and built the signature string animation, then a touch version for phones, the RSVP overlay animation and real-viewport sizing. Phase two added page transitions plus agenda, attendee, location and FAQ pages.',
-      highlights: [
-        'The string on desktop',
-        'The string on touch',
-        'The RSVP overlay',
-        'A phase-two page transition',
-      ],
     },
     stack: ['Eleventy', 'Contentful', 'Three.js', 'GSAP', 'Lenis'],
     links: [],
@@ -406,12 +394,12 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Lead engineer',
     client: 'Galaxy Digital',
     label: 'Modular CMS, research, charts',
-    what: "Built Galaxy Asset Management's site as a modular Contentful system, with research filters, animated charts and multi-site publishing.",
+    what: 'Built Galaxy Asset Management’s site as a modular Contentful system, with research filters, animated charts and multi-site publishing.',
     record: [],
     built: [],
     study: {
       problem:
-        "Galaxy's asset-management business needed one site for funds, research and insights that its team could publish to without engineers, and that could feed more than one site.",
+        'Galaxy’s asset-management business needed one site for funds, research and insights that its team could publish to without engineers, and that could feed more than one site.',
       constraints:
         'Financial disclaimers on every surface, research that lives in a separate portal, content in Contentful, and accessibility.',
       did: [
@@ -438,7 +426,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Lead engineer',
     client: 'Mesh',
     label: 'Astro site, then a Next.js rebuild',
-    what: "Built Mesh's marketing site in Astro in 2025, then a Next.js, Contentful and GSAP rebuild in 2026.",
+    what: 'Built Mesh’s marketing site in Astro in 2025, then a Next.js, Contentful and GSAP rebuild in 2026.',
     record: [],
     built: [
       'The Astro architecture and site components in 2025: responsive layouts, scroll effects and animated sections.',
@@ -467,10 +455,9 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     record: [],
     built: [],
     story: {
-      site: "Don Julio's site on Diageo's DDP2 platform.",
+      site: 'Don Julio’s site on Diageo’s DDP2 platform.',
       built:
         'Led the Tequila 101 pages, with their components, scroll-driven animation in Lenis and a new footer. Built the commerce pieces: buy near you, find your tequila, and MikMak buy buttons. Then built the Peggy Gou collaboration page in five weeks: gallery, recipes, product breakdown, buy near you, and an accessibility pass.',
-      highlights: ['The Tequila 101 scroll', 'The Peggy Gou page', 'Find your tequila'],
     },
     stack: ['Next.js', 'TypeScript', 'GSAP', 'Lenis', 'MikMak'],
     links: [
@@ -495,20 +482,20 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Lead engineer and PR reviewer',
     client: 'Diageo',
     label: 'DDP2 and the Technical Assessment',
-    what: "Led Zacapa's move to Diageo's DDP2 platform and took it through Diageo's Technical Assessment, the first Thorium site to go through it.",
+    what: 'Led Zacapa’s move to Diageo’s DDP2 platform and took it through Diageo’s Technical Assessment, the first Thorium site to go through it.',
     record: [],
     built: [],
     study: {
       problem:
-        "Move a global rum brand onto Diageo's DDP2 platform and pass Diageo's Technical Assessment before launch.",
+        'Move a global rum brand onto Diageo’s DDP2 platform and pass Diageo’s Technical Assessment before launch.',
       constraints:
-        "Diageo's Bedrock platform, legal content and age rules that change by market, MuleSoft forms, a GA4 measurement plan, Lighthouse scans, and security and SBOM scans in the pipeline.",
+        'Diageo’s Bedrock platform, legal content and age rules that change by market, MuleSoft forms, a GA4 measurement plan, Lighthouse scans, and security and SBOM scans in the pipeline.',
       did: [
         'Led the build and reviewed every pull request.',
         'Built geolocation legal middleware, locale redirection, a Contentful type generator, product and recipe pages, dynamic MuleSoft forms with server-side validation, and the performance passes.',
         'Fixed the security finding the assessment flagged.',
       ],
-      result: "It passed Diageo's Technical Assessment, the first Thorium site to go through it.",
+      result: 'It passed Diageo’s Technical Assessment in February 2026.',
     },
     stack: ['Next.js', 'TypeScript', 'Contentful', 'MuleSoft', 'Lighthouse'],
     links: [{ label: 'zacaparum.com', href: 'https://www.zacaparum.com' }],
@@ -530,7 +517,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     what: 'Led the DDP2 build of the Stitzel-Weller Distillery site: navigation, accessibility, performance and analytics QA.',
     record: [],
     built: [
-      "The architecture on Diageo's Bedrock platform.",
+      'The architecture on Diageo’s Bedrock platform.',
       'Navigation and the mobile menu, and the AnyRoad integration.',
       'Accessibility fixes, and LCP and image-weight work.',
       'GA4 measurement fixes from QA, and form sanitization.',
@@ -585,8 +572,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     record: [],
     built: [],
     study: {
-      problem:
-        'A dance workshop tour across Latin America needed one bilingual place for events, auditions, class registration and payment.',
+      problem: '',
       did: [
         'Designed the brand and the site, in English and Spanish.',
         'Built it in Astro with Prismic, Neon and Stripe: event pages, audition and class registration, payments, email notifications and an admin dashboard.',
@@ -610,11 +596,11 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Own work',
     client: null,
     label: 'Automated site audits',
-    what: "My own system, in use at an agency. It crawls a business's websites, checks for privacy, accessibility and AI search, keeps the evidence and writes the fix list.",
+    what: 'My own system, in use at an agency. It crawls a business’s websites, checks for privacy, accessibility and AI search, keeps the evidence and writes the fix list.',
     record: ['In use at an agency.'],
     built: [],
     study: {
-      problem: "Businesses can't see what their sites leak, block or miss until someone complains.",
+      problem: 'Businesses can’t see what their sites leak, block or miss until someone complains.',
       sections: [
         {
           label: 'Method',
@@ -626,11 +612,11 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
         },
         {
           label: 'Medical groups',
-          text: "Health pages sent to ad platforms, session recorders on sensitive pages, tracking before consent, and booking forms screen readers can't use (WCAG 2.1 AA).",
+          text: 'Health pages sent to ad platforms, session recorders on sensitive pages, tracking before consent, and booking forms screen readers can’t use (WCAG 2.1 AA).',
         },
       ],
       did: [
-        "Built the tooling myself: a crawler and scorer for brand sites, and a scanner for medical groups' public pages that records what each page sends to ad platforms.",
+        'Built the tooling myself: a crawler and scorer for brand sites, and a scanner for medical groups’ public pages that records what each page sends to ad platforms.',
       ],
       result: '',
     },
@@ -654,8 +640,8 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     end: 2026,
     role: 'Built at Thorium Digital',
     client: 'Diageo',
-    label: "Zacapa Rum · answers from the brand's catalog",
-    what: "A chat assistant I worked on at Thorium Digital for Zacapa Rum. It answers from the brand's own product and recipe content.",
+    label: 'Zacapa Rum · answers from the brand’s catalog',
+    what: 'A chat assistant I worked on at Thorium Digital for Zacapa Rum. It answers from the brand’s own product and recipe content.',
     record: [],
     built: [
       'A chat assistant with tools that read products and recipes from Contentful.',
@@ -679,9 +665,7 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     client: null,
     label: 'Native macOS wallpapers · Metal',
     what: 'A native macOS animated-wallpaper app with a Metal renderer.',
-    record: [
-      'It has a studio for composing wallpapers, a website with release notes, and license activation.',
-    ],
+    record: [],
     built: [
       'The wallpaper renderer in Metal.',
       'The studio interface in SwiftUI.',
@@ -704,10 +688,10 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     role: 'Chrome extension',
     client: null,
     label: 'Accessibility and SEO inspector',
-    what: "A Chrome extension that audits a page's accessibility, SEO and structured data from one side panel.",
+    what: 'A Chrome extension that audits a page’s accessibility, SEO and structured data from one side panel.',
     record: [],
     built: [
-      'Headings, WAI-ARIA landmarks and colour contrast.',
+      'Headings, WAI-ARIA landmarks and color contrast.',
       'Meta tags, canonical URLs, alt text and links.',
       'JSON-LD structured data and hreflang reachability.',
       'A Manifest V3 side panel with an overview score.',
@@ -732,12 +716,11 @@ const drafts: Omit<Project, 'media' | 'gallery'>[] = [
     what: 'A Tailwind design system that scales your Figma frame to any screen.',
     record: [
       'It started as Tailwind Fluid in 2025, a plugin for Figma-accurate fluid sizing with CSS clamp(), and was rebuilt as Fluid Canvas in 2026 for Tailwind v3 and v4.',
-      "This site's type is sized with it.",
+      'This site’s type is sized with it.',
     ],
     built: [
       'Poster scaling from the Figma frame, with rem floors and a user text-size multiplier.',
       'A Tailwind v3 plugin and a v4 CSS-first build from one source.',
-      'Tailwind Fluid, the 2025 plugin it grew from.',
     ],
     stack: ['Tailwind CSS', 'TypeScript', 'tsup'],
     links: [
@@ -892,7 +875,7 @@ export const tagLabels: Record<Tag, string> = {
 }
 
 /** Copy shared by Diageo project pages. */
-export const diageoNote = "One of nearly 40 Diageo brand sites I've worked on since 2021."
+export const diageoNote = 'One of nearly 40 Diageo brand sites I’ve worked on since 2021.'
 
 /** Selects the fields needed by client-side project lists. */
 export function entryOf(project: Project): ProjectEntry {

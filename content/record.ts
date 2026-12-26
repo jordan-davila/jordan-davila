@@ -5,7 +5,7 @@ export const experience = [
     where: 'Thorium Digital',
     place: 'East Brunswick, NJ',
     when: 'Sep 2021 – present',
-    note: "Lead engineer on Diageo's brand sites. Also builds the agency's delivery tools and AI agents, and interviews its developer candidates.",
+    note: 'Lead engineer on Diageo’s brand sites. Also builds the agency’s delivery tools and AI agents, and interviews its developer candidates.',
   },
   {
     role: 'Frontend Developer (freelance)',
@@ -41,10 +41,10 @@ export const experience = [
 
 /** Career highlights from the content plan. */
 export const highlights: string[] = [
-  "Built Thorium's delivery tooling and brought AI agents into its delivery workflow, started its developer standards, and interview its developer candidates.",
-  "Lead engineer on Diageo's brand sites since 2021, including the Guinness.com and Smirnoff.com rebuilds, and the PR reviewer on all of them.",
-  "Took Zacapa Rum through Diageo's Technical Assessment, the first Thorium site to go through it.",
-  "Built most of Galaxy Digital's newer sites: Asset Management, Ventures, Gravity and the Digital Assets Academy.",
+  'Built Thorium’s delivery tooling and brought AI agents into its delivery workflow, started its developer standards, and interview its developer candidates.',
+  'Lead engineer on Diageo’s brand sites since 2021, including the Guinness.com and Smirnoff.com rebuilds, and the PR reviewer on all of them.',
+  'Took Zacapa Rum through Diageo’s Technical Assessment, the first Thorium site to go through it.',
+  'Built most of Galaxy Digital’s newer sites: Asset Management, Ventures, Gravity and the Digital Assets Academy.',
 ]
 
 /** Six checks with the projects and pages that demonstrate them. */
@@ -113,7 +113,7 @@ export const workflowStudy = {
 
 /** The systems I run, one paragraph per entry. */
 export const systems: string[] = [
-  "I run my own work the way I'd set up a client's. Everything I know about a project, a client or a decision lives in one vault of plain notes that my agents read before they act and write to when they finish. Plans live there as steps that get ticked as the work lands. Each morning it gives me a digest of what came in and what is due.",
+  'I run my own work the way I’d set up a client’s. Everything I know about a project, a client or a decision lives in one vault of plain notes that my agents read before they act and write to when they finish. Plans live there as steps that get ticked as the work lands. Each morning it gives me a digest of what came in and what is due.',
   'On top of it, a planning model runs each job and hands the building to other models, each matched to the task, following skills I wrote for research, design and code standards.',
   'The shape changes with the business: a vault, a planner, a set of routines. What stays the same is that the people keep the decisions and the system keeps the record.',
   'At Thorium I brought the same approach into our delivery workflow.',
