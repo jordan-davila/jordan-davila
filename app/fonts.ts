@@ -1,28 +1,29 @@
 import localFont from 'next/font/local'
 
-/** Teodor variable display family (trial), wght 100-900, upright. */
+/** Teodor variable display family (trial), wght 100-900, upright. A serif cut to its measure (`base.css`) stands in while it loads, so a headline breaks into the same lines before and after. */
 export const display = localFont({
   src: [
-    { path: '../public/fonts/teodor/TeodorTRIALVF-Uprights.woff2', weight: '100 900', style: 'normal' },
+    { path: '../assets/fonts/teodor/TeodorTRIALVF-Uprights.woff2', weight: '100 900', style: 'normal' },
   ],
   variable: '--ff-display',
   display: 'swap',
-  fallback: ['serif'],
+  adjustFontFallback: false,
+  fallback: ['Display Stand-in', 'Display Stand-in Android', 'serif'],
 })
 
-/** Teodor italic for emphasis, loaded only where it is used. */
+/** Teodor italic for emphasis, loaded only where it is used. Until it is there the word stands in the upright face (`.t-em`) instead of leaving a gap in the headline. */
 export const displayItalic = localFont({
-  src: [{ path: '../public/fonts/teodor/TeodorTRIALVF-Italics.woff2', weight: '100 900', style: 'italic' }],
+  src: [{ path: '../assets/fonts/teodor/TeodorTRIALVF-Italics.woff2', weight: '100 900', style: 'italic' }],
   variable: '--ff-display-italic',
-  display: 'block',
+  display: 'swap',
   preload: false,
-  fallback: ['serif'],
+  adjustFontFallback: false,
 })
 
 /** Roobert variable text family (trial), wght 300-900, upright. */
 export const text = localFont({
   src: [
-    { path: '../public/fonts/roobert/RoobertTRIALVF.woff2', weight: '300 900', style: 'normal' },
+    { path: '../assets/fonts/roobert/RoobertTRIALVF.woff2', weight: '300 900', style: 'normal' },
   ],
   variable: '--ff-text',
   display: 'swap',
