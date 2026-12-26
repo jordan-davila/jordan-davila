@@ -9,7 +9,8 @@
     "start": "next start -p 3426",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "ink": "python3 scripts/ink-bake/bake.py"
+    "ink": "python3 scripts/ink-bake/bake.py && pnpm ink:sizes",
+    "ink:sizes": "node scripts/ink-bake/variants.mjs"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

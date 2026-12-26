@@ -1,7 +1,12 @@
 'use client'
 
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { createStage, type Stage } from '@/lib/koi/stage'
+import type { Stage } from '@/lib/koi/stage'
+
+// The engine is its own file, asked for as soon as this module runs, so the page's words never wait for it.
+let engine: Promise<typeof import('@/lib/koi/stage')> | null = null
+const loadEngine = () => (engine ??= import('@/lib/koi/stage'))
+if (typeof window !== 'undefined') loadEngine().catch(() => { engine = null })
 
 // Inline so no page rule can unseat the contract. 100lvh keeps a phone's collapsing toolbar from resizing the buffer.
 const BASE: CSSProperties = { display: 'block', inset: 0, width: '100%', pointerEvents: 'none', userSelect: 'none' }
@@ -15,15 +20,23 @@ export type InkStageProps = { mode?: 'fixed' | 'contained'; className?: string; 
 export function InkStage({ mode = 'fixed', className, debug = false, lead = false, pin = null }: InkStageProps) {
   const ref = useRef<HTMLCanvasElement>(null)
   const stage = useRef<Stage | null>(null)
+  const pinned = useRef(pin)
 
   useEffect(() => {
-    if (!ref.current) return
-    const made = createStage(ref.current, { debug })
-    stage.current = made
-    return () => { stage.current = null; made.destroy() }
+    let gone = false, made: Stage | null = null
+    loadEngine().then(({ createStage }) => {
+      if (gone || !ref.current) return
+      made = stage.current = createStage(ref.current, { debug })
+      made.ink?.setPin(pinned.current)
+    }, () => {
+      // The engine's file did not arrive: the page shows its plain images.
+      engine = null
+      if (!gone) document.documentElement.dataset.ink = document.documentElement.dataset.koi = 'off'
+    })
+    return () => { gone = true; stage.current = null; made?.destroy() }
   }, [debug])
 
-  useEffect(() => { stage.current?.ink?.setPin(pin) }, [pin, debug])
+  useEffect(() => { pinned.current = pin; stage.current?.ink?.setPin(pin) }, [pin])
 
   return <canvas ref={ref} aria-hidden="true" style={mode === 'contained' ? CONTAINED : FIXED} data-koi-lead={lead ? '' : undefined} className={['koi-stage', 'ink-stage', `koi-stage--${mode}`, className].filter(Boolean).join(' ')} />
 }

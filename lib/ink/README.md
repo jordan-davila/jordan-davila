@@ -7,15 +7,17 @@ Read this to place plates. You do not need the shaders.
 
 | File | Does |
 |---|---|
-| `components/ink/InkStage.tsx` | The canvas. `KoiStage` is the same component under its old name |
+| `components/ink/InkStage.tsx` | The canvas. `KoiStage` is the same component under its old name. The engine (`lib/koi/stage.ts` and what it imports) is a file of its own that starts loading with the page's script |
 | `components/ink/InkPlate.tsx` | One plate: an empty box with data attributes, plus the fallback image |
 | `components/ink/InkMedia.tsx` | Client helper that hands a plate's `<video>` or `<img>` to the stage |
 | `lib/ink/manifest.ts` | Reads `public/ink/plates.json` (optional `require`: a missing file gives no plates, not a failed route) |
 | `lib/ink/plates.ts` | Finds the boxes, measures them, runs each reveal, loads textures, draws the two layers and the night mask |
+| `lib/ink/sizes.ts` | The widths every plate has copies at, and which one covers a box. The bake, the stage and the fallback images share it |
+| `lib/ink/load.ts` | `INK_LOAD`: what loads when |
 | `lib/ink/shaders.ts` | The reveal |
 | `lib/ink/tuning.ts` | `INK_TUNING`: the enter window, timings, and one row per kind |
-| `lib/ink/preload.ts` | What the preloader and the stage share: phase, hold, the dot, the stage's loading counts, the bite callback |
-| `components/preloader/Preloader.tsx`, `script.ts` | The preloader and the inline script for `<head>`. Styles in `app/styles/preloader.css` |
+| `lib/ink/preload.ts` | What the opening, the page transitions and the stage share: phase, hold, the opening's plate, plates kept blank or whole |
+| `components/preloader/` | The opening: `Preloader.tsx` (timing and hand-off), `place.ts` (where the character is written), `script.ts` (inline in `<head>`), `boot.ts` (inline at the end of the body: asks for the first plates). Styles in `app/styles/preloader.css` |
 | `lib/ink/tools/make_test_plates.py` | Writes stand-in plates to `public/ink/_test/` (not used once the bake exists) |
 | `lib/koi/*` | The koi, unchanged in behaviour. The renderer gained the night mask, the stage calls the plate layer |
 | `app/ink-lab/` | `/ink-lab` and `/ink-lab/strip` |
@@ -58,6 +60,7 @@ back, `?ink=off` or `?koi=off`). `data-koi` follows as before.
 | `rotate` | Degrees. A multiple of 90 turns the plate inside the box (the box is the footprint: this is how the 2:1 night ground becomes a vertical band on phones). Any other angle turns the plate about the box centre and may draw outside the box |
 | `night` | Marks a ground plate as the night |
 | `media` | Ref to a `<video>` or `<img>` for `bleed` plates |
+| `sizes` | Only for the plain image that stands in without the stage. Default `50vw`. The stage picks its own file |
 | `alt` | With `alt` the box is `role="img"`. Without it `aria-hidden` |
 | `className`, `style` | Size and place the box. `aspect-ratio` defaults to the plate's. Give one dimension, or both and set `style={{ aspectRatio: 'auto' }}` |
 
@@ -110,43 +113,36 @@ are uploaded only while the plate is on screen and the video is playing (measure
 paused, 29 per second for the 30 fps clip). Until a video has a frame its `poster` stands in. Media must be same
 origin.
 
-## Preloader ("the first drop")
+## Opening
 
-First page of a session only (`sessionStorage` key `nijimi:preloaded`), not with reduced motion, not without
-JavaScript, not on the lab routes. `?preload=1` forces it, `?preload=0` skips it. The inline script in `<head>` sets
-`<html data-preload="run">` before the first paint, or `"plain"` when the browser has no WebGL2.
+The page is painted, readable and usable from the first paint. The opening writes over it, on empty paper.
 
-- **run.** Everything in `<body>` but the stage's canvas is `visibility: hidden` and `inert`, `<body aria-busy>`, a
-  visually hidden "Loading" status, wheel, touch and scroll keys are swallowed. The stage holds every plate at 0
-  (`preload.hold`) except plates inside `[data-ink-preload]`, and no `load` reveal starts. The two lines are DOM,
-  everything else is ink: the dot is a fed dot that does not expire, the ensō is the plate `mark-enso` with
-  `reveal="manual"`, driven through `data-ink-progress`.
-- **Progress** is real: fonts 15%, the koi's textures 25%, the files of the plates on screen 60%. The brush follows
-  it, eased, and never draws the whole circle in less than about a second (`PRELOAD_TUNING.draw`). At 3.1 s loading
-  is treated as done.
-- **The koi** is not created while the phase is `load`. When everything is in (and not before 0.5 s) the phase turns
-  `koi`: it enters from the left at 1.1 BL/s and seeks the dot with the feeding behaviour. Its bite calls
-  `preload.onBite`.
-- **release** (the bite, or 3.4 s after the koi set off, or 5 s whatever happened): `data-preload="release"`, the hold
-  ends, `load` reveals start now, plates already in view ink over at least 1.1 s (`releaseSeconds`), the ensō soaks
-  away over 0.6 s (`data-ink-soak` 0 to 1 on the plate, a blur, a paling and a blotted dissolve in the shader), the
-  two lines fade in 0.32 s and every element beside the canvas fades in over 0.75 s. Focus goes back to the document.
-  The koi's manners are reset, so it leaves for the page's hold spot, or the heaviest spot in view. The attribute is
-  removed 1.1 s later.
-- **plain** (no WebGL2): CSS only. The two lines show and go and the page fades in, inside 0.9 s.
-- If the stage turns off or never draws within 2.5 s, the page is released at once. If the page's scripts never run,
-  the head script removes the attribute after 8 s.
-- Review: `window.__preloader` (`t`, `shown`, `real`, `phase`, `marks` in ms since navigation). `?prestop=dot,30,70,koi,bite,hero,t2.4`
-  holds the frame at each moment in turn until `__preloader.go()`.
+First page of a session only (`sessionStorage` key `nijimi:preloaded`), not with motion paused or reduced, not without
+JavaScript, not on the lab routes. `?preload=1` forces it, `?preload=0` skips it. The script in `<head>` sets
+`<html data-preload="run">` before the first paint.
 
-Measured 2026-11-15 at 1440 × 900 with a warm cache, in ms from navigation: preloader starts 178, dot lands 308,
-everything loaded 891, koi sets off 891, ensō complete 1926, bite and release 2643, attribute removed 3744.
+- **What.** The page's own character (`title-*`, or a project's `num-*`) is written large, the seal is pressed at its foot,
+  and the character travels to its place while the page's paintings ink in. About 1.7 s. `PRELOAD_TUNING` holds the times.
+- **Where.** `findPlace` looks for empty paper under the header: in the middle first, down to half the full size, then to the
+  sides. It keeps 24 px clear of all text. Without room there is no opening.
+- **What waits.** While `preload.hold` is true, washes, paintings and `load` reveals stay at 0. The header, the progress line and
+  every plate with `reveal="none"` never wait.
+- **It ends** on any wheel, touch, press, key, focus or scroll. The event also does what it was meant for. The ink that is
+  written soaks away in 0.3 s (`cut`).
+- **It is skipped** when the page is scrolled or has a hash, when the page has no character, and when the character's file is not in 1.2 s
+  after the first paint (`wait`).
+- **Files.** `FIRST_INK_SCRIPT` asks for the two largest plates of the first screen before any other script is there, the
+  opening's character first. The stage takes the answers from `window.__inkEarly`. Its size arithmetic repeats `size` and
+  `acquire` in `lib/ink/plates.ts`: change them together. `data-ink-need` on the travelling plate is the width its file has to
+  cover, so one file serves the large character and the small one.
+- Review: `window.__preloader` (`t`, `shown`, `phase`, `marks` in ms since navigation). `?prestop=30,70,seal,travel,hero,t0.4` holds
+  the frame at each moment in turn until `__preloader.go()`.
 
 ## Without the stage
 
-- The fallback image is the default state. It waits 2.5 s hidden (so a plate never shows inked and then blank while
-  the stage starts), shows at once under `html[data-ink='off']` and under `@media (scripting: none)`, and is removed
-  under `html[data-ink='on']`.
+- The fallback image is not displayed, and so not downloaded, unless it is needed: under `html[data-ink='off']`, under
+  `@media (scripting: none)` and in the open phone menu, which covers the canvas. The script in `<head>` sets `data-ink="off"`
+  when no stage has started after 7 s.
 - `soft`, `flip`, `rotate`, `fit`, `focus` and `vermilion` are matched in CSS.
 - Plates that sit on the night need `className="ink-on-night"` (on the plate or an ancestor): it inverts their
   fallback image. On the canvas the flip is automatic.
@@ -154,12 +150,17 @@ everything loaded 891, koi sets off 891, ensō complete 1926, bite and release 2
 
 ## Loading and measuring
 
-- Textures load when a box is on screen or within 0.4 viewports, and ahead of time within 1.5 viewports while the GPU
-  budget has room; they are released beyond 2.6 viewports at once, also during a fling. Shared by url. Ink files longer
-  than 4096 px (2048 on small screens) are downsized on decode.
+- **Copies.** Every ink and arrival file has smaller copies beside it (`x.96.webp`, widths in `INK_WIDTHS`), and the full file
+  stays. A plate loads the smallest copy that covers what is drawn: its width on screen times the pixel ratio (2 at most).
+  Paintings, textures and grounds may fall to 87% of that on a dense screen (`INK_LOAD.coarse`). When its box grows, the
+  larger copy comes in and the smaller one stays on screen until then. New or changed plates need `pnpm ink:sizes`
+  (`scripts/ink-bake/README.md`).
+- **Order.** The first screen first, largest box first. When all of it is in, the page up to one viewport ahead
+  (`INK_LOAD.ahead`). The rest only once the visitor scrolls, earlier the faster they go. Textures are released beyond 2.6
+  viewports at once, also during a fling. Shared by url. Ink files longer than 4096 px (2048 on small screens) are downsized on decode.
 - **GPU budget** (`INK_GPU` in `lib/ink/plates.ts`): 160 MB desktop, 80 MB phone, counting every plate texture with
   its mip levels, media frames, the koi's textures, the wash and night targets and the drawing buffer. Over it, plates
-  off screen give their textures back, least recently seen first (never one on screen). Four decodes at a time and at
+  off screen give their textures back, least recently seen first (never one on screen). Six decodes at a time and at
   most 12 MB of uploads a frame, nearest first, so a fling queues work. Characters and the night ground (one ink
   colour) upload as one channel, inscriptions (grey with a fixed tint) as two; the shader rebuilds the same RGBA
   (measured: at most 2/255 apart from the RGBA upload). The koi's drawing buffer never exceeds the window by more than
@@ -171,7 +172,10 @@ everything loaded 891, koi sets off 891, ensō complete 1926, bite and release 2
   re-measured on resize, on a DOM change that adds, removes or re-describes a plate, when its size changes
   (`ResizeObserver`), during a CSS transition or animation on it or an ancestor, and by a rolling check of three
   boxes per frame.
-- The stage's plate layer also has `screen()`: how many plates are on screen and how many have their files (the preloader's progress).
+- The stage's plate layer also has `drawable(el)`: whether a plate's files are in (the opening waits for its character).
+- **Per frame.** `<html data-motion="still">` (Pause motion) puts every plate at 1. What stood finished stays finished when motion plays again.
+  A hanging scroll's properties inherit, so every write restyles all of its frame: `components/frame/hang.ts` writes only to
+  the scrolls on screen or a quarter viewport from it.
 - `window.__ink`: `pin(p | null)`, `plates` (id, kind, reveal, progress, target, wet, visible, ready, box),
   `textures`, `uploads`. `window.__koi.perf.ms` is script time per frame for the whole stage.
 

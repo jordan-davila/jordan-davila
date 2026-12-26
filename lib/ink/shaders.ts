@@ -49,7 +49,7 @@ uniform vec2 uFlip;
 uniform float uP;      // progress 0..1
 uniform float uWet;    // 1 while the progress is moving, falls to 0 at rest
 uniform float uLive;   // 0 when settled: the plate as baked
-uniform float uSoak;   // 0..1: the ink soaks away into the paper (the preloader's ensō)
+uniform float uSoak;   // 0..1: the ink soaks away into the paper (the opening's character and the page transitions)
 uniform vec4 uFront;   // soft, ragged, pool, fresh
 uniform vec4 uBloom;   // halo, halo reach, blur while fresh, dry length
 uniform vec4 uGrain;   // noise weights blot, fibre, tooth, and granulation
@@ -65,6 +65,7 @@ uniform vec4 uHang;    // a hanging scroll: 1 while it bends, its stretch, side 
 uniform vec4 uHair;    // its side hairlines: colour and alpha
 uniform float uPack;   // ink texture layout: 0 premultiplied RGBA, 1 alpha only (ink colour uPackInk), 2 alpha and premultiplied grey with a fixed tint
 uniform vec3 uPackInk;
+uniform float uLod;    // mip levels the ink texture is smaller than the baked plate, so a blur asked for in the plate's levels stays the same
 in vec2 vL;
 in vec2 vP;
 in vec2 vQ;
@@ -145,7 +146,7 @@ void main() {
     if (uSoak > 0.0) {
       // Soaking away: the ink spreads into the paper and pales, then goes in blots, the dry end of the stroke first.
       float blots = vnoise(q * 0.021) * 0.6 + vnoise(q * 0.083 + 7.7) * 0.4;
-      dens = mix(dens, inkOf(textureLod(uInk, suv, 1.0 + uSoak * 4.0)).a, min(1.0, uSoak * 1.6));
+      dens = mix(dens, inkOf(textureLod(uInk, suv, 1.0 + uSoak * 4.0 - uLod)).a, min(1.0, uSoak * 1.6));
       dens *= (1.0 - smoothstep(0.0, 0.4, uSoak * 1.7 - blots * 0.5 - (1.0 - texture(uArrival, suv).r) * 0.3)) * (1.0 - 0.35 * uSoak);
       col = mix(col, WET, uSoak * 0.5);
     }
@@ -156,7 +157,7 @@ void main() {
     d = min(1.0, d * (1.0 + pool * uFront.z));
     col = mix(col, WET, pale * 0.6);
     col = mix(col, col * 0.55, pool * uFront.z * 0.6);
-    if (uBloom.x > 0.0 && halo > 0.0) h = halo * uBloom.x * smoothstep(0.02, 0.5, inkOf(textureLod(uInk, suv, 4.0)).a);
+    if (uBloom.x > 0.0 && halo > 0.0) h = halo * uBloom.x * smoothstep(0.02, 0.5, inkOf(textureLod(uInk, suv, 4.0 - uLod)).a);
   }
 
   vec3 water = WATER;
@@ -189,7 +190,7 @@ void main() {
   // A backed plate is a sheet of its own: the ground behind it is hidden, paper on paper and night in the night.
   // It arrives with the ink. A shape backing is the painting's own silhouette: its ink blurred and filled.
   float back = uBack > 0.0 ? clip * (uUnroll.z > 0.5 ? 1.0 : inked) : 0.0;
-  if (uBack > 1.5) back *= smoothstep(0.05, 0.2, inkOf(textureLod(uInk, suv, 4.5)).a);
+  if (uBack > 1.5) back *= smoothstep(0.05, 0.2, inkOf(textureLod(uInk, suv, 4.5 - uLod)).a);
   if (back > 0.0) {
     vec3 ground = mix(PAPER, NIGHT, uTone.z < 0.5 ? nightAt(vP) : 0.0);
     rgb += ground * back * (1.0 - a);

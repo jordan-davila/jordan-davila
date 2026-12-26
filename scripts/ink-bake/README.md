@@ -3,7 +3,8 @@
 Every Japanese mark, painting and texture on v26 is an ink plate. This folder bakes all of them.
 
 ```sh
-pnpm ink                                  # everything, from scratch, plus the review strips (about 45 s)
+pnpm ink                                  # everything, from scratch, plus the review strips and the smaller copies
+pnpm ink:sizes                            # only the smaller copies, the hashes and the browser's manifest
 python3 scripts/ink-bake/bake.py --only title-koi,mark-   # only ids with these prefixes, manifest merged
 python3 scripts/ink-bake/preview.py title-work            # a five-step progress strip for one plate
 ```
@@ -11,9 +12,11 @@ python3 scripts/ink-bake/preview.py title-work            # a five-step progress
 Needs Python 3 with numpy, Pillow and fontTools, and node 24 (it imports `content/japanese.ts` directly). The bake is
 seeded by plate id, so two runs give identical files. A full run deletes everything in `public/ink` except `_test/`.
 
+Run `pnpm ink:sizes` after a run with `--only`. It makes the copies of plates that changed and leaves the others alone.
+
 ## Output
 
-`public/ink/plates.json` maps an id to `{ kind, ink, arrival, w, h }`.
+`public/ink/plates.json` maps an id to `{ kind, ink, arrival, w, h, v, widths, arrivals }`.
 
 - `ink`: `/ink/<id>.webp`, RGBA with straight alpha, `w` by `h` pixels. Colour is the ink's colour, alpha its
   density. Transparent pixels keep the ink colour (`exact`), so linear filtering does not fringe.
@@ -21,6 +24,17 @@ seeded by plate id, so two runs give identical files. A full run deletes everyth
   0 arrives first. Ink never has a value above 250, so a front up to 0.02 wide still shows everything at progress 1.
   Paper pixels carry the arrival of the ink nearest to them, so there is no cliff at an ink edge.
 - `bleed-*` plates have `ink: null`. Their arrival map is the full 1024 by 640.
+
+- `v`: a hash of the plate's files and of the copies' recipe. Every address carries it as `?v=`, so `/ink/*` can be
+  cached for a year.
+- `widths`, `arrivals`: the widths the ink and the arrival map also exist at, `/ink/<id>.<width>.webp` and
+  `/ink/<id>.arrival.<width>.webp`.
+
+`variants.mjs` makes the copies with `sharp` from the full-size files, which stay as they are. The widths come from
+`INK_WIDTHS` in `lib/ink/sizes.ts`: 48, 96, 192, 384, 768 and 1152, each only when it saves at least a sixth. Copies are
+lossy with an alpha quality of 78 or more, because below 70 the encoder keeps only 16 steps of density and washes show
+bands. Arrival maps of writing stay lossless. It also writes `lib/ink/plates.gen.ts`, the short manifest the browser
+gets: an id, a size and a hash per plate. `lib/ink/sizes.ts` rebuilds the rest from the id.
 
 | Ids | Kind | Source | Size |
 |---|---|---|---|
@@ -47,6 +61,7 @@ A title column is capped at 4096 px tall, so `title-contact` uses 682 px cells a
 - `press.py` makes stamps, the seal and the brush marks.
 - `paint.py` lifts paintings off white and orders them; also the night ground, stars and bleed maps.
 - `preview.py` writes the review strips to `catalog/version-26/review/bake-*.png`.
+- `variants.mjs` makes the smaller copies, the hashes and the browser's manifest.
 - `bake.py` lists the plates, bakes them in parallel and writes the manifest and
   `catalog/version-26/art/bake/focal-points.json`.
 

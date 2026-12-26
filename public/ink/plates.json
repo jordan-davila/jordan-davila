@@ -4,979 +4,2728 @@
     "ink": "/ink/title-koi.webp",
     "arrival": "/ink/title-koi.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "299353",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-work": {
     "kind": "kanji",
     "ink": "/ink/title-work.webp",
     "arrival": "/ink/title-work.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "d7f271",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-about": {
     "kind": "kanji",
     "ink": "/ink/title-about.webp",
     "arrival": "/ink/title-about.arrival.webp",
     "w": 768,
-    "h": 3072
+    "h": 3072,
+    "v": "8dbfc9",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-audits": {
     "kind": "kanji",
     "ink": "/ink/title-audits.webp",
     "arrival": "/ink/title-audits.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "537fe2",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-auditsFull": {
     "kind": "kanji",
     "ink": "/ink/title-auditsFull.webp",
     "arrival": "/ink/title-auditsFull.arrival.webp",
     "w": 768,
-    "h": 3840
+    "h": 3840,
+    "v": "fcf606",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-healthcare": {
     "kind": "kanji",
     "ink": "/ink/title-healthcare.webp",
     "arrival": "/ink/title-healthcare.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "479760",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-contact": {
     "kind": "kanji",
     "ink": "/ink/title-contact.webp",
     "arrival": "/ink/title-contact.arrival.webp",
     "w": 682,
-    "h": 4092
+    "h": 4092,
+    "v": "7134ef",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-record": {
     "kind": "kanji",
     "ink": "/ink/title-record.webp",
     "arrival": "/ink/title-record.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "e92f0b",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-checks": {
     "kind": "kanji",
     "ink": "/ink/title-checks.webp",
     "arrival": "/ink/title-checks.arrival.webp",
     "w": 768,
-    "h": 3072
+    "h": 3072,
+    "v": "3a60e9",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-study": {
     "kind": "kanji",
     "ink": "/ink/title-study.webp",
     "arrival": "/ink/title-study.arrival.webp",
     "w": 768,
-    "h": 3072
+    "h": 3072,
+    "v": "601e74",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-workflows": {
     "kind": "kanji",
     "ink": "/ink/title-workflows.webp",
     "arrival": "/ink/title-workflows.arrival.webp",
     "w": 768,
-    "h": 2304
+    "h": 2304,
+    "v": "9fd87e",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-websites": {
     "kind": "kanji",
     "ink": "/ink/title-websites.webp",
     "arrival": "/ink/title-websites.arrival.webp",
     "w": 768,
-    "h": 3840
+    "h": 3840,
+    "v": "80da73",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-galaxy": {
     "kind": "kanji",
     "ink": "/ink/title-galaxy.webp",
     "arrival": "/ink/title-galaxy.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "819e90",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-milkyWay": {
     "kind": "kanji",
     "ink": "/ink/title-milkyWay.webp",
     "arrival": "/ink/title-milkyWay.arrival.webp",
     "w": 768,
-    "h": 2304
+    "h": 2304,
+    "v": "ee56d2",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-lost": {
     "kind": "kanji",
     "ink": "/ink/title-lost.webp",
     "arrival": "/ink/title-lost.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "6de0fd",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "title-notFound": {
     "kind": "kanji",
     "ink": "/ink/title-notFound.webp",
     "arrival": "/ink/title-notFound.arrival.webp",
     "w": 372,
-    "h": 4092
+    "h": 4092,
+    "v": "86b372",
+    "widths": [
+      48,
+      96,
+      192
+    ],
+    "arrivals": [
+      48,
+      96
+    ]
   },
   "title-home": {
     "kind": "kanji",
     "ink": "/ink/title-home.webp",
     "arrival": "/ink/title-home.arrival.webp",
     "w": 768,
-    "h": 2304
+    "h": 2304,
+    "v": "164dde",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-1": {
     "kind": "kanji",
     "ink": "/ink/num-1.webp",
     "arrival": "/ink/num-1.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "3ff372",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-2": {
     "kind": "kanji",
     "ink": "/ink/num-2.webp",
     "arrival": "/ink/num-2.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "a0bdfc",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-3": {
     "kind": "kanji",
     "ink": "/ink/num-3.webp",
     "arrival": "/ink/num-3.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "9c7318",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-4": {
     "kind": "kanji",
     "ink": "/ink/num-4.webp",
     "arrival": "/ink/num-4.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "0c4f9f",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-5": {
     "kind": "kanji",
     "ink": "/ink/num-5.webp",
     "arrival": "/ink/num-5.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "03774e",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-6": {
     "kind": "kanji",
     "ink": "/ink/num-6.webp",
     "arrival": "/ink/num-6.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "90a18a",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-7": {
     "kind": "kanji",
     "ink": "/ink/num-7.webp",
     "arrival": "/ink/num-7.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "f13596",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-8": {
     "kind": "kanji",
     "ink": "/ink/num-8.webp",
     "arrival": "/ink/num-8.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "e7b124",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-9": {
     "kind": "kanji",
     "ink": "/ink/num-9.webp",
     "arrival": "/ink/num-9.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "bac74c",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-10": {
     "kind": "kanji",
     "ink": "/ink/num-10.webp",
     "arrival": "/ink/num-10.arrival.webp",
     "w": 768,
-    "h": 768
+    "h": 768,
+    "v": "8e6586",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-11": {
     "kind": "kanji",
     "ink": "/ink/num-11.webp",
     "arrival": "/ink/num-11.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "37a9c4",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-12": {
     "kind": "kanji",
     "ink": "/ink/num-12.webp",
     "arrival": "/ink/num-12.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "8ff3df",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-13": {
     "kind": "kanji",
     "ink": "/ink/num-13.webp",
     "arrival": "/ink/num-13.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "dac611",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-14": {
     "kind": "kanji",
     "ink": "/ink/num-14.webp",
     "arrival": "/ink/num-14.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "55eb43",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-15": {
     "kind": "kanji",
     "ink": "/ink/num-15.webp",
     "arrival": "/ink/num-15.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "b2ce0a",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-16": {
     "kind": "kanji",
     "ink": "/ink/num-16.webp",
     "arrival": "/ink/num-16.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "323a50",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-17": {
     "kind": "kanji",
     "ink": "/ink/num-17.webp",
     "arrival": "/ink/num-17.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "74ccf7",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-18": {
     "kind": "kanji",
     "ink": "/ink/num-18.webp",
     "arrival": "/ink/num-18.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "da3d14",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-19": {
     "kind": "kanji",
     "ink": "/ink/num-19.webp",
     "arrival": "/ink/num-19.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "1eb1bf",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-20": {
     "kind": "kanji",
     "ink": "/ink/num-20.webp",
     "arrival": "/ink/num-20.arrival.webp",
     "w": 768,
-    "h": 1536
+    "h": 1536,
+    "v": "cdd287",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-21": {
     "kind": "kanji",
     "ink": "/ink/num-21.webp",
     "arrival": "/ink/num-21.arrival.webp",
     "w": 768,
-    "h": 2304
+    "h": 2304,
+    "v": "164a71",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-22": {
     "kind": "kanji",
     "ink": "/ink/num-22.webp",
     "arrival": "/ink/num-22.arrival.webp",
     "w": 768,
-    "h": 2304
+    "h": 2304,
+    "v": "edfcfa",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-23": {
     "kind": "kanji",
     "ink": "/ink/num-23.webp",
     "arrival": "/ink/num-23.arrival.webp",
     "w": 768,
-    "h": 2304
+    "h": 2304,
+    "v": "68f1e4",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "num-24": {
     "kind": "kanji",
     "ink": "/ink/num-24.webp",
     "arrival": "/ink/num-24.arrival.webp",
     "w": 768,
-    "h": 2304
+    "h": 2304,
+    "v": "171c3b",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "line-name": {
     "kind": "inscription",
     "ink": "/ink/line-name.webp",
     "arrival": "/ink/line-name.arrival.webp",
     "w": 134,
-    "h": 896
+    "h": 896,
+    "v": "dc8987",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-title": {
     "kind": "inscription",
     "ink": "/ink/line-title.webp",
     "arrival": "/ink/line-title.arrival.webp",
     "w": 134,
-    "h": 1472
+    "h": 1472,
+    "v": "2ed551",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-place": {
     "kind": "inscription",
     "ink": "/ink/line-place.webp",
     "arrival": "/ink/line-place.arrival.webp",
     "w": 134,
-    "h": 1376
+    "h": 1376,
+    "v": "2bdfc2",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-standfirst": {
     "kind": "inscription",
     "ink": "/ink/line-standfirst.webp",
     "arrival": "/ink/line-standfirst.arrival.webp",
     "w": 268,
-    "h": 2336
+    "h": 2336,
+    "v": "b0fbf2",
+    "widths": [
+      48,
+      96,
+      192
+    ],
+    "arrivals": [
+      48,
+      96
+    ]
   },
   "line-selectedWork": {
     "kind": "inscription",
     "ink": "/ink/line-selectedWork.webp",
     "arrival": "/ink/line-selectedWork.arrival.webp",
     "w": 134,
-    "h": 416
+    "h": 416,
+    "v": "abf01d",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-moreWork": {
     "kind": "inscription",
     "ink": "/ink/line-moreWork.webp",
     "arrival": "/ink/line-moreWork.arrival.webp",
     "w": 134,
-    "h": 800
+    "h": 800,
+    "v": "8d3f13",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-moreAbout": {
     "kind": "inscription",
     "ink": "/ink/line-moreAbout.webp",
     "arrival": "/ink/line-moreAbout.arrival.webp",
     "w": 134,
-    "h": 992
+    "h": 992,
+    "v": "6114d4",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-sixChecks": {
     "kind": "inscription",
     "ink": "/ink/line-sixChecks.webp",
     "arrival": "/ink/line-sixChecks.arrival.webp",
     "w": 134,
-    "h": 704
+    "h": 704,
+    "v": "135a25",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-feed": {
     "kind": "inscription",
     "ink": "/ink/line-feed.webp",
     "arrival": "/ink/line-feed.arrival.webp",
     "w": 134,
-    "h": 608
+    "h": 608,
+    "v": "298bbf",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-scroll": {
     "kind": "inscription",
     "ink": "/ink/line-scroll.webp",
     "arrival": "/ink/line-scroll.arrival.webp",
     "w": 134,
-    "h": 512
+    "h": 512,
+    "v": "e3dc76",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-book": {
     "kind": "inscription",
     "ink": "/ink/line-book.webp",
     "arrival": "/ink/line-book.arrival.webp",
     "w": 134,
-    "h": 1088
+    "h": 1088,
+    "v": "dc4811",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-resume": {
     "kind": "inscription",
     "ink": "/ink/line-resume.webp",
     "arrival": "/ink/line-resume.arrival.webp",
     "w": 134,
-    "h": 512
+    "h": 512,
+    "v": "97e6c4",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-present": {
     "kind": "inscription",
     "ink": "/ink/line-present.webp",
     "arrival": "/ink/line-present.arrival.webp",
     "w": 134,
-    "h": 224
+    "h": 224,
+    "v": "73131b",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "line-colophon": {
     "kind": "inscription",
     "ink": "/ink/line-colophon.webp",
     "arrival": "/ink/line-colophon.arrival.webp",
     "w": 134,
-    "h": 992
+    "h": 992,
+    "v": "d4ae34",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "check-E1": {
     "kind": "inscription",
     "ink": "/ink/check-E1.webp",
     "arrival": "/ink/check-E1.arrival.webp",
     "w": 134,
-    "h": 992
+    "h": 992,
+    "v": "bab9eb",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "check-E2": {
     "kind": "inscription",
     "ink": "/ink/check-E2.webp",
     "arrival": "/ink/check-E2.arrival.webp",
     "w": 134,
-    "h": 1184
+    "h": 1184,
+    "v": "74a77a",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "check-E3": {
     "kind": "inscription",
     "ink": "/ink/check-E3.webp",
     "arrival": "/ink/check-E3.arrival.webp",
     "w": 134,
-    "h": 800
+    "h": 800,
+    "v": "9dc4cc",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "check-E4": {
     "kind": "inscription",
     "ink": "/ink/check-E4.webp",
     "arrival": "/ink/check-E4.arrival.webp",
     "w": 134,
-    "h": 336
+    "h": 336,
+    "v": "82d465",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "check-E5": {
     "kind": "inscription",
     "ink": "/ink/check-E5.webp",
     "arrival": "/ink/check-E5.arrival.webp",
     "w": 134,
-    "h": 608
+    "h": 608,
+    "v": "2c4c0b",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "check-E6": {
     "kind": "inscription",
     "ink": "/ink/check-E6.webp",
     "arrival": "/ink/check-E6.arrival.webp",
     "w": 134,
-    "h": 980
+    "h": 980,
+    "v": "545ece",
+    "widths": [
+      48,
+      96
+    ],
+    "arrivals": [
+      48
+    ]
   },
   "long-bio1": {
     "kind": "inscription",
     "ink": "/ink/long-bio1.webp",
     "arrival": "/ink/long-bio1.arrival.webp",
     "w": 1206,
-    "h": 1568
+    "h": 1568,
+    "v": "d55827",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "long-bio2": {
     "kind": "inscription",
     "ink": "/ink/long-bio2.webp",
     "arrival": "/ink/long-bio2.arrival.webp",
     "w": 1340,
-    "h": 1568
+    "h": 1568,
+    "v": "955926",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "long-highlight-1": {
     "kind": "inscription",
     "ink": "/ink/long-highlight-1.webp",
     "arrival": "/ink/long-highlight-1.arrival.webp",
     "w": 804,
-    "h": 1664
+    "h": 1664,
+    "v": "8d2112",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "long-highlight-2": {
     "kind": "inscription",
     "ink": "/ink/long-highlight-2.webp",
     "arrival": "/ink/long-highlight-2.arrival.webp",
     "w": 536,
-    "h": 1658
+    "h": 1658,
+    "v": "3a8b64",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "long-highlight-3": {
     "kind": "inscription",
     "ink": "/ink/long-highlight-3.webp",
     "arrival": "/ink/long-highlight-3.arrival.webp",
     "w": 536,
-    "h": 1524
+    "h": 1524,
+    "v": "7d8a8c",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "long-highlight-4": {
     "kind": "inscription",
     "ink": "/ink/long-highlight-4.webp",
     "arrival": "/ink/long-highlight-4.arrival.webp",
     "w": 536,
-    "h": 1568
+    "h": 1568,
+    "v": "7db90e",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "stamp-passed": {
     "kind": "stamp",
     "ink": "/ink/stamp-passed.webp",
     "arrival": "/ink/stamp-passed.arrival.webp",
     "w": 396,
-    "h": 590
+    "h": 590,
+    "v": "6e80ff",
+    "widths": [
+      48,
+      96,
+      192
+    ],
+    "arrivals": [
+      48,
+      96
+    ]
   },
   "stamp-inspected": {
     "kind": "stamp",
     "ink": "/ink/stamp-inspected.webp",
     "arrival": "/ink/stamp-inspected.arrival.webp",
     "w": 396,
-    "h": 798
+    "h": 798,
+    "v": "5e7116",
+    "widths": [
+      48,
+      96,
+      192
+    ],
+    "arrivals": [
+      48,
+      96
+    ]
   },
   "stamp-done": {
     "kind": "stamp",
     "ink": "/ink/stamp-done.webp",
     "arrival": "/ink/stamp-done.arrival.webp",
     "w": 396,
-    "h": 384
+    "h": 384,
+    "v": "678e96",
+    "widths": [
+      48,
+      96,
+      192
+    ],
+    "arrivals": [
+      48,
+      96
+    ]
   },
   "stamp-finalProof": {
     "kind": "stamp",
     "ink": "/ink/stamp-finalProof.webp",
     "arrival": "/ink/stamp-finalProof.arrival.webp",
     "w": 396,
-    "h": 590
+    "h": 590,
+    "v": "404d0c",
+    "widths": [
+      48,
+      96,
+      192
+    ],
+    "arrivals": [
+      48,
+      96
+    ]
   },
   "stamp-firstProof": {
     "kind": "stamp",
     "ink": "/ink/stamp-firstProof.webp",
     "arrival": "/ink/stamp-firstProof.arrival.webp",
     "w": 396,
-    "h": 590
+    "h": 590,
+    "v": "923d26",
+    "widths": [
+      48,
+      96,
+      192
+    ],
+    "arrivals": [
+      48,
+      96
+    ]
   },
   "stamp-seal": {
     "kind": "stamp",
     "ink": "/ink/stamp-seal.webp",
     "arrival": "/ink/stamp-seal.arrival.webp",
     "w": 768,
-    "h": 448
+    "h": 448,
+    "v": "d3a0d2",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "mark-circle-1": {
     "kind": "stamp",
     "ink": "/ink/mark-circle-1.webp",
     "arrival": "/ink/mark-circle-1.arrival.webp",
     "w": 1024,
-    "h": 448
+    "h": 448,
+    "v": "1f187f",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "mark-circle-2": {
     "kind": "stamp",
     "ink": "/ink/mark-circle-2.webp",
     "arrival": "/ink/mark-circle-2.arrival.webp",
     "w": 768,
-    "h": 640
+    "h": 640,
+    "v": "52c49e",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "mark-circle-3": {
     "kind": "stamp",
     "ink": "/ink/mark-circle-3.webp",
     "arrival": "/ink/mark-circle-3.arrival.webp",
     "w": 1024,
-    "h": 352
+    "h": 352,
+    "v": "17ef7c",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "mark-tick-1": {
     "kind": "stamp",
     "ink": "/ink/mark-tick-1.webp",
     "arrival": "/ink/mark-tick-1.arrival.webp",
     "w": 512,
-    "h": 512
+    "h": 512,
+    "v": "0677aa",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "mark-tick-2": {
     "kind": "stamp",
     "ink": "/ink/mark-tick-2.webp",
     "arrival": "/ink/mark-tick-2.arrival.webp",
     "w": 512,
-    "h": 512
+    "h": 512,
+    "v": "7b3e2d",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "mark-tick-3": {
     "kind": "stamp",
     "ink": "/ink/mark-tick-3.webp",
     "arrival": "/ink/mark-tick-3.arrival.webp",
     "w": 512,
-    "h": 512
+    "h": 512,
+    "v": "9c1179",
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "arrivals": [
+      48,
+      96,
+      192
+    ]
   },
   "mark-underline-1": {
     "kind": "stamp",
     "ink": "/ink/mark-underline-1.webp",
     "arrival": "/ink/mark-underline-1.arrival.webp",
     "w": 1024,
-    "h": 160
+    "h": 160,
+    "v": "d48471",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "mark-underline-2": {
     "kind": "stamp",
     "ink": "/ink/mark-underline-2.webp",
     "arrival": "/ink/mark-underline-2.arrival.webp",
     "w": 1024,
-    "h": 128
+    "h": 128,
+    "v": "cec445",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "mark-enso": {
     "kind": "stamp",
     "ink": "/ink/mark-enso.webp",
     "arrival": "/ink/mark-enso.arrival.webp",
     "w": 1024,
-    "h": 1024
+    "h": 1024,
+    "v": "dd5e4e",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-cat": {
     "kind": "painting",
     "ink": "/ink/paint-cat.webp",
     "arrival": "/ink/paint-cat.arrival.webp",
     "w": 1024,
-    "h": 1536
+    "h": 1536,
+    "v": "b6f447",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-stones": {
     "kind": "painting",
     "ink": "/ink/paint-stones.webp",
     "arrival": "/ink/paint-stones.arrival.webp",
     "w": 1024,
-    "h": 1536
+    "h": 1536,
+    "v": "ff42c4",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-ridge-far": {
     "kind": "painting",
     "ink": "/ink/paint-ridge-far.webp",
     "arrival": "/ink/paint-ridge-far.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "4d77bb",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-ridge-near": {
     "kind": "painting",
     "ink": "/ink/paint-ridge-near.webp",
     "arrival": "/ink/paint-ridge-near.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "9a12c8",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-reeds": {
     "kind": "painting",
     "ink": "/ink/paint-reeds.webp",
     "arrival": "/ink/paint-reeds.arrival.webp",
     "w": 1024,
-    "h": 1536
+    "h": 1536,
+    "v": "f95de2",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-crane": {
     "kind": "painting",
     "ink": "/ink/paint-crane.webp",
     "arrival": "/ink/paint-crane.arrival.webp",
     "w": 1024,
-    "h": 1536
+    "h": 1536,
+    "v": "33fe27",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-about-far": {
     "kind": "painting",
     "ink": "/ink/paint-about-far.webp",
     "arrival": "/ink/paint-about-far.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "b44b8d",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-about-near": {
     "kind": "painting",
     "ink": "/ink/paint-about-near.webp",
     "arrival": "/ink/paint-about-near.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "24f061",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-work-far": {
     "kind": "painting",
     "ink": "/ink/paint-work-far.webp",
     "arrival": "/ink/paint-work-far.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "ae8d1d",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-work-near": {
     "kind": "painting",
     "ink": "/ink/paint-work-near.webp",
     "arrival": "/ink/paint-work-near.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "f4c99f",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-audits-far": {
     "kind": "painting",
     "ink": "/ink/paint-audits-far.webp",
     "arrival": "/ink/paint-audits-far.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "244a5a",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-audits-near": {
     "kind": "painting",
     "ink": "/ink/paint-audits-near.webp",
     "arrival": "/ink/paint-audits-near.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "3f53d9",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-about-hero": {
     "kind": "painting",
     "ink": "/ink/paint-about-hero.webp",
     "arrival": "/ink/paint-about-hero.arrival.webp",
     "w": 1024,
-    "h": 1536
+    "h": 1536,
+    "v": "fd9a59",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-agents-near": {
     "kind": "painting",
     "ink": "/ink/paint-agents-near.webp",
     "arrival": "/ink/paint-agents-near.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "ee5f5c",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-contact-near": {
     "kind": "painting",
     "ink": "/ink/paint-contact-near.webp",
     "arrival": "/ink/paint-contact-near.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "d33747",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "paint-portrait": {
     "kind": "painting",
     "ink": "/ink/paint-portrait.webp",
     "arrival": "/ink/paint-portrait.arrival.webp",
     "w": 1024,
-    "h": 1536
+    "h": 1536,
+    "v": "dab9ad",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-alcohol-commerce-ai-assistant": {
     "kind": "painting",
     "ink": "/ink/project-alcohol-commerce-ai-assistant.webp",
     "arrival": "/ink/project-alcohol-commerce-ai-assistant.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "995fc2",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-digital-assets-academy": {
     "kind": "painting",
     "ink": "/ink/project-digital-assets-academy.webp",
     "arrival": "/ink/project-digital-assets-academy.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "75663f",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-donjulio": {
     "kind": "painting",
     "ink": "/ink/project-donjulio.webp",
     "arrival": "/ink/project-donjulio.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "559323",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-facet": {
     "kind": "painting",
     "ink": "/ink/project-facet.webp",
     "arrival": "/ink/project-facet.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "26f2e1",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-fluid-canvas": {
     "kind": "painting",
     "ink": "/ink/project-fluid-canvas.webp",
     "arrival": "/ink/project-fluid-canvas.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "bd871f",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-galaxy-asset-management": {
     "kind": "painting",
     "ink": "/ink/project-galaxy-asset-management.webp",
     "arrival": "/ink/project-galaxy-asset-management.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "00d204",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-galaxy-gravity": {
     "kind": "painting",
     "ink": "/ink/project-galaxy-gravity.webp",
     "arrival": "/ink/project-galaxy-gravity.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "04faea",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-galaxy-ventures": {
     "kind": "painting",
     "ink": "/ink/project-galaxy-ventures.webp",
     "arrival": "/ink/project-galaxy-ventures.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "6c43fc",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-glyphscape": {
     "kind": "painting",
     "ink": "/ink/project-glyphscape.webp",
     "arrival": "/ink/project-glyphscape.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "68aa7e",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-guinness": {
     "kind": "painting",
     "ink": "/ink/project-guinness.webp",
     "arrival": "/ink/project-guinness.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "8c5e63",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-jeymyramos": {
     "kind": "painting",
     "ink": "/ink/project-jeymyramos.webp",
     "arrival": "/ink/project-jeymyramos.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "c52a96",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-johnnie-walker": {
     "kind": "painting",
     "ink": "/ink/project-johnnie-walker.webp",
     "arrival": "/ink/project-johnnie-walker.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "911eb6",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-ketel-one": {
     "kind": "painting",
     "ink": "/ink/project-ketel-one.webp",
     "arrival": "/ink/project-ketel-one.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "31a644",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-lawt": {
     "kind": "painting",
     "ink": "/ink/project-lawt.webp",
     "arrival": "/ink/project-lawt.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "08bdde",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-mesh": {
     "kind": "painting",
     "ink": "/ink/project-mesh.webp",
     "arrival": "/ink/project-mesh.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "64debe",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-rare-and-exceptional": {
     "kind": "painting",
     "ink": "/ink/project-rare-and-exceptional.webp",
     "arrival": "/ink/project-rare-and-exceptional.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "366fec",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-site-audits": {
     "kind": "painting",
     "ink": "/ink/project-site-audits.webp",
     "arrival": "/ink/project-site-audits.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "93bb98",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-smirnoff": {
     "kind": "painting",
     "ink": "/ink/project-smirnoff.webp",
     "arrival": "/ink/project-smirnoff.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "219b0f",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-stitzel-weller": {
     "kind": "painting",
     "ink": "/ink/project-stitzel-weller.webp",
     "arrival": "/ink/project-stitzel-weller.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "c1f408",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-terribooks": {
     "kind": "painting",
     "ink": "/ink/project-terribooks.webp",
     "arrival": "/ink/project-terribooks.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "7335fa",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-the-bar-spain": {
     "kind": "painting",
     "ink": "/ink/project-the-bar-spain.webp",
     "arrival": "/ink/project-the-bar-spain.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "b81344",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-thorium-tools": {
     "kind": "painting",
     "ink": "/ink/project-thorium-tools.webp",
     "arrival": "/ink/project-thorium-tools.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "c7c07d",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-unity-games": {
     "kind": "painting",
     "ink": "/ink/project-unity-games.webp",
     "arrival": "/ink/project-unity-games.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "7b6116",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "project-zacapa-rum": {
     "kind": "painting",
     "ink": "/ink/project-zacapa-rum.webp",
     "arrival": "/ink/project-zacapa-rum.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "81e633",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "leaf-pine": {
     "kind": "painting",
     "ink": "/ink/leaf-pine.webp",
     "arrival": "/ink/leaf-pine.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "c8214f",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "leaf-geese": {
     "kind": "painting",
     "ink": "/ink/leaf-geese.webp",
     "arrival": "/ink/leaf-geese.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "ecd3c1",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "leaf-mountain": {
     "kind": "painting",
     "ink": "/ink/leaf-mountain.webp",
     "arrival": "/ink/leaf-mountain.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "c2648c",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "leaf-bamboo": {
     "kind": "painting",
     "ink": "/ink/leaf-bamboo.webp",
     "arrival": "/ink/leaf-bamboo.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "bb9c84",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "leaf-plum": {
     "kind": "painting",
     "ink": "/ink/leaf-plum.webp",
     "arrival": "/ink/leaf-plum.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "fdd916",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "leaf-willow": {
     "kind": "painting",
     "ink": "/ink/leaf-willow.webp",
     "arrival": "/ink/leaf-willow.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "97e913",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "leaf-boat": {
     "kind": "painting",
     "ink": "/ink/leaf-boat.webp",
     "arrival": "/ink/leaf-boat.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "98389f",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "tex-splatter-a": {
     "kind": "texture",
     "ink": "/ink/tex-splatter-a.webp",
     "arrival": "/ink/tex-splatter-a.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "7c3f4b",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "tex-splatter-b": {
     "kind": "texture",
     "ink": "/ink/tex-splatter-b.webp",
     "arrival": "/ink/tex-splatter-b.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "327610",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "tex-splatter-c": {
     "kind": "texture",
     "ink": "/ink/tex-splatter-c.webp",
     "arrival": "/ink/tex-splatter-c.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "1afe3d",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "tex-wash-a": {
     "kind": "texture",
     "ink": "/ink/tex-wash-a.webp",
     "arrival": "/ink/tex-wash-a.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "f15976",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "tex-wash-b": {
     "kind": "texture",
     "ink": "/ink/tex-wash-b.webp",
     "arrival": "/ink/tex-wash-b.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "d461d0",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "ground-night": {
     "kind": "ground",
     "ink": "/ink/ground-night.webp",
     "arrival": "/ink/ground-night.arrival.webp",
     "w": 2048,
-    "h": 1024
+    "h": 1024,
+    "v": "b71ac7",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ]
   },
   "tex-stars": {
     "kind": "texture",
     "ink": "/ink/tex-stars.webp",
     "arrival": "/ink/tex-stars.arrival.webp",
     "w": 1536,
-    "h": 1024
+    "h": 1024,
+    "v": "b16b69",
+    "widths": [
+      48,
+      96,
+      192,
+      384,
+      768,
+      1152
+    ],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384
+    ]
   },
   "bleed-1": {
     "kind": "bleed",
     "ink": null,
     "arrival": "/ink/bleed-1.arrival.webp",
     "w": 1024,
-    "h": 640
+    "h": 640,
+    "v": "0991b6",
+    "widths": [],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ]
   },
   "bleed-2": {
     "kind": "bleed",
     "ink": null,
     "arrival": "/ink/bleed-2.arrival.webp",
     "w": 1024,
-    "h": 640
+    "h": 640,
+    "v": "fe9a77",
+    "widths": [],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ]
   },
   "bleed-3": {
     "kind": "bleed",
     "ink": null,
     "arrival": "/ink/bleed-3.arrival.webp",
     "w": 1024,
-    "h": 640
+    "h": 640,
+    "v": "c19e45",
+    "widths": [],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ]
   },
   "bleed-4": {
     "kind": "bleed",
     "ink": null,
     "arrival": "/ink/bleed-4.arrival.webp",
     "w": 1024,
-    "h": 640
+    "h": 640,
+    "v": "0c3830",
+    "widths": [],
+    "arrivals": [
+      48,
+      96,
+      192,
+      384,
+      768
+    ]
   }
 }

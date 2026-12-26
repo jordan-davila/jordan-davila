@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type RefObject } from 'react'
-import { plateMedia } from '@/lib/ink/plates'
+import { plateMedia } from '@/lib/ink/media'
 
 /** Hands a plate's DOM media to the stage and marks the media so the stage's copy replaces it on screen. */
 export function InkMedia({ media }: { media: RefObject<HTMLVideoElement | HTMLImageElement | null> }) {
