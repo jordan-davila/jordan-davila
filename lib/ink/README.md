@@ -16,8 +16,8 @@ Read this to place plates. You do not need the shaders.
 | `lib/ink/load.ts` | `INK_LOAD`: what loads when |
 | `lib/ink/shaders.ts` | The reveal |
 | `lib/ink/tuning.ts` | `INK_TUNING`: the enter window, timings, and one row per kind |
-| `lib/ink/preload.ts` | What the opening, the page transitions and the stage share: phase, hold, the opening's plate, plates kept blank or whole |
-| `components/preloader/` | The opening: `Preloader.tsx` (timing and hand-off), `place.ts` (where the character is written), `script.ts` (inline in `<head>`), `boot.ts` (inline at the end of the body: asks for the first plates). Styles in `app/styles/preloader.css` |
+| `lib/ink/preload.ts` | What the preloader, the page transitions and the stage share: phase, hold, the preloader's plate and dot, plates kept blank or whole, and the preloader's times |
+| `components/preloader/` | The preloader: `Preloader.tsx` (timing and hand-off), `script.ts` (inline in `<head>`), `boot.ts` (inline at the end of the body: asks for the first plates). Styles in `app/styles/preloader.css` |
 | `lib/ink/tools/make_test_plates.py` | Writes stand-in plates to `public/ink/_test/` (not used once the bake exists) |
 | `lib/koi/*` | The koi, unchanged in behaviour. The renderer gained the night mask, the stage calls the plate layer |
 | `app/ink-lab/` | `/ink-lab` and `/ink-lab/strip` |
@@ -113,30 +113,35 @@ are uploaded only while the plate is on screen and the video is playing (measure
 paused, 29 per second for the 30 fps clip). Until a video has a frame its `poster` stands in. Media must be same
 origin.
 
-## Opening
-
-The page is painted, readable and usable from the first paint. The opening writes over it, on empty paper.
+## Preloader
 
 First page of a session only (`sessionStorage` key `nijimi:preloaded`), not with motion paused or reduced, not without
 JavaScript, not on the lab routes. `?preload=1` forces it, `?preload=0` skips it. The script in `<head>` sets
 `<html data-preload="run">` before the first paint.
 
-- **What.** The page's own character (`title-*`, or a project's `num-*`) is written large, the seal is pressed at its foot,
-  and the character travels to its place while the page's paintings ink in. About 1.7 s. `PRELOAD_TUNING` holds the times.
-- **Where.** `findPlace` looks for empty paper under the header: in the middle first, down to half the full size, then to the
-  sides. It keeps 24 px clear of all text. Without room there is no opening.
-- **What waits.** While `preload.hold` is true, washes, paintings and `load` reveals stay at 0. The header, the progress line and
-  every plate with `reveal="none"` never wait.
-- **It ends** on any wheel, touch, press, key, focus or scroll. The event also does what it was meant for. The ink that is
-  written soaks away in 0.3 s (`cut`).
-- **It is skipped** when the page is scrolled or has a hash, when the page has no character, and when the character's file is not in 1.2 s
-  after the first paint (`wait`).
+- **Two designs.** `stroke` (the default) writes the page's own character (`title-*`, or a project's `num-*`, else 鯉), presses the
+  seal beside it and lets the character travel to its place. `enso` lands a dot, brushes `mark-enso` round it, and the koi
+  eats the dot. The tweak bar's choice is mirrored in `localStorage` (`nijimi:preload-variant`), `?prevariant=enso` asks for it once.
+- **run.** Everything in `<body>` but the stage's canvas is `visibility: hidden`, `<body aria-busy>`, a visually hidden
+  "Loading" status, wheel, touch and scroll keys are swallowed. The stage holds every plate at 0 (`preload.hold`) except
+  plates inside `[data-ink-preload]`, and no `load` reveal starts. The two lines are DOM, everything else is ink.
+- **Progress** is real: fonts 15%, the koi's textures 25%, the files of the plates on screen 60%. The brush starts when its own
+  plate is in, follows the progress, eased, and never writes the whole plate in less than about a second
+  (`PRELOAD_TUNING.draw`). At 3.1 s loading is treated as done.
+- **The koi** is not created while the phase is `load`. In the ensō design the phase turns `koi` when everything is in: it
+  enters from the left at 1.1 BL/s and seeks the dot with the feeding behaviour. Its bite calls `preload.onBite`.
+- **release**: `data-preload="release"`, the hold ends, `load` reveals start now, plates already in view ink over at least 1.1 s
+  (`releaseSeconds`), the header's plates pale in, the two lines fade in 0.32 s and every element beside the canvas fades in
+  over 0.75 s. A character without a place on the screen, and the seal, soak away (`data-ink-soak` 0 to 1).
+- **It never waits long.** From 3.5 s after the first paint (`wait`) loading counts as done and the brush goes 1.7 times as fast
+  (`hurry`). Without a stage by then the page is simply shown. Its own clock never runs past 5 s (`hold`). It lets go at once
+  when the stage turns off, and the head script shows the page when the page's scripts have not taken over after 4 s.
 - **Files.** `FIRST_INK_SCRIPT` asks for the two largest plates of the first screen before any other script is there, the
-  opening's character first. The stage takes the answers from `window.__inkEarly`. Its size arithmetic repeats `size` and
-  `acquire` in `lib/ink/plates.ts`: change them together. `data-ink-need` on the travelling plate is the width its file has to
-  cover, so one file serves the large character and the small one.
-- Review: `window.__preloader` (`t`, `shown`, `phase`, `marks` in ms since navigation). `?prestop=30,70,seal,travel,hero,t0.4` holds
-  the frame at each moment in turn until `__preloader.go()`.
+  preloader's character first. The stage takes the answers from `window.__inkEarly`. Its size arithmetic repeats `size` and
+  `acquire` in `lib/ink/plates.ts` and `--w` in `preloader.css`: change them together. `data-ink-need` on the travelling plate is
+  the width its file has to cover, so one file serves the large character and the small one.
+- Review: `window.__preloader` (`t`, `shown`, `real`, `phase`, `marks` in ms since navigation). `?prestop=30,70,seal,travel,t2.4`
+  (`dot,30,70,koi,bite,hero` for the ensō) holds the frame at each moment in turn until `__preloader.go()`.
 
 ## Without the stage
 
@@ -172,7 +177,7 @@ JavaScript, not on the lab routes. `?preload=1` forces it, `?preload=0` skips it
   re-measured on resize, on a DOM change that adds, removes or re-describes a plate, when its size changes
   (`ResizeObserver`), during a CSS transition or animation on it or an ancestor, and by a rolling check of three
   boxes per frame.
-- The stage's plate layer also has `drawable(el)`: whether a plate's files are in (the opening waits for its character).
+- The stage's plate layer also has `drawable(el)`, whether a plate's files are in, and `screen()`, how many of the plates on screen have theirs. The preloader reads both.
 - **Per frame.** `<html data-motion="still">` (Pause motion) puts every plate at 1. What stood finished stays finished when motion plays again.
   A hanging scroll's properties inherit, so every write restyles all of its frame: `components/frame/hang.ts` writes only to
   the scrolls on screen or a quarter viewport from it.

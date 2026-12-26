@@ -1,7 +1,7 @@
-/* The opening: the page's own character written large on the first screen's empty paper, a seal pressed at its foot,
-   and the character's way to its place. The ink stage draws all of it into these two boxes, which the component places
-   from the page's own layout. Nothing on the page is hidden or held for it. Keyed on <html data-preload>, which only the
-   script in <head> sets, so without JavaScript or with motion paused none of this applies. */
+/* Preloader: the first stroke, or the ensō and the koi. The ink stage draws the character, the seal, the ensō, the dot
+   and the koi. Here: the two lines, and the page held back until it is released. Everything is keyed on
+   <html data-preload>, which only the inline script in <head> sets, so without JavaScript or with motion paused none of
+   this applies. */
 
 .preloader {
   display: none;
@@ -15,26 +15,170 @@ html[data-preload] .preloader {
   pointer-events: none;
 }
 
+.preloader__sheet {
+  --enso: clamp(9.5rem, 30vmin, 18rem);
+
+  position: absolute;
+  inset-block-start: 46%;
+  inset-inline-start: 50%;
+  inline-size: var(--enso);
+  block-size: var(--enso);
+  translate: -50% -50%;
+  color: var(--line, var(--color-ink, #0e0e0f));
+}
+
+/* The black project pages are black from the first paint, so the lines are light there, as the stage's ink is. */
+body:has(.project--night) .preloader__sheet {
+  --line: var(--color-night-paper);
+  --line-soft: var(--color-night-stone);
+}
+
+.preloader__enso,
+.preloader__enso .ink-plate {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* The stage draws the ink. Without a stage there are only the two lines. */
+html[data-preload] .preloader .ink-plate__img {
+  display: none;
+}
+
+.preloader__name,
+.preloader__label {
+  position: absolute;
+  inset-inline: -50vw;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  animation: preloader-line 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.preloader__name {
+  inset-block-start: calc(100% + clamp(1.5rem, 4.4vmin, 2.75rem));
+  font-family: var(--tw-label-font, var(--font-text, sans-serif));
+  font-size: var(--t-label);
+  font-weight: var(--tw-label-weight, 640);
+  line-height: 1.35;
+  letter-spacing: var(--tw-name-tracking, 0.3em);
+  text-transform: uppercase;
+  animation-delay: 0.08s;
+}
+
+.preloader__label {
+  inset-block-start: calc(100% + clamp(1.5rem, 4.4vmin, 2.75rem) + clamp(2.1rem, 1.7rem + 1.3vw, 2.9rem));
+  display: flex;
+  justify-content: center;
+  gap: 0.9em;
+  font-family: var(--font-text, sans-serif);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--line-soft, var(--color-stone, #6b6b6e));
+  animation-delay: 0.2s;
+}
+
+.preloader__count {
+  min-inline-size: 3ch;
+  font-variant-numeric: tabular-nums;
+  color: var(--line, var(--color-ink, #0e0e0f));
+  text-align: start;
+}
+
+@keyframes preloader-line {
+  from {
+    opacity: 0;
+    translate: 0 0.4em;
+  }
+}
+
+/* Released: the two lines go as the page's own type arrives. */
+html[data-preload='release'] .preloader__name,
+html[data-preload='release'] .preloader__label {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.32s ease-out;
+}
+
+/* While it runs the page is on the sheet but not shown and not reachable. The stage's canvas is the one thing left
+   visible: it is the paper the dot lands on. */
+html[data-preload='run'] body > :not(.preloader) {
+  visibility: hidden;
+}
+
+html[data-preload='run']:not([data-koi='off']) canvas.ink-stage {
+  visibility: visible;
+}
+
+html[data-preload='run'] {
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+/* Released: everything beside the canvas arrives together, on the same paper. No box is moved, so nothing shifts. On the
+   home the canvas lives inside the sheet, so what stands beside it there is named. (Not with :has(): one such rule about
+   the canvas made every change on the page cost a full style pass.) The stacked sheet's tracks are display: contents, so
+   there their cells and panels take the fade. */
+html[data-preload='release'] :is(body > :not(main, canvas, .preloader, script), #main > :not(.home), .sheet-progress),
+html[data-preload='release']:not([data-sheet='stacked']) [data-sheet-track],
+html[data-preload='release'][data-sheet='stacked'] [data-sheet-track] > * {
+  animation: preloader-page 0.75s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+
+@keyframes preloader-page {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The first stroke: the page's own character written large, the name and the count under it, a seal pressed beside
+   it. The character's box is bottom-anchored, so a tall title grows upward and the lines under it never move. */
+.preloader__sheet--stroke {
+  --glyph: clamp(10rem, 40vmin, 23rem);
+  --w: min(var(--glyph), calc(54svh / var(--tall, 1)));
+  --base: clamp(33svh, calc(52svh - var(--glyph) * 0.5), 44svh);
+
+  display: none;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  translate: none;
+}
+
+html[data-preload-variant='stroke'] .preloader__sheet--enso {
+  display: none;
+}
+
+html[data-preload-variant='stroke'] .preloader__sheet--stroke {
+  display: block;
+}
+
 .preloader__glyph,
 .preloader__seal {
   position: absolute;
   display: block;
 }
 
-.preloader .ink-plate {
-  display: block;
-  inline-size: 100%;
+.preloader__glyph {
+  inset-block-end: var(--base);
+  inset-inline-start: calc(50% - var(--w) / 2);
+  inline-size: var(--w);
 }
 
-/* Without a stage there is no opening, so its plates have no plain image either. */
-.preloader .ink-plate__img {
-  display: none;
+.preloader__glyph .ink-plate,
+.preloader__seal .ink-plate {
+  inline-size: 100%;
 }
 
 /* Beside the end of the column, a little low, as a seal follows a signature. It is pressed: it lands slightly large
    and settles as its ink takes. */
 .preloader__seal {
-  translate: 0 -100%;
+  inset-block-end: calc(var(--base) - var(--w) * 0.06);
+  inset-inline-end: calc(50% + var(--w) / 2 + clamp(0.6rem, var(--w) * 0.07, 1.4rem));
+  inline-size: clamp(2.6rem, var(--w) * 0.24, 4.25rem);
   scale: 1.14;
   rotate: -3deg;
 }
@@ -42,4 +186,17 @@ html[data-preload] .preloader {
 .preloader__seal[data-pressed] {
   scale: 1;
   transition: scale 0.34s cubic-bezier(0.2, 1.5, 0.45, 1);
+}
+
+.preloader__sheet--stroke .preloader__name,
+.preloader__sheet--stroke .preloader__label {
+  inset-inline: 0;
+}
+
+.preloader__sheet--stroke .preloader__name {
+  inset-block-start: calc(100% - var(--base) + clamp(1.6rem, 4.6vmin, 2.9rem));
+}
+
+.preloader__sheet--stroke .preloader__label {
+  inset-block-start: calc(100% - var(--base) + clamp(1.6rem, 4.6vmin, 2.9rem) + clamp(2.1rem, 1.7rem + 1.3vw, 2.9rem));
 }

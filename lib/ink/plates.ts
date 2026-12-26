@@ -8,7 +8,7 @@ import { PLATE_FS, PLATE_VS } from './shaders'
 import { arrivalWidth, coveringWidth, sizedUrl } from './sizes'
 import { INK_TUNING, type InkKind, type KindTuning } from './tuning'
 
-/** What the stage hands the plates every frame. Rectangles are viewport rectangles of the canvas and the koi space. `hold` keeps every plate at 0 except the opening's own and the ones that are type: the header's, the sheet's progress and `reveal="none"`. `live` is false until the programs are compiled: files load, nothing is uploaded. `dpr` is the drawing buffer's pixel ratio. */
+/** What the stage hands the plates every frame. Rectangles are viewport rectangles of the canvas and the koi space. `hold` keeps every plate outside `[data-ink-preload]` at 0. `live` is false until the programs are compiled: files load, nothing is uploaded. `dpr` is the drawing buffer's pixel ratio. */
 export type InkFrame = { dt: number; now: number; canvas: DOMRect; space: DOMRect; spaceElement: Element | null; reduced: boolean; hold: boolean; live: boolean; dpr: number }
 
 /** One line per plate for tests and the lab. */
@@ -51,7 +51,7 @@ type Plate = {
   target: number; p: number; wet: number; seen: boolean; started: number; kept: boolean; state: string
   near: boolean; visible: boolean; ink: Tex | null; arrival: Tex | null; media: Media | null
   sizedW: number; sizedH: number; sizedAt: number; settled: boolean; aw: number; inkNeed: number; arrivalNeed: number; inkNext: Tex | null; arrivalNext: Tex | null
-  exempt: boolean; chrome: boolean; type: boolean; fixedNeed: number; held: boolean; ramp: number; soak: number; parked: boolean; lastSeen: number
+  exempt: boolean; chrome: boolean; fixedNeed: number; held: boolean; ramp: number; soak: number; parked: boolean; lastSeen: number
 }
 
 const KINDS: InkKind[] = ['kanji', 'inscription', 'stamp', 'painting', 'texture', 'ground', 'bleed']
@@ -241,7 +241,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       target: old?.target ?? 0, p: old?.p ?? 0, wet: old?.wet ?? 0, seen: old?.seen ?? false, started: old?.started ?? -1, kept: old?.kept ?? false, state: old?.state ?? '',
       near: false, visible: false, ink: null, arrival: null, media: null,
       sizedW: -1, sizedH: -1, sizedAt: 0, settled: reveal === 'none' && !!el.closest('[data-site-header]'), aw: arrivalWidth(d.inkSrc, num(size[0], 0)), inkNeed: 0, arrivalNeed: 0, inkNext: null, arrivalNext: null,
-      exempt: !!el.closest('[data-ink-preload]'), chrome: !!el.closest('[data-site-header]'), type: reveal === 'none' || !!el.closest('[data-site-header], .sheet-progress'), fixedNeed: num(d.inkNeed, 0), held: old?.held ?? false, ramp: old?.ramp ?? 0, soak: old?.soak ?? 0, parked: old?.parked ?? false, lastSeen: old?.lastSeen ?? -1,
+      exempt: !!el.closest('[data-ink-preload]'), chrome: !!el.closest('[data-site-header]'), fixedNeed: num(d.inkNeed, 0), held: old?.held ?? false, ramp: old?.ramp ?? 0, soak: old?.soak ?? 0, parked: old?.parked ?? false, lastSeen: old?.lastSeen ?? -1,
     }
     // Keep what is already loaded when the files did not change.
     if (old && old.inkUrl === plate.inkUrl && old.arrivalUrl === plate.arrivalUrl) { plate.ink = old.ink; plate.arrival = old.arrival; plate.inkNext = old.inkNext; plate.arrivalNext = old.arrivalNext; old.ink = old.arrival = old.inkNext = old.arrivalNext = null }
@@ -409,7 +409,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       // Progress.
       let target = 1
       const turn = preload.turn, whole = preload.whole.has(p.el)
-      const held = !whole && !f.reduced && (f.hold && !p.exempt && !p.type || turn.wait && !p.exempt && !p.chrome || preload.blank.has(p.el))
+      const held = !whole && !f.reduced && (f.hold && !p.exempt || turn.wait && !p.exempt && !p.chrome || preload.blank.has(p.el))
       p.soak = p.exempt ? clamp(num(p.el.dataset.inkSoak, 0), 0, 1) : p.chrome ? 0 : turn.soak
       if (held) { target = 0; p.started = -1; p.held = true }
       else if (whole) { p.held = false; p.ramp = 0 }
@@ -441,7 +441,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
       target = clamp(target, 0, 1)
       const before = p.p
       if (held || whole || T.instant || T.pinEnabled || !p.seen || f.reduced || p.reveal === 'load' && pin === null || dt <= 0) { p.p = target; p.seen = p.seen || has }
-      // Just released by the opening: what is already in view writes itself in, it does not pop.
+      // Just released by the preloader: what is already in view writes itself in, it does not pop.
       else if (now < p.ramp) p.p = Math.min(target, p.p + Math.min((target - p.p) * (1 - Math.exp(-dt / p.tune.ease)), dt / T.releaseSeconds))
       else { p.p += (target - p.p) * (1 - Math.exp(-dt / p.tune.ease)); if (Math.abs(target - p.p) < 0.0004) p.p = target }
       p.target = target
@@ -517,7 +517,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     gl.uniform4f(u('uFront'), k.soft, k.ragged, k.pool, k.fresh)
     gl.uniform4f(u('uBloom'), k.halo, k.haloReach, k.blur, k.dry)
     gl.uniform4f(u('uGrain'), k.blot, k.fibre, k.tooth, k.grain)
-    gl.uniform4f(u('uTone'), (p.soft ? T.softDensity : p.density) * T.density * (p.id === 'tex-stars' ? NIGHT_TUNING.stars : 1) * (p.media ? 1 - p.soak : 1), p.vermilion, p.night ? 1 : 0, coverage ? 1 : 0)
+    gl.uniform4f(u('uTone'), (p.soft ? T.softDensity : p.density) * T.density * (p.id === 'tex-stars' ? NIGHT_TUNING.stars : 1) * (p.media ? 1 - p.soak : 1) * (p.settled ? p.p : 1), p.vermilion, p.night ? 1 : 0, coverage ? 1 : 0)
     gl.uniform1f(u('uBack'), coverage ? 0 : p.backing)
     gl.uniform2f(u('uFeather'), Math.min(p.ft, p.h * 0.3), Math.min(p.fb, p.h * 0.15))
     gl.uniform3f(u('uUnroll'), p.unroll, T.unrollEdge, p.hang ? 1 : 0)
@@ -572,6 +572,13 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
     for (const p of plates) { p.ink = p.arrival = p.inkNext = p.arrivalNext = null; p.near = false; p.parked = false; if (p.media) { p.media.texture = null; p.media.ready = false; p.media.live = false; p.media.poster = false; p.media.bytes = 0 } }
   }
 
+  /** The plates on screen that the preloader waits for: how many, and how many have their files. */
+  function screen(): { ready: number; total: number } {
+    let total = 0, done = 0
+    for (const p of plates) { if (!p.visible || p.exempt) continue; total++; if (ready(p) || p.ink?.state === 'failed' || p.kind === 'bleed') done++ }
+    return { ready: done, total }
+  }
+
   /** Whether this box's plate has its files on the GPU. */
   function drawable(el: Element): boolean {
     const p = byElement.get(el)
@@ -589,7 +596,7 @@ export function createInk(canvas: HTMLCanvasElement, first: KoiRenderer) {
   }
 
   return {
-    update, commit, mask, draw, restore, drawable, api,
+    update, commit, mask, draw, restore, screen, drawable, api,
     /** True when the page has a night ground plate, so the rectangle flip is left out. */
     get hasNight() { return hasNight },
     /** Pin every reveal to one progress, or null to release. */

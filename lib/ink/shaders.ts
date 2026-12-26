@@ -49,7 +49,7 @@ uniform vec2 uFlip;
 uniform float uP;      // progress 0..1
 uniform float uWet;    // 1 while the progress is moving, falls to 0 at rest
 uniform float uLive;   // 0 when settled: the plate as baked
-uniform float uSoak;   // 0..1: the ink soaks away into the paper (the opening's character and the page transitions)
+uniform float uSoak;   // 0..1: the ink soaks away into the paper (the preloader's plate and the page transitions)
 uniform vec4 uFront;   // soft, ragged, pool, fresh
 uniform vec4 uBloom;   // halo, halo reach, blur while fresh, dry length
 uniform vec4 uGrain;   // noise weights blot, fibre, tooth, and granulation
