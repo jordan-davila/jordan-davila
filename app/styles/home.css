@@ -1,4 +1,4 @@
-/* Home: the panels of the sheet. Stacked rules first (390 canvas), then the sideways composition (1440 x 900). */
+/* Home: the panels of the sheet. Stacked rules first (390 canvas), then the sideways composition (1440 by 900). */
 
 .koi-anchor {
   position: absolute;
@@ -15,6 +15,32 @@
   top: calc(var(--py) * 1%);
   width: 1px;
   height: 1px;
+}
+
+/* The points of the koi's path (components/home/koiPoints.ts): one set for wide windows, one for the single column, one for the opening of a short window. */
+.koi-path {
+  width: 1px;
+  height: 1px;
+}
+
+.koi-path--wide,
+.koi-path--short {
+  display: none;
+}
+
+.koi-path--phone {
+  left: calc(var(--x) * var(--uw));
+  top: calc(var(--y) * 1% + (var(--dy, 0) - 1.95) * var(--uw));
+  height: calc(3.9 * var(--uw));
+}
+
+.work-item,
+.home-project {
+  position: relative;
+}
+
+:is(.work-item, .home-project) .koi-path--phone {
+  left: calc(var(--x) * var(--uw) - var(--gutter));
 }
 
 .art {
@@ -97,8 +123,15 @@
   /* The joined gap to the Introduction, less the 6.4 the brush underline reaches below the text. */
   bottom: calc(var(--home-gap-joined) + 6.4 * var(--uw));
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
+  align-items: flex-start;
   gap: calc(20 * var(--uw));
+}
+
+/* A full target under the headline, its extra height taken from the gaps round it. */
+.hero__book {
+  margin-block: -0.5rem;
+  padding-block: 1rem;
 }
 
 .hero__standfirst {
@@ -107,7 +140,6 @@
 }
 
 
-.hero__cue,
 .hero__still {
   display: none;
 }
@@ -120,6 +152,44 @@ html[data-koi='off'] .hero__still {
   width: calc(150 * var(--uw));
   height: auto;
   transform: rotate(58deg);
+}
+
+/* The single column in a window wider than a phone: the opening is drawn to the window's height, so the headline and its button are in the first screen. */
+@media (37.5rem <= width < 64rem), (width >= 37.5rem) and (height < 36rem) {
+  .hero {
+    --uw: calc(min(640px, 50svh) / 390);
+    --kanji-1: calc(214 * var(--uw) * var(--tw-kanji, 1));
+    --t-standfirst: calc(max(2.25rem, 1rem + 15 * var(--uw)) * var(--scale) * var(--tw-size-standfirst, 1) * var(--tw-size-display, 1));
+  }
+}
+
+/* A short window, a phone on its side: the headline and the character stand side by side, the koi under the character. */
+@media (37.5rem <= width < 64rem) and (height < 44rem), (width >= 37.5rem) and (height < 36rem) {
+  .hero {
+    --uw: calc(min(352px, 90svh) / 390);
+    min-height: max(100svh, 22.5rem);
+  }
+  .hero__ghost {
+    display: none;
+  }
+  /* As wide as the headline, so the koi has the room beside it. */
+  .hero__text {
+    right: auto;
+  }
+  .hero .koi-path--phone {
+    display: none;
+  }
+  .hero .koi-path--short {
+    display: block;
+    left: calc(100% - (390 - var(--x)) * var(--uw));
+  }
+}
+
+/* The wide header hangs its names in Japanese: the character starts under them. */
+@media (width >= 64rem) and (height < 36rem) {
+  .hero__kanji {
+    top: max(calc(100 * var(--uw)), 13rem);
+  }
 }
 
 /* ---------- 2. Introduction ---------- */
@@ -149,6 +219,10 @@ html[data-koi='off'] .hero__still {
   gap: 0.75rem;
   margin-bottom: calc(22 * var(--uw));
   font-family: var(--font-text);
+}
+
+.intro__whole {
+  white-space: nowrap;
 }
 
 .intro__more {
@@ -187,7 +261,7 @@ html[data-koi='off'] .hero__still {
 
 /* Scroll to text, and one step from an item's last text to the next scroll's paper: the item gap plus the rod's overhang. */
 :root {
-  --work-text-gap: calc(18 * var(--uw) * var(--tw-work-text-gap, 1.5));
+  --work-text-gap: calc(16 * var(--uw) * var(--tw-work-text-gap, 1.5));
 }
 
 @media (width >= 64rem) and (height >= 36rem) {
@@ -238,7 +312,7 @@ html[data-koi='off'] .hero__still {
 
 .work-item {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: calc(128 * var(--uw)) minmax(0, 1fr);
   column-gap: var(--work-text-gap);
   align-items: start;
 }
@@ -250,6 +324,11 @@ html[data-koi='off'] .hero__still {
 
 .work-item .frame {
   width: 100%;
+}
+
+/* A frame that takes the focus keeps its ring inside the window. */
+:is(.work-item, .home-project) .frame {
+  scroll-margin-block: 2rem;
 }
 
 .work-item__text {
@@ -295,6 +374,16 @@ html[data-koi='off'] .hero__still {
   margin-top: var(--home-gap-item);
 }
 
+/* In a single column wider than a phone these lines would run into the koi's way: they break as they do on a phone. */
+@media (37.5rem <= width < 64rem), (width >= 37.5rem) and (height < 36rem) {
+  .work__title p {
+    max-width: calc(180 * var(--uw));
+  }
+  .home-record__item p {
+    max-width: 24em;
+  }
+}
+
 /* ---------- Sideways composition, drawn at 1440 x 900 ---------- */
 
 @media (width >= 64rem) and (height >= 36rem) {
@@ -302,6 +391,20 @@ html[data-koi='off'] .hero__still {
     display: block;
     left: calc(var(--x) * var(--uw));
     top: calc(var(--y) * var(--uh));
+  }
+
+  .koi-path--phone {
+    display: none;
+  }
+
+  .koi-path--wide {
+    display: block;
+    left: calc(var(--x) * var(--uw));
+    top: calc(var(--y) * var(--uh));
+  }
+
+  .work-item {
+    position: static;
   }
 
   .hero,
@@ -368,30 +471,9 @@ html[data-koi='off'] .hero__still {
   }
 
 
-  .hero__cue {
-    position: absolute;
-    right: var(--gutter);
-    bottom: calc(var(--cueBottom) * var(--uh));
-    display: flex;
-    align-items: flex-end;
-    gap: 0.9rem;
-    color: var(--fg);
-  }
-
-  .hero__cue-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.9rem;
-  }
-
-  .hero__cue-arrow {
-    width: 2.75rem;
-    height: 0.625rem;
-    overflow: visible;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1;
-    animation: cue calc(2.6s / var(--tw-cue-speed, 1)) var(--ease) infinite;
+  /* Wide windows have the booking dock on the first screen. */
+  .hero__book {
+    display: none;
   }
 
   html[data-koi='off'] .hero__still {
@@ -552,24 +634,6 @@ html[data-koi='off'] .hero__still {
 
 }
 
-@keyframes cue {
-  0%,
-  100% {
-    transform: none;
-  }
-
-  50% {
-    transform: translateX(var(--tw-cue-dist, 0.5rem));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__cue-arrow {
-    animation: none;
-  }
-}
-
-
 /* Panels 4–8: design-pixel maps are owned by their components. */
 .home-panel {
   position: relative;
@@ -578,11 +642,11 @@ html[data-koi='off'] .hero__still {
 .home-project {
   display: flex;
   align-items: flex-start;
-  gap: calc(18 * var(--uw));
+  gap: calc(24 * var(--uw));
 }
 .home-project .frame {
   flex: none;
-  width: 44vw;
+  width: calc(128 * var(--uw));
 }
 .home-project .work-item__text {
   min-width: 0;
@@ -616,9 +680,10 @@ html[data-koi='off'] .hero__still {
 .night__frame-b {
   margin-top: calc(64 * var(--uw));
 }
+/* The night fills the window, also where the column is narrower. */
 .night-art {
   position: absolute;
-  inset: 0;
+  inset: 0 calc((100% - 100cqi) / 2);
   overflow: hidden;
 }
 .night-art__ground,
@@ -633,9 +698,12 @@ html[data-koi='off'] .hero__still {
   height: calc(100% - 300 * var(--uw));
 }
 
-/* While the flood crosses a text box, its glyphs are night-toned left of the ink front and paper-toned right of it. */
+/* Where the flood crosses a line of type, its glyphs are paper white on the ink and black beside it (components/home/nightField.ts). */
 .night [data-tone='mix'] {
-  background-image: linear-gradient(90deg, var(--color-night-paper) calc(var(--night-x, 0px) - 2px), var(--color-ink) calc(var(--night-x, 0px) + 2px));
+  background-image: var(--night-lines);
+  background-position: var(--night-at);
+  background-size: var(--night-size);
+  background-repeat: no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -681,7 +749,7 @@ html[data-koi='off'] .hero__still {
 }
 .night-art__stars {
   position: absolute;
-  left: calc(-155 * var(--uw));
+  left: calc(50% - 350 * var(--uw));
   top: calc(420 * var(--uw));
   width: calc(700 * var(--uw));
 }
@@ -690,6 +758,79 @@ html[data-koi='off'] .hero__still {
 }
 .night-art__wide {
   display: none;
+}
+
+/* Sites: the heading, the heron on its water beside the characters, the five rows, the free check. */
+.sites {
+  padding-top: var(--home-gap-section);
+  padding-bottom: 0;
+}
+.home-sites__heading {
+  min-height: calc(716 * var(--uw));
+}
+.home-sites__statement {
+  margin-top: calc(20 * var(--uw));
+}
+.home-sites__kanji {
+  position: absolute;
+  top: calc(300 * var(--uw));
+  left: calc(8 * var(--uw));
+}
+.home-sites__list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.home-sites__row {
+  display: grid;
+  grid-template-columns: calc(38 * var(--uw)) minmax(0, 1fr);
+  align-items: center;
+  min-height: calc(52 * var(--uw));
+}
+.home-sites__row + .home-sites__row {
+  border-top: 1px solid var(--rule);
+}
+.home-sites__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: calc(40 * var(--uw));
+}
+.home-sites__book {
+  margin-top: calc(24 * var(--uw));
+}
+.home-sites__more {
+  margin-top: calc(24 * var(--uw));
+}
+.sites-art {
+  position: absolute;
+  inset: 0;
+  overflow-x: clip;
+}
+.sites-art__far,
+.sites-art__heron {
+  position: absolute;
+}
+.sites-art__far {
+  left: calc(-150 * var(--uw));
+  top: calc(388 * var(--uw));
+  width: calc(600 * var(--uw));
+  height: calc(400 * var(--uw));
+}
+.sites-art__heron {
+  left: calc(-190 * var(--uw));
+  top: calc(364 * var(--uw));
+  width: calc(660 * var(--uw));
+  height: calc(440 * var(--uw));
+}
+.sites-art__plate {
+  width: 100%;
+  height: 100%;
+}
+.ink-plate.sites-art__heron,
+.sites-art__plate {
+  max-width: none;
+  aspect-ratio: auto !important;
 }
 .checks {
   padding-top: var(--home-gap-section);
@@ -840,7 +981,7 @@ html[data-koi='off'] .hero__still {
 .site-footer--column { display: none; }
 
 @media (width >= 64rem) and (height >= 36rem) {
-  body:has(.sheet-run) > .site-footer { display: none; }
+  html[data-sheet='sideways'] body > .site-footer { display: none; }
   .home-contact .home-contact__sign { display: none; }
   .home-contact .site-footer--column {
     position: absolute;
@@ -856,8 +997,20 @@ html[data-koi='off'] .hero__still {
   }
   .site-footer--column .site-footer__list {
     flex-direction: column;
-    gap: calc(6 * var(--uh));
-    font-size: 10px;
+    gap: 0;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  .site-footer--column .site-footer__list li {
+    display: flex;
+    align-items: center;
+    min-height: max(1.5rem, calc(25 * var(--uh)));
+  }
+  .site-footer--column .site-footer__list a {
+    padding-block: 0.2rem;
+  }
+  .site-footer--column .motion-toggle {
+    font-size: 11px;
     letter-spacing: 0.1em;
   }
   .home-contact__footer-plates {
@@ -868,7 +1021,7 @@ html[data-koi='off'] .hero__still {
 }
 
 .home-contact {
-  min-height: calc(1000 * var(--uw) - var(--contact-rise));
+  min-height: calc(578 * var(--uw) + var(--home-gap-section) - var(--contact-rise));
   padding-top: calc(140 * var(--uw) - var(--contact-rise));
 }
 .home-contact__heading {
@@ -927,7 +1080,7 @@ html[data-koi='off'] .hero__still {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: calc(300 * var(--uw));
+  width: calc(240 * var(--uw));
   pointer-events: none;
 }
 .home-contact__details {
@@ -975,7 +1128,8 @@ html[data-koi='off'] .hero__still {
     position: absolute;
     left: calc(var(--lineX) * var(--uw));
     top: calc(var(--lineY) * var(--uh));
-    width: calc(var(--lineW) * var(--uw));
+    /* The type shrinks less than the sheet: 14em keeps the statement on two lines, clear of the frame. */
+    width: max(calc(var(--lineW) * var(--uw)), 14em);
     margin: 0;
   }
   .kanji-title.night__kanji {
@@ -1004,6 +1158,9 @@ html[data-koi='off'] .hero__still {
   .night__frame-b .work-item__text {
     width: calc(var(--frameBTextW) * var(--uw));
   }
+  .night-art {
+    inset: 0;
+  }
   .night-art__stars {
     left: calc(var(--starsX) * var(--uw));
     top: calc(var(--starsY) * var(--uh));
@@ -1024,6 +1181,59 @@ html[data-koi='off'] .hero__still {
   }
   .night-art__tall {
     display: none;
+  }
+  .home-sites__kanji {
+    left: calc(var(--kanjiX) * var(--uw));
+    top: calc(var(--kanjiY) * var(--uh));
+  }
+  .home-sites__heading {
+    position: absolute;
+    left: calc(var(--textX) * var(--uw));
+    top: calc(var(--textY) * var(--uh));
+    width: min(calc(var(--textW) * var(--uw)), calc((var(--rowsX) - var(--textX)) * var(--uw) - 42px));
+    min-height: 0;
+  }
+  .home-sites__statement {
+    margin-top: calc(30 * var(--uh));
+  }
+  /* On small windows the type gives way a little, so each of the five stays on one line before the beak. */
+  .sites .t-lead {
+    font-size: min(var(--t-lead), calc(33 * var(--uw) * var(--scale) * var(--tw-size-lead, 1) * var(--tw-size-display, 1)));
+  }
+  .home-sites__list {
+    position: absolute;
+    left: calc(var(--rowsX) * var(--uw));
+    top: calc(var(--rowsY) * var(--uh));
+    width: calc(var(--rowsW) * var(--uw));
+  }
+  .home-sites__row {
+    grid-template-columns: calc(44 * var(--uw)) minmax(0, 1fr);
+    min-height: calc(var(--rowH) * var(--uh));
+  }
+  .home-sites__aside {
+    position: absolute;
+    left: calc(var(--asideX) * var(--uw));
+    top: calc(var(--asideY) * var(--uh));
+    width: calc(var(--asideW) * var(--uw));
+    margin: 0;
+  }
+  .home-sites__book {
+    margin-top: calc(40 * var(--uh));
+  }
+  .home-sites__more {
+    margin-top: calc(32 * var(--uh));
+  }
+  .sites-art__far {
+    left: calc(var(--farX) * var(--uw));
+    top: calc(var(--farY) * var(--uh));
+    width: calc(var(--farW) * var(--uw));
+    height: calc(var(--farH) * var(--uh));
+  }
+  .sites-art__heron {
+    left: calc(var(--heronX) * var(--uw));
+    top: calc(var(--heronY) * var(--uh));
+    width: calc(var(--heronW) * var(--uw));
+    height: calc(var(--heronH) * var(--uh));
   }
   .home-checks__kanji {
     left: calc(var(--kanjiX) * var(--uw));
@@ -1133,6 +1343,10 @@ html[data-koi='off'] .hero__still {
   .home-record__item > div {
     gap: calc(10 * var(--uh));
   }
+  /* On low windows the record rises, so its last line ends above the booking dock. */
+  :is(.home-record__heading, .home-record__line, .home-record__item) {
+    margin-top: min(0px, calc(252 * var(--uh) - 242px));
+  }
   .home-record__tick {
     top: calc(-26 * var(--uh));
     height: calc(6 * var(--uh));
@@ -1236,6 +1450,9 @@ html[data-koi='off'] .hero__still {
     animation-play-state: paused;
   }
 }
+html[data-motion='still'] .check-petal {
+  animation-play-state: paused;
+}
 
 /* Nijimi panel additions: desktop positions are exported by each panel's map. */
 .record-art__plate { width: 100%; height: auto; }
@@ -1248,7 +1465,8 @@ html[data-koi='off'] .hero__still {
   .intro__kanji { left: calc(var(--kanjiX) * var(--uw)); top: calc(var(--kanjiY) * var(--uh)); }
   .intro__text { left: calc(var(--textX) * var(--uw)); top: calc(var(--textY) * var(--uh)); width: calc(var(--textW) * var(--uw)); }
   .intro__highlights { left: calc(var(--highlightsX) * var(--uw)); top: calc(var(--highlightsY) * var(--uh)); width: calc(var(--highlightsW) * var(--uw)); }
-  .intro-art .art--reeds { left: calc(var(--reedsX) * var(--uw)); bottom: calc(var(--reedsBottom) * var(--uh)); height: calc(var(--reedsH) * var(--uh)); }
+  /* The stems start past the progress label of a landed panel. On low windows the reeds sink until their plumes are under the links. */
+  .intro-art .art--reeds { left: calc(var(--reedsX) * var(--uw) + 150px); bottom: min(calc(var(--reedsBottom) * var(--uh)), calc(513 * var(--uh) - 455px)); height: calc(var(--reedsH) * var(--uh)); }
   .work__head { left: calc((var(--headingX) + var(--tw-work-head-x, 0)) * var(--uw)); top: calc((var(--headingY) + var(--tw-work-head-y, 0)) * var(--uh)); }
   .work__title { padding-top: calc(20 * var(--uh) * var(--tw-work-title-gap, 1)); }
   .work-item, .work-item:nth-child(even) { padding-top: calc((var(--dropMean) + (var(--drop) - var(--dropMean)) * var(--tw-work-drop, 1)) * var(--uh)); }

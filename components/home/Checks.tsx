@@ -4,7 +4,7 @@ import { KanjiTitle } from '@/components/jp/KanjiTitle'
 import { ArrowLink } from '@/components/ui/ArrowLink'
 import { BookButton } from '@/components/ui/BookButton'
 import { Label } from '@/components/ui/Label'
-import { KoiPathPoint } from './KoiPathPoint'
+import { KoiPath } from './KoiPath'
 import { KoiSpot } from './KoiSpot'
 import { placement, type Placement } from './placement'
 
@@ -61,7 +61,7 @@ const CHECKS = {
 const { stones, petals, ...positions } = CHECKS
 const map: Placement = positions
 
-/** Panel five: the AI agents offer, its six steps joined to the measured centres of the painted stones, from the bottom up. */
+/** Panel six: the AI agents offer, its six steps joined to the measured centres of the painted stones, from the bottom up. */
 export function Checks() {
   return (
     <div className="home-panel checks" style={placement(map)}>
@@ -105,15 +105,12 @@ export function Checks() {
         </ArrowLink>
       </div>
       <KoiSpot x={1760} y={790} phone={[70, 14]} size={26} />
-      <KoiPathPoint x={160} y={118} phone={[36, 20]} at={0.45} />
-      <KoiPathPoint x={720} y={124} at={0.5} />
-      <KoiPathPoint x={1216} y={440} phone={[62, 48]} at={0.52} />
-      <KoiPathPoint x={1725} y={450} phone={[30, 88]} at={0.56} />
+      <KoiPath part="checks" />
     </div>
   )
 }
 
-/** The six-stone painting and seven slow vermilion petals under panel five. */
+/** The six-stone painting and seven slow vermilion petals under panel six. */
 export function ChecksArt() {
   return (
     <div className="checks-art" style={placement(map)}>

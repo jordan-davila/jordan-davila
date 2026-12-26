@@ -2,9 +2,11 @@ import Link from 'next/link'
 import { TallFrame } from '@/components/frame/TallFrame'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import { getProject } from '@/content/projects'
+import type { ComponentProps } from 'react'
+import { KoiPath } from './KoiPath'
 
-/** A home project's frame and its adjacent record, using the panel-three type roles. */
-export function ProjectFrame({ slug, className, backing }: { slug: string; className?: string; backing?: boolean }) {
+/** A home project's frame and its adjacent record, using the panel-three type roles, with the koi's way past it on phones. */
+export function ProjectFrame({ slug, className, backing, koi }: { slug: string; className?: string; backing?: boolean; koi?: ComponentProps<typeof KoiPath>['part'] }) {
   const project = getProject(slug)
   if (!project) return null
   const href = `/work/${project.slug}`
@@ -22,6 +24,7 @@ export function ProjectFrame({ slug, className, backing }: { slug: string; class
         <p className="work-item__label t-body">{project.label}</p>
         <p className="work-item__what t-body stone">{project.what}</p>
       </div>
+      {koi ? <KoiPath part={koi} /> : null}
     </div>
   )
 }

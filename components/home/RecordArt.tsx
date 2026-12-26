@@ -1,14 +1,10 @@
 'use client'
 
 import { InkPlate } from '@/components/Plate'
-import { useEffect, useRef } from 'react'
-import { SCROLL_TUNING } from '@/lib/scroll'
-import { SIDEWAYS_QUERY } from '@/lib/sideways'
+import { useRef } from 'react'
 import { RECORD } from './Record'
 import { placement } from './placement'
-
-/** Share of the track's movement each layer gives back: the sun and far ridge lag, the near mountain runs ahead. */
-const DEPTH = SCROLL_TUNING
+import { useDrift } from './useDrift'
 
 /** The record's three depths: sun and far ridge behind the koi, the near mountain in front of it. */
 export function RecordArt() {
@@ -16,43 +12,7 @@ export function RecordArt() {
   const far = useRef<HTMLDivElement>(null)
   const near = useRef<HTMLDivElement>(null)
   const sun = useRef<HTMLSpanElement>(null)
-
-  useEffect(() => {
-    const el = root.current
-    if (!el) return
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    const sideways = matchMedia(SIDEWAYS_QUERY)
-    const layers = [
-      [sun, 'sun'],
-      [far, 'far'],
-      [near, 'near'],
-    ] as const
-    let frame = 0
-    const drift = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        const moving = sideways.matches && !reduced.matches
-        const left = el.parentElement?.getBoundingClientRect().left ?? 0
-        for (const [ref, depth] of layers) {
-          if (ref.current) ref.current.style.transform = moving ? `translateX(${-left * DEPTH[depth] * SCROLL_TUNING.parallax}px)` : 'none'
-        }
-      })
-    }
-    reduced.addEventListener('change', drift)
-    sideways.addEventListener('change', drift)
-    window.addEventListener('scroll', drift, { passive: true })
-    window.addEventListener('resize', drift)
-    window.addEventListener('nijimi:scroll-tuning', drift)
-    drift()
-    return () => {
-      cancelAnimationFrame(frame)
-      reduced.removeEventListener('change', drift)
-      sideways.removeEventListener('change', drift)
-      window.removeEventListener('scroll', drift)
-      window.removeEventListener('resize', drift)
-      window.removeEventListener('nijimi:scroll-tuning', drift)
-    }
-  }, [])
+  useDrift(root, [[sun, 'sun'], [far, 'far'], [near, 'near']])
 
   return (
     <div ref={root} className="record-art" style={placement(RECORD)}>

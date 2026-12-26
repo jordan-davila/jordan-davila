@@ -1,7 +1,7 @@
 import { InkPlate } from '@/components/Plate'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
 import { KanjiTitle } from '@/components/jp/KanjiTitle'
-import { KoiPathPoint } from './KoiPathPoint'
+import { KoiPath } from './KoiPath'
 import { KoiSpot } from './KoiSpot'
 import { placement } from './placement'
 import { Inscription } from '@/components/jp/Inscription'
@@ -10,7 +10,10 @@ import { Dot } from '@/components/ui/Dot'
 import { person } from '@/content/person'
 import { highlights } from '@/content/record'
 
-const INTRO = { inscriptionX: 296, inscriptionY: 168, kanjiX: 58, kanjiY: 112, textX: 590, textY: 170, textW: 410, highlightsX: 1084, highlightsY: 170, highlightsW: 320, reedsX: 336, reedsBottom: 0, reedsH: 380 }
+const INTRO = { inscriptionX: 296, inscriptionY: 168, kanjiX: 58, kanjiY: 112, textX: 590, textY: 170, textW: 410, highlightsX: 1084, highlightsY: 170, highlightsW: 320, reedsX: 306, reedsBottom: 0, reedsH: 380 }
+
+// A hyphenated word stays on one line. The text itself keeps its plain hyphens.
+const unbroken = (text: string) => text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="intro__whole">{part}</span> : part))
 
 /** Panel two: 自己紹介, the first paragraph of the bio set large, the four highlights and the ways to both offers and /about. */
 export function Introduction() {
@@ -24,7 +27,7 @@ export function Introduction() {
           <Dot />
           Introduction
         </h2>
-        <p className="intro__bio t-lead">{person.bio[0]}</p>
+        <p className="intro__bio t-lead">{unbroken(person.bio[0])}</p>
         <ul className="intro__more intro__links">
           <li><ArrowLink href="/sites">Sites</ArrowLink></li>
           <li><ArrowLink href="/ai-agents">AI agents</ArrowLink></li>
@@ -43,9 +46,7 @@ export function Introduction() {
 
       <KoiSpot x={850} y={745} phone={[24, 77]} size={27} weight={2} />
       <KoiSpot x={1250} y={720} phone={[30, 93]} size={27} weight={2} />
-      <KoiPathPoint x={460} y={560} phone={[86.7, 17.4]} at={0.42} size={28} sizePhone={54} />
-      <KoiPathPoint x={1005} y={730} phone={[64.0, 55.3]} at={0.4} />
-      <KoiPathPoint x={1420} y={500} phone={[29.3, 90.6]} at={0.42} />
+      <KoiPath part="introduction" />
     </div>
   )
 }

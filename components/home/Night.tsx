@@ -2,7 +2,7 @@ import { InkPlate } from '@/components/Plate'
 import { KanjiTitle } from '@/components/jp/KanjiTitle'
 import { Label } from '@/components/ui/Label'
 import { chapters } from '@/content/projects'
-import { KoiPathPoint } from './KoiPathPoint'
+import { KoiPath } from './KoiPath'
 import { KoiSpot } from './KoiSpot'
 import { NightFront } from './NightFront'
 import { NightProbe } from './NightProbe'
@@ -42,9 +42,10 @@ const chapter = chapters.find(({ id }) => id === 'galaxy')!
 export function Night() {
   return (
     <div className="home-panel night ink-on-night" data-tone="night" style={placement(NIGHT)}>
+      <KoiPath part="galaxy" />
       <div className="night__heading" data-koi-avoid="">
         <Label as="h2">
-          {chapter.title} · {chapter.years}
+          {chapter.title}&nbsp;· {chapter.years}
         </Label>
       </div>
       {chapter.line ? (
@@ -54,16 +55,11 @@ export function Night() {
       ) : null}
       <KanjiTitle className="night__kanji" title="galaxy" />
       <KanjiTitle className="night__milky" title="milkyWay" />
-      <ProjectFrame slug="galaxy-asset-management" className="night__frame-a" backing />
+      <ProjectFrame slug="galaxy-asset-management" className="night__frame-a" backing koi="galaxy-1" />
       <ProjectFrame slug="galaxy-gravity" className="night__frame-b" backing />
       <KoiSpot x={290} y={808} size={30} weight={2} />
       <KoiSpot x={1150} y={118} phone={[40, 95]} size={30} weight={2} />
       <KoiSpot x={1566} y={772} size={30} weight={1} />
-      <KoiPathPoint x={60} y={760} phone={[80.0, 10.9]} at={0.5} size={28} />
-      <KoiPathPoint x={373} y={800} phone={[51.2, 59.2]} at={0.42} />
-      <KoiPathPoint x={1200} y={810} phone={[80.0, 95.3]} at={0.5} />
-      <KoiPathPoint x={1540} y={620} at={0.5} />
-      <KoiPathPoint x={1775} y={290} at={0.55} />
     </div>
   )
 }
