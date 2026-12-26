@@ -17,13 +17,17 @@ or the lure (right button held on empty paper) draws it off, and it swims back a
 | Attribute | On | Meaning |
 |---|---|---|
 | `data-koi-path` | an element inside `[data-koi-space]` | A point of the path, at the centre of its box. Points join in document order with a centripetal Catmull-Rom curve. The head rides the curve |
-| `data-koi-at`, `data-koi-at-phone` | a point | Share of the viewport along the scroll axis where the koi is when it reaches the point. Default: for the first point, where it sits at scroll 0; 0.5 for the rest. Points must be reached in scroll order (development warns and moves later points on) |
+| `data-koi-at`, `data-koi-at-phone` | a point | Share of the viewport along the scroll axis where the koi is when it reaches the point. Default: for the first point, where it sits at scroll 0; 0.5 for the last; the others are passed in proportion to the distance between their timed neighbours. Points must be reached in scroll order (development warns and moves later points on) |
 | `data-koi-size`, `data-koi-size-phone` | a point | Koi length in vw from this point on (eased along the path). Without it the previous point's size holds. First defaults 30 and 62 |
+| `data-koi-unit="box"` | a point | The phone size counts in heights of the point's own box instead of vw, so the koi follows a drawing that is narrower than the window |
 | `data-koi-heading`, `data-koi-heading-phone` | the first or last point | Tangent at that end, screen degrees as below. Without it the curve aims at its neighbour |
 
-- **Components.** `components/home/KoiPathPoint.tsx` (`x`, `y` in design pixels of the panel, `phone` as `[x%, y%]` of
-  the panel for the stacked layout, `at`, `atPhone`, `size`, `sizePhone`, `heading`, `headingPhone`). A point without
-  `phone` is not on the phone path.
+- **Components.** `components/home/KoiPath.tsx` (`part`) sets the points of one panel or work item. The points are in
+  `components/home/koiPoints.ts`, one list for the sideways page (`wide`, design pixels) and one for the stacked page
+  (`phone`).
+- **Check.** `node lib/koi/tools/check-text.mjs <agent-browser session> <w>x<h>[,...] [--live]` sweeps the open home
+  and prints the share of scroll positions with the koi under text smaller than 24px, in passing and at rest, the
+  share with the koi out of sight and the tightest bend.
 - **Pages without points.** A vertical page builds its path itself: the opening `[data-koi-anchor][data-koi-hold]`
   (head 47% of a length ahead of the anchor, with its heading and size), then a gentle S every viewport down the widest
   free corridor between the `[data-koi-avoid]` boxes, `at` alternating 0.38 and 0.62. Rebuilt when the layout moves.
@@ -212,7 +216,6 @@ ranges. A new painting needs a new entry there. Nothing else changes.
 | manners | `dwellMin` 8 s, `dwellMax` 16 s, `shiftMin` 5 s, `shiftMax` 9 s | Stay at a spot, and time between small shifts |
 | manners | `holdScroll` 0.08, `holdWait` 1.5 s | Scroll that releases a hold spot, and how long it may be out of view |
 | stage | `leadSeconds` 0.22, `leadVw` 9.6 | The target leads a moving page by velocity × seconds, capped in vw |
-| stage | `preDot` 1.3, `preRing` 2.1 s, `preSpeed` 1.1 BL/s | The preloader's dot against a fed dot, seconds between its waiting rings, the koi's speed as it comes in |
 | stage | `anchorHysteresis` 0.9 | Stickiness of the current anchor |
 | stage | `sizeEase` 0.3 s | Time constant of a size change |
 | stage | `sinkScale` 0.035, `sinkLight` 0.12, 0.75 to 1.7 BL/s | Smaller and paler at speed |

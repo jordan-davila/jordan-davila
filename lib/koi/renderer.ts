@@ -37,19 +37,34 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
   const gl: WebGL2RenderingContext = context
   const hidden = new URLSearchParams(location.search).get('koi') === 'hidden'
 
+  // Programs are only started here. Asking for a shader's status waits for the GPU, so `compiled` asks once the browser says it is done.
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  const building: { program: WebGLProgram; shaders: WebGLShader[] }[] = []
   const compile = (type: number, source: string): WebGLShader => {
     const shader = gl.createShader(type)
     if (!shader) throw new Error('koi: no shader')
     gl.shaderSource(shader, source); gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`koi: ${gl.getShaderInfoLog(shader) ?? 'shader failed'}`)
     return shader
   }
   const link = (vs: string, fs: string): Program => {
     const program = gl.createProgram()
     if (!program) throw new Error('koi: no program')
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`koi: ${gl.getProgramInfoLog(program) ?? 'link failed'}`)
+    const shaders = [compile(gl.VERTEX_SHADER, vs), compile(gl.FRAGMENT_SHADER, fs)]
+    for (const shader of shaders) gl.attachShader(program, shader)
+    gl.linkProgram(program)
+    building.push({ program, shaders })
     return { program, uniforms: new Map() }
+  }
+  /** True once every program linked so far is ready to draw with. Throws when one failed. */
+  function compiled(): boolean {
+    while (building.length) {
+      const { program, shaders } = building[building.length - 1]
+      if (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return false
+      building.pop()
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`koi: ${shaders.map((shader) => gl.getShaderInfoLog(shader)).filter(Boolean).join(' ') || gl.getProgramInfoLog(program) || 'link failed'}`)
+      for (const shader of shaders) gl.deleteShader(shader)
+    }
+    return true
   }
   const loc = (p: Program, name: string): WebGLUniformLocation | null => {
     let l = p.uniforms.get(name)
@@ -339,7 +354,7 @@ export function createRenderer(canvas: HTMLCanvasElement, rig: Rig) {
     return { textures: inkBytes + maskBytes + 12, targets: washBytes + nightBytes, canvas: pixelW * pixelH * 4 * 2 }
   }
 
-  return { gl, link, loc, shared, screenVao, load, begin, beginMask, endMask, water, clearWater, marks, drawFish, lines, wire, markData, stampData, bytes, isReady: () => ready, isLost: () => gl.isContextLost() }
+  return { gl, link, compiled, loc, shared, screenVao, load, begin, beginMask, endMask, water, clearWater, marks, drawFish, lines, wire, markData, stampData, bytes, isReady: () => ready, isLost: () => gl.isContextLost() }
 }
 
 /** The renderer object the stage drives. */

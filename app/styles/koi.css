@@ -6,162 +6,20 @@
   visibility: hidden;
 }
 
-/* Lab (/koi-lab). Not linked, not indexed. */
-.koi-lab {
-  --lab-night: var(--color-night, #0e0e0f);
-
-  position: relative;
-  background: var(--color-paper, #fafafa);
-  color: var(--color-ink, #0e0e0f);
+/* The knock-out around readable text the koi passes under (system.css draws it): 5px, and 8px from 30px type up. The em
+   is resolved where the value is used, so every element gets its own without a script measuring it. */
+:root {
+  --text-outline: clamp(5px, calc((1em - 29.5px) * 999), 8px);
 }
 
-.koi-lab__pin {
-  position: relative;
-  block-size: 520vh;
-}
-
-.koi-lab__sheet {
-  position: sticky;
-  inset-block-start: 0;
-  block-size: 100svh;
-  overflow: clip;
-}
-
-.koi-lab__track {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: 500vw;
-  will-change: transform;
-}
-
-.koi-lab__track--over {
-  z-index: 2;
-  pointer-events: none;
-}
-
-.koi-lab__track--over > * {
-  pointer-events: auto;
-}
-
-.koi-lab__stage {
-  z-index: 1;
-}
-
-.koi-lab__tall {
-  position: relative;
-  block-size: 520svh;
-}
-
-.koi-lab__tall > :not(canvas) {
-  position: absolute;
-}
-
-.koi-lab__anchor {
-  position: absolute;
-  inline-size: 2px;
-  block-size: 2px;
-}
-
-.koi-lab__night {
-  position: absolute;
-  background:
-    radial-gradient(circle at 22% 31%, #f4f4f2 0 1px, transparent 1.6px),
-    radial-gradient(circle at 71% 18%, #f4f4f2 0 1.2px, transparent 1.9px),
-    radial-gradient(circle at 44% 77%, #f4f4f2 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 86% 62%, #f4f4f2 0 1px, transparent 1.6px),
-    radial-gradient(circle at 9% 84%, #f4f4f2 0 0.9px, transparent 1.5px),
-    radial-gradient(circle at 58% 44%, #f4f4f2 0 0.7px, transparent 1.3px),
-    var(--lab-night);
-}
-
-.koi-lab__kanji {
-  position: absolute;
-  pointer-events: none;
-}
-
-.koi-lab__frame {
-  position: absolute;
-  background: linear-gradient(180deg, #8d8d90, #5f5f63);
-}
-
-.koi-lab__spot::after {
-  position: absolute;
-  inset: -3px;
-  border: 1px solid var(--color-vermilion, #f73c3c);
-  border-radius: 50%;
-  content: '';
-  opacity: 0.5;
-}
-
-.koi-lab__spot--a {
-  inset: 24% auto auto 15vw;
-}
-
-.koi-lab__spot--b {
-  inset: 76% auto auto 36vw;
-}
-
-.koi-lab__spot--c {
-  inset: 30% auto auto 57vw;
-}
-
-.koi-lab__text {
-  position: absolute;
-  z-index: 3;
-  inset: 41% auto auto 25vw;
-  inline-size: 23vw;
-  margin: 0;
-  font: 400 12px/1.55 var(--font-text, sans-serif);
-  color: var(--color-ink, #0e0e0f);
-}
-
-
-.koi-lab__note {
-  position: absolute;
-  margin: 0;
-  max-inline-size: 28ch;
-  font: 500 11px/1.5 var(--font-text, sans-serif);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-stone, #6b6b6e);
-}
-
-.koi-lab__hud {
-  position: fixed;
-  z-index: 5;
-  inset-block-end: 12px;
-  inset-inline-start: 12px;
-  margin: 0;
-  padding: 6px 10px;
-  font: 500 11px/1.5 ui-monospace, monospace;
-  color: #0e0e0f;
-  background: rgb(250 250 250 / 0.85);
-  border: 1px solid rgb(14 14 15 / 0.16);
-  white-space: pre;
-  pointer-events: none;
-}
-
-.koi-lab__hud.koi-lab__audit {
-  inset-inline: auto 12px;
-}
-
-/* Phones: the same block of text and three spots, stacked. */
-@media not ((width >= 64rem) and (height >= 36rem)) {
-  .koi-lab__spot--a {
-    inset: 19% auto auto 50vw;
+/* The system already asks for less motion: there is nothing left to pause. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-toggle.motion-toggle {
+    display: none;
   }
+}
 
-  .koi-lab__spot--b {
-    inset: 78% auto auto 50vw;
-  }
-
-  .koi-lab__spot--c {
-    inset: 32% auto auto 58vw;
-  }
-
-  .koi-lab__text {
-    inset: 44% auto auto 8vw;
-    inline-size: 84vw;
-  }
+/* Pausing stops the film grain over the page too. */
+html[data-motion='still'] .tw-fx__grain {
+  animation: none;
 }

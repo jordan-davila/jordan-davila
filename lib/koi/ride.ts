@@ -70,7 +70,7 @@ export function createRide(seed: number) {
   let ready = false, mode: RideMode = 'ride', time = 0
   let s = 0, v = 0, vT = 0, sTPrev = 0, uPrev = 0, uVel = 0, dir = 1
   let offset = 0, offsetV = 0, station = 0, stillFor = 0, standby = 0, checkIn = 0, lazyIn = 12
-  let revTimer = 0, back = 0, cooldown = 0, entering = false
+  let revTimer = 0, back = 0, cooldown = 0, entering = false, enterU = 0
   let blendT = 1, blendDur = 0.5, bx = 0, by = 0, bh = 0
   let px = 0, py = 0, ph = 0, pSpeed = 0, pOmega = 0, pSide = 1, pDir = 1, pSwing = true, pLazy = false, pT = 0
   let pRest = false, restX = 0, restY = 0, restH = 0, restAngle = 0
@@ -100,7 +100,7 @@ export function createRide(seed: number) {
     i.path.sample(at, a)
     s = at; dir = -side; v = dir * Math.min(T.maxSpeed, 2.4) * L; offset = 0; offsetV = 0
     place.x = a.x; place.y = a.y; place.heading = Math.atan2(dir * a.ty, dir * a.tx)
-    out.place = place; mode = 'ride'; entering = true; blendT = 1; back = 0; revTimer = 0
+    out.place = place; mode = 'ride'; entering = true; enterU = i.u; blendT = 1; back = 0; revTimer = 0
     lastX = a.x; lastY = a.y
   }
 
@@ -227,8 +227,8 @@ export function createRide(seed: number) {
     if (i.excursion) { if (mode !== 'free') { mode = 'free'; pRest = false; entering = false } returning = false }
     if (mode === 'free' && !i.excursion && !returning && st.mode !== 'seek' && st.mode !== 'gulp') { returning = true; freeT = 0; P.sample(sT, a); retDir = sign(a.tx * Math.cos(st.heading) + a.ty * Math.sin(st.heading)) }
 
-    // A jump of the scroll-mapped place: hold on the page until out of view, then re-enter along the path.
-    if ((mode === 'ride' || mode === 'turn') && Math.abs(i.u - P.scrollOf(s + offset)) > T.jump * P.view && Math.abs(sT - s) > L) { mode = 'jump'; pRest = false; jumpT = 0; jumpX = st.points[0]; jumpY = st.points[1]; jumpH = st.heading }
+    // A jump of the scroll-mapped place: hold on the page until out of view, then re-enter along the path. On its way in, only a new scroll counts: in a low, wide window the way itself is longer than a jump.
+    if ((mode === 'ride' || mode === 'turn') && Math.abs(i.u - (entering ? enterU : P.scrollOf(s + offset))) > T.jump * P.view && Math.abs(sT - s) > L) { mode = 'jump'; pRest = false; jumpT = 0; jumpX = st.points[0]; jumpY = st.points[1]; jumpH = st.heading }
     if (mode === 'jump') {
       jumpT += dt
       let gone = true

@@ -42,7 +42,7 @@ export const PATH_TUNING = {
   debug: false,
 }
 
-/** One authored or generated point, in space pixels. `at` is the share of the viewport along the scroll axis where the koi is when it reaches the point, `size` its length in px there, `heading` (radians) the tangent at an end. */
+/** One authored or generated point, in space pixels. `at` is the share of the viewport along the scroll axis where the koi is when it reaches the point (none: on the way between its neighbours), `size` its length in px there, `heading` (radians) the tangent at an end. */
 export type PathPoint = { x: number; y: number; at: number | null; size: number; heading: number | null }
 
 /** A sample of the path: position and unit tangent. */
@@ -135,14 +135,19 @@ export function buildPath(input: PathPoint[], axis: 'x' | 'y', view: number, scr
     if (bl < minRadiusBL) { minRadiusBL = bl; minRadius = r; minRadiusAt = s }
   }
 
-  // Scroll mapping: the scroll position at which the koi reaches each point.
+  // Scroll mapping: the scroll position at which the koi reaches each point. A point without `at` is reached on the way
+  // between its neighbours that have one, in proportion to the distance swum.
   const pointU = new Float64Array(n)
-  let monotonic = true
+  const timed = points.map((p, i) => i === 0 || i === n - 1 || p.at !== null)
+  let monotonic = true, from = 0
   for (let i = 0; i < n; i++) {
+    if (!timed[i]) continue
     const p = points[i], along = axis === 'x' ? p.x : p.y
     let u = i === 0 && p.at === null ? scroll0 : along - (p.at ?? 0.5) * view
-    if (i > 0 && u < pointU[i - 1] + 1) { if (u < pointU[i - 1] - 1) monotonic = false; u = pointU[i - 1] + 1 }
+    if (i > 0 && u < pointU[from] + 1) { if (u < pointU[from] - 1) monotonic = false; u = pointU[from] + 1 }
     pointU[i] = u
+    for (let k = from + 1; k < i; k++) pointU[k] = pointU[from] + (u - pointU[from]) * (pointS[k] - pointS[from]) / Math.max(1e-6, pointS[i] - pointS[from])
+    from = i
   }
 
   const sample = (s: number, out: PathSample): PathSample => {
