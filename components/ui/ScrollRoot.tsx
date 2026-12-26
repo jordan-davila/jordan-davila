@@ -1,14 +1,12 @@
 'use client'
 
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
-import { frameClock, getLenis, scrollToY, scrollYOf, setLenis, SCROLL_TUNING, scrollEase } from '@/lib/scroll'
+import { isStill, onMotion } from '@/lib/motion'
+import { frameClock, getLenis, runFollowers, scrollToY, scrollYOf, setLenis, SCROLL_TUNING, scrollEase } from '@/lib/scroll'
 import { updateTones } from '@/lib/tone'
-
-gsap.registerPlugin(ScrollTrigger)
 
 /** Page scrolling for every route: Lenis, in-page anchors, the header's state and the two-tone switch. */
 export function ScrollRoot() {
@@ -17,29 +15,30 @@ export function ScrollRoot() {
   const popped = useRef(false)
 
   useEffect(() => {
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let lenis: Lenis | null = null
     const configure = () => {
       lenis?.destroy()
       const t = SCROLL_TUNING
-      lenis = reduced.matches || !t.enabled ? null : new Lenis({ duration: t.duration, easing: scrollEase, wheelMultiplier: t.wheel, touchMultiplier: t.touch, smoothWheel: t.smoothWheel, anchors: false })
+      lenis = isStill() || !t.enabled ? null : new Lenis({ duration: t.duration, easing: scrollEase, wheelMultiplier: t.wheel, touchMultiplier: t.touch, smoothWheel: t.smoothWheel, anchors: false })
       setLenis(lenis)
-      lenis?.on('scroll', ScrollTrigger.update)
       if (document.documentElement.style.overflow === 'hidden') lenis?.stop()
     }
     configure()
-    reduced.addEventListener('change', configure)
+    const offMotion = onMotion(configure)
     window.addEventListener('nijimi:scroll-tuning', configure)
 
     const header = document.querySelector<HTMLElement>('[data-site-header]')
     let last = window.scrollY
     const tick = () => {
-      lenis?.raf(frameClock())
+      const now = frameClock()
+      lenis?.raf(now)
+      runFollowers(now)
       updateTones()
       if (!header) return
       const y = window.scrollY
       const vertical = document.documentElement.dataset.sheet !== 'sideways'
-      const far = vertical && y > window.innerHeight * 0.5
+      // In a low window the header would lie on the type right away, so there it goes with the first pull.
+      const far = vertical && y > (window.innerHeight < 576 ? 40 : window.innerHeight * 0.5)
       header.toggleAttribute('data-compact', far)
       if (Math.abs(y - last) > 4) {
         header.toggleAttribute('data-hidden', far && y > last && !header.contains(document.activeElement))
@@ -62,7 +61,7 @@ export function ScrollRoot() {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey) return
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href*="#"]')
       if (!link || link.origin !== location.origin || link.pathname !== location.pathname || link.hash.length < 2) return
-      if (!go(decodeURIComponent(link.hash.slice(1)), reduced.matches)) return
+      if (!go(decodeURIComponent(link.hash.slice(1)), isStill())) return
       event.preventDefault()
       history.replaceState(null, '', link.hash)
     }
@@ -79,7 +78,7 @@ export function ScrollRoot() {
       window.removeEventListener('hashchange', onHash)
       gsap.ticker.remove(tick)
       window.removeEventListener('nijimi:scroll-tuning', configure)
-      reduced.removeEventListener('change', configure)
+      offMotion()
       lenis?.destroy()
       setLenis(null)
     }
@@ -99,8 +98,6 @@ export function ScrollRoot() {
       window.scrollTo(0, 0)
     }
     popped.current = false
-    const id = window.requestAnimationFrame(() => ScrollTrigger.refresh())
-    return () => window.cancelAnimationFrame(id)
   }, [pathname])
 
   return null

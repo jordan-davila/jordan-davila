@@ -31,6 +31,21 @@ export function scrollToY(y: number, immediate = false): void {
   else window.scrollTo({ top: y, behavior: 'auto' })
 }
 
+const followers = new Set<(y: number, now: number) => void>()
+
+/** Calls `fn` on every frame with the scroll position, right after Lenis has moved the page and before the ink stage draws. Returns the way to stop. */
+export function onScrolled(fn: (y: number, now: number) => void): () => void {
+  followers.add(fn)
+  return () => { followers.delete(fn) }
+}
+
+/** Runs the followers for this frame. Only the page's own scroll loop calls it. */
+export function runFollowers(now: number): void {
+  if (!followers.size) return
+  const y = window.scrollY
+  for (const fn of followers) fn(y, now)
+}
+
 /** Stops or resumes page scrolling, for the menu. */
 export function lockScroll(locked: boolean): void {
   if (locked) lenis?.stop()

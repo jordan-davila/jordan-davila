@@ -45,6 +45,7 @@ export function Sheet({ panels }: { panels: SheetPanel[] }) {
           className={`panel panel--${panel.id}`}
           aria-label={panel.name}
           data-panel=""
+          data-lead={panel.lead ?? 0}
           data-tone={panel.tone}
           style={size(panel, i)}
         >

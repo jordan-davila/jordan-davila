@@ -1,15 +1,15 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { isStill, onMotion } from '@/lib/motion'
 
-/** Moves the hero painting's depths a few pixels against the mouse, eased by CSS; off on touch screens, under reduced motion and while the hero is out of view. */
+/** Moves the hero painting's depths a few pixels against the mouse, eased by CSS; off on touch screens, while motion is still and while the hero is out of view. */
 export function Parallax() {
   const mark = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     const art = mark.current?.closest<HTMLElement>('.a-hero__art')
     if (!art) return
     const hover = matchMedia('(hover: hover) and (pointer: fine)')
-    const still = matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0, x = 0, y = 0, seen = false, on = false
     const write = () => {
       frame = 0
@@ -31,7 +31,7 @@ export function Parallax() {
       view.disconnect()
     }
     const sync = () => {
-      const want = hover.matches && !still.matches
+      const want = hover.matches && !isStill()
       if (want === on) return
       on = want
       if (on) {
@@ -48,10 +48,10 @@ export function Parallax() {
     }
     sync()
     hover.addEventListener('change', sync)
-    still.addEventListener('change', sync)
+    const off = onMotion(sync)
     return () => {
       hover.removeEventListener('change', sync)
-      still.removeEventListener('change', sync)
+      off()
       stop()
       cancelAnimationFrame(frame)
       delete art.dataset.aPar

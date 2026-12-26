@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { links, person } from '@/content/person'
+import { MotionToggle } from './MotionToggle'
 
 const pages = [
   { href: '/work', label: 'Work' },
@@ -8,9 +9,10 @@ const pages = [
   { href: '/ai-agents', label: 'Agents' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
+  { href: '/privacy', label: 'Privacy' },
 ]
 
-/** One row: the copyright line and every link. */
+/** One row: the copyright line, every link and the motion switch. On the home's last panel a column. */
 export function SiteFooter({ column = false, children }: { column?: boolean; children?: ReactNode }) {
   return (
     <footer className={`site-footer${column ? ' site-footer--column' : ''}`} data-no-feed="">
@@ -34,6 +36,7 @@ export function SiteFooter({ column = false, children }: { column?: boolean; chi
           ))}
         </ul>
       </nav>
+      <MotionToggle className="site-footer__motion" />
       {children}
     </footer>
   )

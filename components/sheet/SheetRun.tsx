@@ -2,15 +2,16 @@
 
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { InkStage } from '@/components/ink/InkStage'
 import { KanjiNumber } from '@/components/jp/KanjiNumber'
-import { scrollToY, setScrollResolver, SCROLL_TUNING } from '@/lib/scroll'
-import { SIDEWAYS_QUERY, prefersReducedMotion } from '@/lib/sideways'
+import { isStill, onMotion } from '@/lib/motion'
+import { getLenis, scrollEase, scrollToY, setScrollResolver, SCROLL_TUNING } from '@/lib/scroll'
+import { createScrub } from '@/lib/scrub'
+import { SIDEWAYS_QUERY } from '@/lib/sideways'
 
-gsap.registerPlugin(useGSAP, ScrollTrigger)
+gsap.registerPlugin(useGSAP)
 
 type Mode = 'sideways' | 'stacked'
 
@@ -22,7 +23,7 @@ type Props = {
   over: ReactNode
 }
 
-const FIELDS = 'input, textarea, select, button, [contenteditable], dialog[open] *'
+const FIELDS = 'input, textarea, select, [contenteditable], dialog[open] *'
 
 /** The sheet's mechanics: the sticky sideways run, scrubbed entrances, keyboard and anchors, progress. */
 export function SheetRun({ total, names, ticks, under, over }: Props) {
@@ -52,7 +53,7 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
     () => {
       const root = run.current
       if (!root || !mode) return
-      const reduced = prefersReducedMotion()
+      let still = isStill()
       const sheet = root.querySelector<HTMLElement>('[data-sheet]')
       const overTrack = root.querySelector<HTMLElement>('[data-sheet-over]')
       if (!sheet || !overTrack) return
@@ -62,6 +63,7 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
       const panels = gsap.utils.toArray<HTMLElement>('[data-panel]', root)
       const current = root.querySelector<HTMLElement>('[data-sheet-current]')
       const name = root.querySelector<HTMLElement>('[data-sheet-name]')
+      const cue = root.querySelector<HTMLElement>('[data-sheet-cue]')
       const line = root.querySelector<HTMLElement>('[data-sheet-line]')
       const dot = root.querySelector<HTMLElement>('[data-sheet-dot]')
       let travel = 0
@@ -77,10 +79,12 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
         if (travel > 0) ticks.forEach((tick, i) => { tick.style.left = `${Math.min(1, (starts[i + 1] ?? travel) / travel) * 100}%` })
       }
       const progress = (p: number) => {
-        if (dot && line) { if (!reduced && SCROLL_TUNING.dotSmoothing > 0) gsap.to(dot, { x: p * line.offsetWidth, duration: SCROLL_TUNING.dotSmoothing, overwrite: true }); else gsap.set(dot, { x: p * line.offsetWidth }) }
+        if (dot && line) { if (!still && SCROLL_TUNING.dotSmoothing > 0) gsap.to(dot, { x: p * line.offsetWidth, duration: SCROLL_TUNING.dotSmoothing, overwrite: true }); else gsap.set(dot, { x: p * line.offsetWidth }) }
         const centre = p * travel + sheet.clientWidth / 2
         let index = 0
         for (let i = 0; i < starts.length; i++) if (centre >= starts[i]) index = i
+        // The first scroll swaps the cue for the panel's name, for good.
+        if (cue && name && !cue.hidden && p * travel > 24) { cue.hidden = true; name.hidden = false }
         if (index === shown) return
         shown = index
         if (current) for (const child of current.children) (child as HTMLElement).hidden = Number((child as HTMLElement).dataset.number) !== index + 1
@@ -106,27 +110,15 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
         }
       }
 
-      measure()
-      settle()
-      ScrollTrigger.addEventListener('refreshInit', measure)
-      ScrollTrigger.addEventListener('refresh', settle)
-
-      const move = gsap.to(tracks, {
-        x: () => -travel,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: root,
-          start: 'top top',
-          end: () => `+=${travel}`,
-          scrub: reduced ? true : SCROLL_TUNING.smoothing || true,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => progress(self.progress),
-          onRefresh: (self) => progress(self.progress),
-        },
+      const trigger = createScrub(root, {
+        watch: [overTrack, sheet],
+        measure() { measure(); return travel },
+        move(distance, p) { for (const track of tracks) track.style.transform = `translate3d(${-distance}px, 0, 0)`; progress(p) },
+        settled: settle,
       })
-      const trigger = move.scrollTrigger as ScrollTrigger & { scrubDuration(value: number): void }
-      const retune = () => { trigger.scrubDuration(reduced ? 0 : SCROLL_TUNING.smoothing); settle(); progress(trigger.progress) }
+      const retune = () => { settle(); progress(trigger.progress) }
       window.addEventListener('nijimi:scroll-tuning', retune)
+      const offMotion = onMotion((now) => { still = now; retune() })
 
       const offsetOf = (el: HTMLElement) => el.getBoundingClientRect().left - overTrack.getBoundingClientRect().left
       const centred = (el: HTMLElement) => {
@@ -134,10 +126,14 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
         const box = el.getBoundingClientRect()
         return gsap.utils.clamp(0, travel, offsetOf(el) + Math.min(box.width, width * 0.5) / 2 - width / 2)
       }
+      // A panel lands with its first content on the gutter, where the progress label starts.
+      const landing = (panel: HTMLElement) => {
+        const gutter = root.querySelector<HTMLElement>('.sheet-progress')?.offsetLeft ?? 0
+        return gsap.utils.clamp(0, travel, offsetOf(panel) + (Number(panel.dataset.lead ?? 0) * sheet.clientWidth) / 1440 - gutter)
+      }
       setScrollResolver((target) => {
         if (!overTrack.contains(target)) return null
-        const atPanel = target.matches('[data-panel]')
-        return trigger.start + (atPanel ? gsap.utils.clamp(0, travel, offsetOf(target)) : centred(target))
+        return trigger.start + (target.matches('[data-panel]') ? landing(target) : centred(target))
       })
 
       const onFocus = (event: FocusEvent) => {
@@ -147,41 +143,56 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
         const width = sheet.clientWidth
         const edge = width * 0.1
         if (box.left >= edge && box.right <= width - edge) return
-        scrollToY(trigger.start + centred(el), reduced)
+        scrollToY(trigger.start + centred(el), still)
       }
+      const inside = (y: number) => y >= trigger.start - 1 && y <= trigger.end + 1
+      const leaving = (step: number, y: number) => (step > 0 && y >= trigger.end - 1) || (step < 0 && y <= trigger.start + 1)
+      // Where the page is going, so a held key or a run of swipes adds up.
+      const heading = () => getLenis()?.targetScroll ?? window.scrollY
       const onKey = (event: KeyboardEvent) => {
         if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return
         const target = event.target as HTMLElement
         if (target.closest?.(FIELDS)) return
-        const page = sheet.clientWidth * SCROLL_TUNING.pageStep
-        const steps: Record<string, number> = {
-          PageDown: page,
-          PageUp: -page,
-          ' ': event.shiftKey ? -page : page,
-          ArrowRight: sheet.clientWidth * SCROLL_TUNING.keyboardStep,
-          ArrowLeft: -sheet.clientWidth * SCROLL_TUNING.keyboardStep,
+        if (event.key === ' ' && target.closest?.('a, button, summary')) return
+        const y = heading()
+        if (!inside(window.scrollY)) return
+        if (event.key === 'Home' || event.key === 'End') {
+          event.preventDefault()
+          scrollToY(event.key === 'Home' ? trigger.start : trigger.end, true)
+          return
         }
-        const step = steps[event.key]
-        if (!step) return
-        if (event.key === ' ' && target.closest?.('a, summary')) return
-        const y = window.scrollY
-        const inside = y >= trigger.start - 1 && y <= trigger.end + 1
-        const leaving = (step > 0 && y >= trigger.end - 1) || (step < 0 && y <= trigger.start + 1)
-        if (!inside || leaving) return
+        const page = sheet.clientWidth * SCROLL_TUNING.pageStep, arrow = sheet.clientWidth * SCROLL_TUNING.keyboardStep
+        const step = { PageDown: page, PageUp: -page, ' ': event.shiftKey ? -page : page, ArrowRight: arrow, ArrowDown: arrow, ArrowLeft: -arrow, ArrowUp: -arrow }[event.key]
+        if (!step || leaving(step, y)) return
         event.preventDefault()
-        scrollToY(gsap.utils.clamp(trigger.start, trigger.end, y + step), reduced)
+        scrollToY(gsap.utils.clamp(trigger.start, trigger.end, y + step), still)
+      }
+      // A sideways swipe moves the sheet the way it points. The other wheel events are the page's own.
+      const onWheel = (event: WheelEvent) => {
+        if (event.defaultPrevented || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
+        if ((event.target as Element).closest?.('dialog[open]')) return
+        const y = heading(), step = event.deltaX * (event.deltaMode === 1 ? 16 : 1) * SCROLL_TUNING.wheel
+        if (!inside(window.scrollY) || leaving(step, y)) return
+        event.preventDefault()
+        event.stopPropagation()
+        const to = gsap.utils.clamp(trigger.start, trigger.end, y + step), lenis = getLenis()
+        if (lenis && SCROLL_TUNING.smoothWheel) lenis.scrollTo(to, { programmatic: false, duration: SCROLL_TUNING.duration, easing: scrollEase })
+        else window.scrollTo(0, to)
       }
       root.addEventListener('focusin', onFocus)
       window.addEventListener('keydown', onKey)
+      root.addEventListener('wheel', onWheel, { passive: false })
 
       return () => {
         window.removeEventListener('nijimi:scroll-tuning', retune)
         if (dot) gsap.killTweensOf(dot)
-        ScrollTrigger.removeEventListener('refreshInit', measure)
-        ScrollTrigger.removeEventListener('refresh', settle)
+        trigger.stop()
+        for (const track of tracks) track.style.transform = ''
         setScrollResolver(null)
         root.removeEventListener('focusin', onFocus)
         window.removeEventListener('keydown', onKey)
+        root.removeEventListener('wheel', onWheel)
+        offMotion()
         root.style.removeProperty('--sheet-travel')
       }
     },
@@ -206,18 +217,23 @@ export function SheetRun({ total, names, ticks, under, over }: Props) {
           {over}
         </div>
         <div className="sheet-progress" data-tone-watch="" data-no-feed="" aria-hidden="true">
-          <span className="sheet-progress__count">
+          <span className="sheet-progress__count" data-tone-watch="">
             <span data-sheet-current="">{names.map((_, i) => <span key={i} data-number={i + 1} hidden={i !== 0}><KanjiNumber value={i + 1} cell={16} spoken={false} /></span>)}</span>
-            <span className="sheet-progress__slash" />
+            <span className="sheet-progress__slash" data-over-ink="" />
             <span className="sheet-progress__total"><KanjiNumber value={names.length} cell={16} spoken={false} /></span>
           </span>
           <span className="sheet-progress__line" data-sheet-line="">
+            <span className="sheet-progress__rule" data-over-ink="" />
             {ticks.map((at, i) => (
               <span key={i} className="sheet-progress__tick" data-sheet-tick="" style={{ left: `${at * 100}%` }} />
             ))}
             <span className="sheet-progress__dot" data-sheet-dot="" />
           </span>
-          <span className="sheet-progress__name label" data-sheet-name="">
+          <span className="sheet-progress__cue" data-sheet-cue="">
+            <span className="label" data-over-ink="">Scroll</span>
+            <svg className="sheet-progress__arrow" viewBox="0 0 44 10"><path d="M0 5h43M38.5 1l4.5 4-4.5 4" vectorEffect="non-scaling-stroke" /></svg>
+          </span>
+          <span className="sheet-progress__name label" data-sheet-name="" data-over-ink="" hidden>
             {names[0]}
           </span>
         </div>
