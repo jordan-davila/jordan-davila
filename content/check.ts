@@ -12,9 +12,9 @@ export const check = {
       area: 'Speed',
       title: 'The opening held back the words',
       found: 'On a phone with a slow connection the headline took eleven seconds to appear, because an animation played first.',
-      fixed: 'The words are there from the first moment, and the brush writes around them.',
+      fixed: 'The opening still plays on your first page, but it loads its own files first and stops waiting for the rest after a few seconds.',
       before: '11 s',
-      after: '0.9 s',
+      after: '6 s',
     },
     {
       area: 'Search',
