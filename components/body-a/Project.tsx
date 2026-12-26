@@ -62,7 +62,8 @@ export function Project({ project }: { project: ProjectContent }) {
   ) : null
   const study = project.tier === 'case' ? project.study : undefined
   const story = project.tier === 'story' ? project.story : undefined
-  const record = project.record.filter((paragraph) => paragraph !== project.what)
+  const lead = project.what.toLowerCase()
+  const record = project.record.filter((paragraph) => !lead.includes(paragraph.toLowerCase()))
 
   const parts: Part[] = [
     {
@@ -114,12 +115,11 @@ export function Project({ project }: { project: ProjectContent }) {
   } else if (story) {
     parts.push({ id: 'site', title: 'The site', body: <Passage text={story.site} /> })
     parts.push({ id: 'built', title: 'What I built', body: <Passage text={story.built} /> })
-    if (story.highlights.length) parts.push({ id: 'highlights', title: 'Highlights', body: <Rows items={story.highlights} /> })
   } else {
-    parts.push({ id: 'overview', title: 'Overview', body: <><Passage text={project.what} />{record.length ? <Rows items={record} /> : null}</> })
+    if (record.length) parts.push({ id: 'overview', title: 'Overview', body: record.length > 1 ? <Rise className="a-copy">{record.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</Rise> : <Passage text={record[0]} /> })
     if (project.built.length) parts.push({ id: 'built', title: 'What I built', body: <Rows items={project.built} /> })
   }
-  if (project.tier !== 'entry' && project.record.length) parts.push({ id: 'record', title: 'On record', body: <Rows items={project.record} /> })
+  if (project.tier !== 'entry' && record.length) parts.push({ id: 'record', title: 'On record', body: <Rows items={record} /> })
   if (stills.length) {
     parts.push({
       id: 'media',
@@ -149,17 +149,18 @@ export function Project({ project }: { project: ProjectContent }) {
         far={art.far}
         near={art.near}
         focus={[focus[0], cropFocusY(crop)]}
-        crop={crop}
+        crop={{ at: crop.at, share: 1 }}
         centerpiece
         night={night}
         sun={art.sun}
         sunPhone={art.sunPhone}
-        sunAt={art.side === 'right' ? [30, 30] : [70, 30]}
+        sunAt={art.far === 'paint-audits-far' || art.far === 'paint-ridge-far' ? [77, 24] : [70, 30]}
         mark={<InkPlate plate={`num-${project.index}`} reveal="load" delay={0.6} duration={1.2} />}
         label={<>{project.client ?? clientFilters.find((filter) => filter.id === project.category)?.label ?? project.category} · {project.years}</>}
         title={project.name}
+        lines={{ mark: project.index <= 10 ? 1 : project.index <= 20 ? 2 : 3, lead: Math.ceil(project.what.length / 58) }}
         lead={<p>{project.what}</p>}
-        koi={art.side === 'right' ? { from: [72, 42], to: [85, 84], heading: 160 } : { from: [26, 42], to: [76, 82], heading: 22 }}
+        koi={{ from: [26, 42], to: [76, 82], heading: 22 }}
       />
       <div className="a-body">
         <ChapterIndex items={shown.map(({ id, title }) => ({ id, title }))} />

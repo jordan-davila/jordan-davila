@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Preloader } from '@/components/preloader/Preloader'
 import { PRELOAD_SCRIPT } from '@/components/preloader/script'
+import { BookDock } from '@/components/ui/BookDock'
 import { FeedCursor } from '@/components/ui/FeedCursor'
 import { KoiHost } from '@/components/ui/KoiHost'
 import { ScrollRoot } from '@/components/ui/ScrollRoot'
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <SiteHeader />
+        <BookDock />
         <main id="main" tabIndex={-1} data-koi-space="">
           {children}
         </main>

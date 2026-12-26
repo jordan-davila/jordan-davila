@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { InkPlate } from '@/components/Plate'
 import { Chapter, Facts, Rise } from '@/components/body-a/Chapter'
@@ -10,19 +9,17 @@ import { PAINTED } from '@/components/page/paintings'
 import { ArrowLink } from '@/components/ui/ArrowLink'
 import { BookButton } from '@/components/ui/BookButton'
 import { person } from '@/content/person'
+import { JsonLd } from '@/lib/seo/JsonLd'
+import { pageMeta } from '@/lib/seo/meta'
 
 /** Sites metadata. */
-export const metadata: Metadata = {
-  alternates: { canonical: '/sites' },
-  title: 'Websites for small businesses',
-  description: "I build websites that AI assistants can read, with accessibility, consent and your trade's legal details checked before launch. Elizabeth, NJ.",
-}
+export const metadata = pageMeta('sites')
 
 const LEGAL = [
   ['Accessibility', 'Tested against WCAG 2.1 AA with automated checks, a keyboard and a screen reader'],
   ['Privacy and consent', 'No tracking before a visitor agrees, and every tag listed with where its data goes'],
   ['Forms that lead to texts', 'A consent box on the form, and a page for the texting terms the phone carriers ask to see'],
-  ["Your trade's details", 'The license and registration details your trade puts in its ads, on every page'],
+  ['Your trade’s details', 'The license and registration details your trade puts in its ads, on every page'],
   ['Privacy policy and terms', 'The words come from your lawyer or a policy service you choose. I check that they match what the site does.'],
 ] as const
 const STEPS = [
@@ -37,16 +34,20 @@ const COSTS = [
   ['Fixes', 'a fixed fee, quoted from the check'],
   ['A new site', 'a fixed fee, half at the start and half at launch'],
   ['Kept up', 'an optional monthly fee. I check the site again, send a short report and fix the small things that come back.'],
-  ['Running costs', "hosting, domain and software in your business's name, billed by each provider at its prices"],
+  ['Running costs', 'hosting, domain and software in your business’s name, billed by each provider at its prices'],
 ] as const
 const QUESTIONS = [
-  ['Can you fix the site I have instead of building a new one?', "Often, yes. The free check shows what's worth fixing. If fixes are enough, I quote the fixes, not a new site."],
+  ['Can you fix the site I have instead of building a new one?', 'Often, yes. The free check shows what’s worth fixing. If fixes are enough, I quote the fixes, not a new site.'],
   ['Will a new site lose my place on Google?', 'I move every page you have to its new address with a permanent redirect, so old links and search results keep working.'],
   [
     'Who owns the site?',
-    "You do. The domain, the hosting and the accounts are in your business's name, and you get a written guide to how the site is built and updated. If you stop working with me, all of it stays with you.",
+    'You do. The domain, the hosting and the accounts are in your business’s name, and you get a written guide to how the site is built and updated. If you stop working with me, all of it stays with you.',
   ],
   ['How long does it take?', 'Your proposal gives a start date and a launch date before you commit.'],
+  [
+    'Who do you work with, and where?',
+    'Small businesses. I’m in Elizabeth, New Jersey, but the check comes by email and the calls are online, so you don’t have to be nearby. You talk to the person who does the work.',
+  ],
 ] as const
 const CHAPTERS = [
   { id: 'check', title: 'The check first' },
@@ -79,13 +80,14 @@ export default function SitesPage() {
         mark={<InkPlate plate="title-websites" reveal="load" delay={0.6} duration={1.2} />}
         title="Sites built for AI search, accessibility and the legal details."
         sentence
+        acts="row" lines={{ mark: 5, title: 2, lead: 4 }}
         lead={
           <p>
             Showing up on Google is expected now. I build your site so AI assistants like ChatGPT can read it, with accessibility, consent and the
             details your trade has to show checked before launch. It will look like your business, not like mine.
           </p>
         }
-        koi={{ from: [26, 40], to: [87, 80], heading: 22 }}
+        koi={{ from: [23, 38], to: [87, 80], heading: 18, tall: [[23, 54], [86, 97]] }}
       >
         <div className="a-actions">
           <BookButton />
@@ -104,16 +106,19 @@ export default function SitesPage() {
               free.
             </p>
           </Rise>
+          <Rise className="a-out">
+            <ArrowLink href="/sites/check">See the check of this site</ArrowLink>
+          </Rise>
           <Rise as="p" className="a-note">
             For medical practices: <Link className="a-more" href="/healthcare">privacy and accessibility fixes</Link>
           </Rise>
         </Chapter>
 
         <Chapter id="search" title="Search and AI" number={2}>
-          <Rise as="p" className="a-statement">I make your site easy for Google and AI assistants to read. Nobody can guarantee a mention in an AI answer, and I don&apos;t.</Rise>
+          <Rise as="p" className="a-statement">I make your site easy for Google and AI assistants to read. Nobody can guarantee a mention in an AI answer, and I don’t.</Rise>
           <Rise className="a-copy">
             <p>
-              Google&apos;s AI Overviews and AI Mode, ChatGPT, Perplexity and Copilot answer from pages they can read. I make sure yours can be
+              Google’s AI Overviews and AI Mode, ChatGPT, Perplexity and Copilot answer from pages they can read. I make sure yours can be
               crawled, keeps its words in the page itself, and says plainly what your business does, where and for whom.
             </p>
           </Rise>
@@ -122,14 +127,14 @@ export default function SitesPage() {
         <Chapter id="legal" title="The legal side" number={3}>
           <Rise as="p" className="a-statement">Accessibility, consent and the details your trade has to show are built in and checked before launch.</Rise>
           <Facts items={[...LEGAL]} />
-          <Rise as="p" className="a-note">Whether it meets a law is your lawyer&apos;s call. This isn&apos;t legal advice.</Rise>
+          <Rise as="p" className="a-note">Whether it meets a law is your lawyer’s call. This isn’t legal advice.</Rise>
         </Chapter>
 
         <Chapter id="work" title="Work" number={4}>
           <Rise className="a-copy">
             <p>
-              As lead engineer at Thorium Digital I&apos;ve built Diageo&apos;s brand sites, from the Guinness and Smirnoff rebuilds to Zacapa, which I
-              took through Diageo&apos;s Technical Assessment. Your site gets the same checks, sized for your business.
+              As lead engineer at Thorium Digital I’ve built Diageo’s brand sites, from the Guinness and Smirnoff rebuilds to Zacapa, which I
+              took through Diageo’s Technical Assessment. Your site gets the same checks, sized for your business.
             </p>
           </Rise>
           <Rise className="a-out">
@@ -174,6 +179,7 @@ export default function SitesPage() {
           </Rise>
         </Chapter>
       </div>
+      <JsonLd page="sites" />
     </article>
   )
 }

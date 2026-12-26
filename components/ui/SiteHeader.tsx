@@ -5,10 +5,11 @@ import { Inscription } from '@/components/jp/Inscription'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import { person } from '@/content/person'
 import { lockScroll } from '@/lib/scroll'
 import { BookButton } from './BookButton'
+import { MotionToggle } from './MotionToggle'
 import { Seal } from './Seal'
 
 const nav = [
@@ -45,13 +46,17 @@ export function SiteHeader() {
     lockScroll(true)
   }
   const close = () => menu.current?.close()
+  // The paper round the links is the backdrop: a press on it closes the menu.
+  const onMenu = (event: MouseEvent<HTMLDialogElement>) => {
+    if (!(event.target as Element).closest('a, button')) close()
+  }
 
   return (
     <header className="site-header" data-site-header="">
       <div className="site-header__half">
         <Link href="/" className="wordmark" aria-label={`${person.name}, home`} data-tone-watch="">
           <Seal className="seal" />
-          <span className="wordmark__name label">{person.name}</span>
+          <span className="wordmark__name label" data-over-ink="">{person.name}</span>
         </Link>
       </div>
       <div className="site-header__half">
@@ -66,18 +71,18 @@ export function SiteHeader() {
                   data-tone-watch=""
                 >
                   <span className="nav__dot" aria-hidden="true" />
-                  <span className="nav__en label">{item.label}</span>
+                  <span className="nav__en label" data-over-ink="">{item.label}</span>
                   <Inscription className="nav__ja" plate={item.plate} cell={13} reveal="none" />
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <button type="button" className="menu-toggle label" aria-haspopup="dialog" data-tone-watch="" onClick={open}>
+        <button type="button" className="menu-toggle label" aria-haspopup="dialog" data-tone-watch="" data-over-ink="" onClick={open}>
           Menu
         </button>
       </div>
-      <dialog ref={menu} className="menu" aria-label="Menu" data-no-feed="">
+      <dialog ref={menu} className="menu" aria-label="Menu" data-no-feed="" onClick={onMenu}>
         <div className="menu__top">
           <Link href="/" className="wordmark" aria-label={`${person.name}, home`} onClick={close}>
             <Seal className="seal" />
@@ -109,6 +114,7 @@ export function SiteHeader() {
           <a className="label link" href={`mailto:${person.email}`}>
             {person.email}
           </a>
+          <MotionToggle className="menu__motion" />
         </div>
       </dialog>
     </header>

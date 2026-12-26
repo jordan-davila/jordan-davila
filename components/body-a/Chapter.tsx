@@ -38,14 +38,15 @@ export function Rise({ as: Tag = 'div', className, children }: { as?: ElementTyp
   return <Tag className={className} data-a-rise="">{children}</Tag>
 }
 
-/** Facts as a table on hairlines: the label left, the value right. */
-export function Facts({ items, className = '' }: { items: (readonly [string, ReactNode])[]; className?: string }) {
+/** Facts as a table on hairlines: the label left, the value right, and for a row that has one its own cell after it. */
+export function Facts({ items, className = '' }: { items: (readonly [string, ReactNode, ReactNode?])[]; className?: string }) {
   return (
-    <dl className={`a-facts a-facts--table ${className}`} data-a-rise="">
-      {items.map(([label, value]) => (
-        <div key={label} className="a-fact">
+    <dl className={`a-facts a-facts--table${items.some((item) => item[2]) ? ' a-facts--act' : ''} ${className}`} data-a-rise="">
+      {items.map(([label, value, cell]) => (
+        <div key={label} className={cell ? 'a-fact a-fact--act' : 'a-fact'}>
           <dt>{label}</dt>
           <dd>{value}</dd>
+          {cell}
         </div>
       ))}
     </dl>

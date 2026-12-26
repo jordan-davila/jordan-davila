@@ -10,7 +10,7 @@ export function BookButton({ label = 'Book 15 minutes', large, circle, className
       {circle ? <InkPlate plate="mark-circle-3" layer="over" tone="vermilion" rotate={-2} className="book__circle" /> : null}
       <span className="book__dot" aria-hidden="true" />
       <span className="book__text">
-        <span className="book__label label">{label}</span>
+        <span className="book__label label" data-over-ink="">{label}</span>
       </span>
     </a>
   )

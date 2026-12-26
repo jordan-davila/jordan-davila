@@ -60,23 +60,34 @@
     --a-title-hero: calc((1.25rem + 56 * var(--a-hu)) * var(--scale) * var(--tw-size-title, 1) * var(--tw-size-display, 1));
     --a-title-long: var(--a-title);
     --a-title-hero-long: calc((1.25rem + 38 * var(--a-hu)) * var(--scale) * var(--tw-size-title, 1) * var(--tw-size-display, 1));
-    --a-fold: calc(9.1rem + 245 * var(--a-hu) + 36 * var(--uw));
-    --a-art-max: 45svh;
-    --a-drop: 3svh;
+    --a-art-max: 38svh;
+    --a-drop: 1svh;
     --a-track: calc(0.16em + var(--tw-display-tracking, 0em));
     --a-air: calc(21 * var(--a-canvas-space));
     --a-gap: var(--a-space-13);
     --a-head-gap: var(--a-space-15);
-    --a-header: calc(22 * var(--uh) * var(--tw-header-top, 1) + 3rem + 84 * var(--uw));
-    --a-art: clamp(var(--a-art-min), calc(100svh - var(--a-header) - var(--a-fold) - var(--a-fold-more, 0rem)), var(--a-art-max));
+    --a-header: calc(22 * var(--uh) * var(--tw-header-top, 1) + 3rem + 44 * var(--uw));
+    --a-lead-line: 1.45;
+    --a-mark-up: calc(20 * var(--a-hu));
+    --a-mark-down: calc(30 * var(--a-hu));
+    --a-lead-up: calc(24 * var(--a-hu));
+    --a-acts-up: calc(30 * var(--a-hu));
   }
-  .body-a.a-page--about { --a-fold: calc(6.6rem + 182 * var(--a-hu) + 36 * var(--uw)); --a-art-max: 50svh; }
-  .body-a.a-page--about { --a-header-rise: calc(40 * var(--uw) + 5.4svh); }
+  .body-a.a-page--about { --a-header-rise: calc(40 * var(--uw) + 5.4svh - 0.5rem); --a-art-max: 47svh; }
 }
-@media (width >= 64rem) and (36rem <= height < 50rem) {
-  .body-a { --a-header: calc(22 * var(--uh) * var(--tw-header-top, 1) + 3rem + 44 * var(--uw)); }
-  .body-a.a-page--about { --a-header-rise: calc(40 * var(--uw) + 5.4svh - 0.5rem); }
-  .body-a.a-page--healthcare:has(.a-hero__sentence) { --a-art-min: 9.9rem; }
+
+/* The painting takes the height the words leave of the first screen: the mark, the title and the lead are counted in lines (set by the page), the actions and a margin under them in rems. */
+@media (width >= 64rem) and (height >= 36rem) {
+  .body-a .a-hero {
+    --a-title-size: calc(var(--a-title-hero) * 1.04);
+    --a-words: calc(var(--a-mark-up) + var(--a-mark-w) * var(--a-mark-glyphs, 2) + var(--a-mark-down) + var(--a-label-h, 0rem) + var(--a-title-lines, 2) * var(--a-title-size) + var(--a-lead-up) + var(--a-lead-lines, 3) * var(--a-lead) * var(--a-lead-line) + var(--a-acts-h, 0rem));
+    --a-art: clamp(var(--a-art-min), calc(100svh - var(--a-header) - var(--a-drop) + var(--a-header-rise, 0rem) - var(--a-words) - 2.25rem), var(--a-art-max));
+  }
+  .body-a .a-hero[data-title='sentence'] { --a-title-size: calc((0.75rem + 44 * var(--a-hu)) * 1.06); }
+  .body-a .a-hero[data-title='long'] { --a-title-size: calc(var(--a-title-hero-long) * 1.04); }
+  .body-a .a-hero[data-label] { --a-label-h: calc(1.1rem + 12 * var(--a-hu)); }
+  .body-a .a-hero[data-acts='row'] { --a-acts-h: calc(var(--a-acts-up) + 1.5rem); }
+  .body-a .a-hero[data-acts='button'] { --a-acts-h: calc(var(--a-acts-up) + min(56 * var(--uh), 3.5rem) + 3rem); }
 }
 
 /* ---------- The hero: the painting alone, then the title on paper ---------- */
@@ -84,7 +95,7 @@
 .body-a .a-hero { position: relative; display: block; padding-top: calc(var(--a-header) + var(--a-drop) - var(--a-header-rise, 0rem)); }
 .body-a .a-hero__art { position: relative; height: var(--a-art); min-height: var(--a-art-min); --sun-size: calc(24 * var(--uw)); pointer-events: none; }
 .body-a .a-hero__art .painted__art { left: 0; top: 0; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
-.body-a .a-hero__art[data-a-crop] { overflow: clip; }
+.body-a .a-hero__art[data-a-crop] { overflow: visible; overflow-x: clip; }
 .body-a .a-hero__art[data-a-crop][data-a-sun] .painted__sun { left: 84%; top: 9%; }
 .body-a .a-hero__art[data-a-crop] .painted__layer--near .painted__plate { inset: 0 auto auto calc(50% - var(--a-crop-x) * var(--a-crop-w)); width: var(--a-crop-w); height: 100%; --a-crop-w: calc(100cqh * 1.5); }
 .body-a .a-hero__art:not([data-a-sun]) .painted__sun { top: clamp(22cqh, calc((100cqh - var(--ih)) * var(--fy) + var(--sun-pv) * var(--ih)), 60cqh); }
@@ -103,16 +114,12 @@
 
 .body-a .a-hero__text { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: calc(34 * var(--uw)) var(--gutter) 0; text-align: center; }
 .body-a .a-hero__plate { margin-bottom: calc(22 * var(--uw)); }
-.body-a .a-hero__plate .ink-plate { display: block; width: calc(24 * var(--uw)); }
-.body-a.a-page--project .a-hero__plate .ink-plate { width: calc(30 * var(--uw)); }
-.body-a.a-page--about .a-hero__plate .ink-plate { width: calc(16 * var(--uw)); }
+.body-a .a-hero__plate .ink-plate { display: block; width: var(--a-mark-w); }
 .body-a .a-hero__label { display: flex; align-items: center; gap: var(--a-space-3); margin-bottom: calc(20 * var(--uw)); font: var(--tw-label-weight, 640) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; }
 .body-a .a-hero__sentence { max-width: 16em; font-family: var(--font-display); font-size: calc((0.5rem + 23 * var(--uw)) * var(--scale) * var(--tw-size-display, 1) * var(--tw-size-standfirst, 1)); font-weight: var(--a-display-weight); line-height: calc(1.1 * var(--a-display-leading)); letter-spacing: calc(-0.01em + var(--tw-display-tracking, 0em)); text-wrap: balance; }
-.body-a .a-hero__lead { max-width: 27em; margin-top: calc(26 * var(--uw)); font-family: var(--font-display); font-size: var(--a-lead); font-weight: var(--a-display-weight); line-height: calc(1.5 * var(--a-display-leading)); text-wrap: pretty; }
+.body-a .a-hero__lead { max-width: 27em; margin-top: calc(26 * var(--uw)); font-family: var(--font-display); font-size: var(--a-lead); font-weight: var(--a-display-weight); line-height: calc(1.5 * var(--a-display-leading)); text-wrap: balance; }
 .body-a .a-hero__line { margin-top: var(--a-space-6); font: var(--tw-text-weight, 460) var(--a-copy) / calc(1.6 * var(--a-text-leading)) var(--font-text); }
 .body-a .a-hero__count { margin-top: var(--a-space-4); font: var(--tw-label-weight, 640) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; color: var(--fg-soft); }
-.body-a.project--night .a-hero__text { transition: opacity var(--a-t3) var(--a-ease); }
-.body-a.project--night:has(.night-page__flood:is([data-ink-state='blank'], [data-ink-state='wet'])) .a-hero__text { opacity: 0; }
 
 @media (width >= 64rem) and (height >= 36rem) {
   .body-a .a-hero__art { --sun-size: calc(42 * var(--uw)); }
@@ -122,15 +129,14 @@
   .body-a .a-hero__art .a-koi[data-desktop] { top: max(calc(var(--y) * 1%), var(--a-koi-floor, 7.5rem)); }
   .body-a:is(.a-page--healthcare, .a-page--missing) { --a-koi-floor: -100rem; }
   .body-a .a-hero__art[data-a-crop][data-a-sun] .painted__sun { left: var(--a-sun-x); top: var(--a-sun-y); }
-  .body-a .a-hero__art[data-a-crop] .painted__layer--near .painted__plate { --a-crop-w: calc(100cqh * 1.5 / var(--a-crop-share)); }
-  .body-a .a-hero__text { padding-top: calc(6 * var(--a-hu)); }
-  .body-a .a-hero__plate { margin-bottom: calc(10 * var(--a-hu)); }
-  .body-a .a-hero__plate .ink-plate { width: calc(24 * var(--a-hu)); }
-  .body-a.a-page--about .a-hero__plate .ink-plate { width: calc(17 * var(--a-hu)); }
-  .body-a.a-page--project .a-hero__plate .ink-plate { width: calc(28 * var(--a-hu)); }
+  .body-a .a-hero__text { padding-top: 0; }
   .body-a .a-hero__label { margin-bottom: calc(12 * var(--a-hu)); }
   .body-a .a-hero__sentence { font-size: calc((0.75rem + 44 * var(--a-hu)) * var(--scale) * var(--tw-size-display, 1) * var(--tw-size-standfirst, 1)); line-height: calc(1.06 * var(--a-display-leading)); }
-  .body-a .a-hero__lead { margin-top: calc(20 * var(--a-hu)); }
+}
+
+/* A large tablet held upright: the painting is wide for its height there, so the sun keeps to the paper at the right, as on smaller tablets. */
+@media (width >= 64rem) and (height >= 36rem) and (orientation: portrait) {
+  .body-a .a-hero__art[data-a-crop][data-a-sun] .painted__sun { left: 84%; top: 14%; }
 }
 
 /* ---------- Titles: spaced capitals on staggered centred lines ---------- */
@@ -254,7 +260,7 @@
 .body-a.a-page .a-chip[aria-pressed='true'] { background: transparent; color: var(--fg); }
 .body-a .a-chip[aria-pressed='true']::before { content: ''; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--color-vermilion); }
 @media (width < 37.5rem) {
-  .body-a .a-filters__row { grid-template-columns: minmax(0, 1fr); padding-block: var(--a-space-5) var(--a-space-1); }
+  .body-a .a-filters__row { grid-template-columns: minmax(0, 1fr); padding-block: var(--a-space-5) var(--a-space); }
   .body-a .a-filters ul { grid-column: 1 / -1; grid-row: 2; column-gap: var(--a-space-5); }
 }
 .body-a.a-page .a-work > .a-projects { max-width: 55rem; margin: var(--a-space-4) auto 0; border-bottom: 1px solid var(--rule); }
@@ -316,15 +322,18 @@
 @media (prefers-reduced-motion: reduce) {
   .body-a *, .body-a *::before, .body-a *::after { transition: none !important; animation: none !important; }
   .body-a .arrow-link__arrow, .body-a .book__dot, .body-a .book__dot::after { transform: none !important; }
-  .body-a.project--night .a-hero__text { opacity: 1 !important; }
   .body-a [data-a-rise], .body-a [data-a-head] * { opacity: 1 !important; translate: none !important; scale: none !important; }
   .body-a .a-project__name { translate: none !important; }
-  .body-a .a-index, .body-a .a-index__dot { transition: none; }
 }
+html[data-motion='still'] .body-a *, html[data-motion='still'] .body-a *::before, html[data-motion='still'] .body-a *::after { transition: none !important; animation: none !important; }
+html[data-motion='still'] .body-a .arrow-link__arrow, html[data-motion='still'] .body-a .book__dot, html[data-motion='still'] .body-a .book__dot::after { transform: none !important; }
+html[data-motion='still'] .body-a [data-a-rise], html[data-motion='still'] .body-a [data-a-head] * { opacity: 1 !important; translate: none !important; scale: none !important; }
+html[data-motion='still'] .body-a .a-project__name { translate: none !important; }
 
 /* ---------- Night pages: the star field stays with the painting, the title sits on plain night ---------- */
 
-.body-a.a-page .night-page__stars { height: calc(var(--a-header) + var(--a-drop) + var(--a-art)); min-height: var(--a-art-min); }
+/* The sky comes in below the header: it starts under the links and is at full strength under their captions. */
+.body-a.a-page .a-hero .night-page__stars { --a-sky: calc(var(--a-header) * 0.8); top: var(--a-sky); height: calc(var(--a-header) + var(--a-drop) + var(--a-art) - var(--a-sky)); }
 
 /* ---------- Text boxes stay as narrow as their text, so the koi's margin is free ---------- */
 
@@ -332,16 +341,13 @@
 
 /* ---------- Healthcare, Contact and the 404 ---------- */
 
-.body-a .a-hero__more { margin-top: var(--a-space-5); }
-.body-a .a-hero__more a, .body-a .a-note a { display: inline-block; padding-block: 0.55em; }
-.body-a.a-page--contact .a-hero__plate .ink-plate { width: calc(13 * var(--a-hu)); }
+.body-a .a-note a { display: inline-block; padding-block: 0.55em; }
 .body-a.a-page .a-close > .a-out { margin-top: var(--a-space-9); }
 .body-a.a-page .a-close > .a-hero__count { margin-top: var(--a-space-9); }
 .body-a .a-hero__home { margin-top: var(--a-space-9); }
 @media not ((width >= 64rem) and (height >= 36rem)) { .body-a:is(.a-page--contact, .a-page--missing) { --a-art: 42svh; } }
 main > article.body-a.a-page--missing { --page-band: var(--a-air); }
 .body-a .a-out .arrow-link[data-direction='down'] .arrow-link__arrow { width: 0.3em; height: 0.8em; align-self: center; }
-.body-a.a-page--missing .a-hero__art::after { content: ''; position: absolute; z-index: 3; inset: auto 0 0; height: var(--a-space-10); background: linear-gradient(to top, var(--ground), transparent); pointer-events: none; }
 
 .body-a .a-media > .bleed-media { height: auto; }
 .body-a .a-media__toggle { display: flex; align-items: center; gap: var(--a-space-2); min-height: 2.75rem; margin: var(--a-space-2) auto 0; padding: var(--a-space-3) var(--a-space-4); border: 0; background: transparent; color: var(--fg-soft); font: var(--tw-label-weight, 640) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; cursor: pointer; transition: color var(--a-t1) var(--a-ease); }
@@ -358,9 +364,6 @@ main > article.body-a.a-page--missing { --page-band: var(--a-air); }
   .body-a .a-koi[data-mid] { left: calc(var(--wx) * 1%); top: calc(var(--wy) * 1%); }
   .body-a .a-hero__text { padding-top: calc(12 * var(--uw)); }
   .body-a .a-hero__plate { margin-bottom: calc(10 * var(--uw)); }
-  .body-a .a-hero__plate .ink-plate, .body-a.a-page--project .a-hero__plate .ink-plate { width: calc(18 * var(--uw)); }
-  .body-a.a-page--about .a-hero__plate .ink-plate { width: calc(11 * var(--uw)); }
-  .body-a.a-page--contact .a-hero__plate .ink-plate { width: calc(9 * var(--uw)); }
   .body-a .a-hero__label { margin-bottom: calc(10 * var(--uw)); }
 }
 
@@ -368,23 +371,13 @@ main > article.body-a.a-page--missing { --page-band: var(--a-air); }
 
 main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-space-10); padding-top: var(--a-space-8); border-top: 1px solid var(--rule); }
 .body-a .a-more { display: inline-block; padding-block: 0.55em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; text-decoration-color: var(--rule-strong); transition: text-decoration-color var(--a-t1) var(--a-ease); }
+.body-a .a-rows__text .a-more { padding-block: 0; }
 .body-a .a-more:is(:hover, :focus-visible) { text-decoration-color: var(--color-vermilion); }
-.body-a.a-page--study .a-hero__plate .ink-plate { width: calc(16 * var(--uw)); }
-@media (width >= 64rem) and (height >= 36rem) { .body-a.a-page--study .a-hero__plate .ink-plate { width: calc(17 * var(--a-hu)); } }
-@media (width >= 37.5rem) and (orientation: landscape) and (not ((width >= 64rem) and (height >= 36rem))) { .body-a.a-page--study .a-hero__plate .ink-plate { width: calc(11 * var(--uw)); } }
 .body-a.a-page--study .painted__layer--far { opacity: 0.5; }
-@media (width < 37.5rem) {
-  .body-a.a-page--study { --a-art: 30svh; --a-art-min: 12rem; --a-drop: 3svh; }
-  .body-a.a-page--study .a-hero__text { padding-top: calc(16 * var(--uw)); }
-  .body-a.a-page--study .a-hero__plate { margin-bottom: calc(12 * var(--uw)); }
-  .body-a.a-page--study .a-hero__plate .ink-plate { width: calc(11 * var(--uw)); }
-  .body-a.a-page--study .a-hero__lead { margin-top: calc(18 * var(--uw)); }
-}
 
 /* ---------- Round 13: Jordan's project page notes ---------- */
 /* Air above and below the Japanese mark on every hero, raised in round 16; the painting keeps its height and the text starts lower. */
 .body-a.a-page .a-hero__plate { margin-top: calc(32 * var(--uw)); margin-bottom: calc(50 * var(--uw)); }
-@media (width < 37.5rem) { .body-a.a-page.a-page--study .a-hero__plate { margin-top: calc(28 * var(--uw)); margin-bottom: calc(36 * var(--uw)); } }
 @media (width >= 37.5rem) and (not ((width >= 64rem) and (height >= 36rem))) {
   .body-a.a-page .a-hero__plate { margin-top: calc(18 * var(--uw)); margin-bottom: calc(42 * var(--uw)); }
 }
@@ -392,9 +385,7 @@ main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-spa
   .body-a.a-page .a-hero__plate { margin-top: calc(24 * var(--uw)); margin-bottom: calc(32 * var(--uw)); }
 }
 @media (width >= 64rem) and (height >= 36rem) {
-  .body-a { --a-fold: calc(10.7rem + 245 * var(--a-hu) + 36 * var(--uw)); }
-  .body-a.a-page--about { --a-fold: calc(8.2rem + 182 * var(--a-hu) + 36 * var(--uw)); }
-  .body-a.a-page .a-hero__plate { margin-top: calc(34 * var(--a-hu)); margin-bottom: calc(44 * var(--a-hu)); }
+  .body-a.a-page .a-hero__plate { margin-top: var(--a-mark-up); margin-bottom: var(--a-mark-down); }
 }
 /* A chapter head without its numeral: the title hangs straight from the stem. */
 .body-a .a-head__stem + .a-title { margin-top: 1.75rem; }
@@ -435,17 +426,15 @@ main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-spa
 .body-a .a-faq__item::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size var(--a-t2) var(--a-ease), opacity var(--a-t2) var(--a-ease), content-visibility var(--a-t2) allow-discrete; }
 .body-a .a-faq__item[open]::details-content { block-size: auto; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .body-a .a-faq__item::details-content { transition: none; } }
+html[data-motion='still'] .body-a .a-faq__item::details-content { transition: none; }
 
 /* ---------- Round 15, part 2: the Sites page and the offer line on case pages ---------- */
-/* The Sites mark is five glyphs tall, so it is drawn narrower than the two-glyph marks. */
-.body-a.a-page--sites .a-hero__plate .ink-plate { width: calc(14 * var(--uw)); }
-@media (width >= 64rem) and (height >= 36rem) { .body-a.a-page--sites .a-hero__plate .ink-plate { width: calc(17 * var(--a-hu)); } }
-@media (width >= 37.5rem) and (orientation: landscape) and (not ((width >= 64rem) and (height >= 36rem))) { .body-a.a-page--sites .a-hero__plate .ink-plate { width: calc(10 * var(--uw)); } }
 /* The line to both offers before the next project. */
 .body-a .a-offer { position: relative; padding: calc(var(--a-air) * 0.6) var(--gutter) 0; }
 
 /* A centrepiece stands a fifth taller than the banner, rises out of its top edge and keeps its foot on the banner's bottom; the koi swims behind it. Phones already fill the banner with it. */
-@media (width >= 37.5rem) { .body-a .a-hero__art[data-a-crop] .painted__layer--near .a-hero__centerpiece { top: -20%; height: 120%; --a-crop-w: calc(120cqh * 1.5); } }
+@media (width >= 37.5rem) { .body-a .a-hero__art[data-a-crop] .painted__layer--near .a-hero__centerpiece { top: -20%; height: 120%; --a-crop-w: calc(120cqh * 1.5 / var(--a-crop-share)); } }
+@media (width < 37.5rem) { .body-a .a-hero__art[data-a-crop] .painted__layer--near .a-hero__centerpiece { left: calc(50% - var(--a-crop-phone-x, var(--a-crop-x)) * var(--a-crop-w)); top: calc(var(--a-crop-drop, 0) * 100cqh); --a-crop-w: calc(100cqh * 1.5 / var(--a-crop-phone-share, 1)); } }
 
 /* ---------- Round 16: no stacked content ---------- */
 /* What it shows: the tags as one centred line in the statement's serif, split by middle dots, wrapping like a sentence on phones. */
@@ -458,8 +447,10 @@ main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-spa
 /* ---------- Round 16, amendment: the banner, the About portrait and the record tables ---------- */
 /* The hero title has no dot under it any more, so the lead keeps its own distance from the title. */
 .body-a .a-hero__lead { margin-top: calc(36 * var(--uw)); }
-@media (width < 37.5rem) { .body-a.a-page--study .a-hero__lead { margin-top: calc(30 * var(--uw)); } }
-@media (width >= 64rem) and (height >= 36rem) { .body-a .a-hero__lead { margin-top: calc(30 * var(--a-hu)); } }
+@media (width >= 64rem) and (height >= 36rem) {
+  .body-a .a-hero__lead { margin-top: var(--a-lead-up); line-height: calc(var(--a-lead-line) * var(--a-display-leading)); }
+  .body-a.a-page .a-hero .a-actions { margin-top: var(--a-acts-up); }
+}
 /* The banner follows the mouse: the sun and the far wash shift up to 4px, the near subject and the koi's points up to 10px, against the pointer and half as far vertically; the far wash is drawn a little larger so its edges never show. */
 .body-a .a-hero__art[data-a-par] :is(.painted__layer--sun, .painted__layer--far) { translate: calc(var(--a-par-x, 0) * -4px) calc(var(--a-par-y, 0) * -2px); }
 .body-a .a-hero__art[data-a-par] :is(.painted__layer--near, .a-koi) { translate: calc(var(--a-par-x, 0) * -10px) calc(var(--a-par-y, 0) * -5px); }
@@ -480,7 +471,7 @@ main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-spa
 /* ---------- Round 17: centrepieces everywhere, About's portrait and sun, Contact's links ---------- */
 /* Narrow desktops: the banner is as tall as on wide ones under the same header, so a centrepiece rises a tenth instead of a fifth and stays clear of the header's links; Galaxy Ventures' smoke fills the top right of its sheet and stands on the banner there. */
 @media (64rem <= width < 80rem) and (height >= 36rem) {
-  .body-a .a-hero__art[data-a-crop] .painted__layer--near .a-hero__centerpiece { top: -10%; height: 110%; --a-crop-w: calc(110cqh * 1.5); }
+  .body-a .a-hero__art[data-a-crop] .painted__layer--near .a-hero__centerpiece { top: -10%; height: 110%; --a-crop-w: calc(110cqh * 1.5 / var(--a-crop-share)); }
   .body-a .a-hero__art[data-a-crop] .painted__layer--near .a-hero__centerpiece[data-ink-plate='project-galaxy-ventures'] { top: 0; height: 100%; --a-crop-w: calc(100cqh * 1.5); }
 }
 /* Jordan's portrait sits lower: his shoulders (72% down its sheet) end on the banner's bottom edge. */
@@ -491,5 +482,177 @@ main > article.body-a.a-page .a-intro > .a-copy--study { margin-top: var(--a-spa
 @media (width < 37.5rem) { .body-a.a-page--about .a-hero__art[data-a-sun] .painted__sun { left: calc(100% - var(--sun-size) * 1.5); top: 7%; } }
 /* Contact's direct links: one hairline table as wide as the others, the link's hit area taller than its line without moving it. */
 .body-a.a-page .a-close > .a-facts { width: 100%; margin-top: var(--a-space-9); }
-.body-a.a-page--contact .a-facts a { display: inline-block; padding-block: 0.35em; margin-block: -0.35em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; text-decoration-color: var(--rule-strong); overflow-wrap: anywhere; transition: text-decoration-color var(--a-t1) var(--a-ease); }
-.body-a.a-page--contact .a-facts a:is(:hover, :focus-visible) { text-decoration-color: var(--color-vermilion); }
+.body-a:is(.a-page--contact, .a-page--privacy) .a-facts a { display: inline-block; padding-block: 0.35em; margin-block: -0.35em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; text-decoration-color: var(--rule-strong); overflow-wrap: anywhere; transition: text-decoration-color var(--a-t1) var(--a-ease); }
+.body-a:is(.a-page--contact, .a-page--privacy) .a-facts a:is(:hover, :focus-visible) { text-decoration-color: var(--color-vermilion); }
+
+/* ---------- Round 21: first screens ---------- */
+/* The Japanese mark's width: the more glyphs it has, the narrower it is drawn, so every mark is about as tall. */
+.body-a { --a-mark-w: calc(24 * var(--uw)); }
+.body-a.a-page--project { --a-mark-w: calc(30 * var(--uw)); }
+.body-a:is(.a-page--about, .a-page--study) { --a-mark-w: calc(16 * var(--uw)); }
+.body-a.a-page--sites { --a-mark-w: calc(14 * var(--uw)); }
+.body-a.a-page--contact { --a-mark-w: calc(13 * var(--uw)); }
+@media (width >= 37.5rem) and (orientation: landscape) and (not ((width >= 64rem) and (height >= 36rem))) {
+  .body-a, .body-a.a-page--project { --a-mark-w: calc(18 * var(--uw)); }
+  .body-a:is(.a-page--about, .a-page--study) { --a-mark-w: calc(11 * var(--uw)); }
+  .body-a.a-page--sites { --a-mark-w: calc(10 * var(--uw)); }
+  .body-a.a-page--contact { --a-mark-w: calc(9 * var(--uw)); }
+}
+@media (width >= 64rem) and (height >= 36rem) {
+  .body-a { --a-mark-w: calc(24 * var(--a-hu)); }
+  .body-a.a-page--project { --a-mark-w: calc(26 * var(--a-hu)); }
+  .body-a:is(.a-page--about, .a-page--study) { --a-mark-w: calc(17 * var(--a-hu)); }
+  .body-a.a-page--sites { --a-mark-w: calc(15 * var(--a-hu)); }
+  .body-a.a-page--contact { --a-mark-w: calc(13 * var(--a-hu)); }
+}
+/* Upright tablets: the painting takes the height the words leave, so the title, the lead and the actions are in the first screen. */
+@media (width >= 37.5rem) and (orientation: portrait) and (not ((width >= 64rem) and (height >= 36rem))) {
+  .body-a, .body-a:is(.a-page--contact, .a-page--missing) { --a-drop: 2.5svh; --a-art-min: 26svh; --a-art: clamp(var(--a-art-min), calc(100svh - var(--a-header) - var(--a-drop) - var(--a-tall, 34.5rem) - 1.5rem), 42svh); }
+  .body-a.a-page--sites { --a-tall: 36rem; }
+  .body-a:is(.a-page--work, .a-page--about, .a-page--check) { --a-tall: 29.5rem; }
+  .body-a.a-page .a-hero__text { padding-top: calc(20 * var(--uw)); }
+  .body-a.a-page .a-hero__plate { margin-top: calc(14 * var(--uw)); margin-bottom: calc(32 * var(--uw)); }
+}
+/* Half a desktop screen, or a small tablet on its side: the same, with tighter gaps. */
+@media (37.5rem <= width < 64rem) and (height >= 36rem) and (orientation: landscape) {
+  .body-a, .body-a:is(.a-page--contact, .a-page--missing) { --a-art-min: 24svh; --a-art: clamp(var(--a-art-min), calc(100svh - var(--a-header) - var(--a-drop) - var(--a-tall, 27rem) - 1.5rem), 34svh); }
+  .body-a.a-page--sites { --a-tall: 30.5rem; }
+  .body-a.a-page .a-hero__plate { margin-top: calc(14 * var(--uw)); margin-bottom: calc(20 * var(--uw)); }
+  .body-a.a-page .a-hero__lead { margin-top: calc(16 * var(--uw)); }
+}
+/* A phone on its side: the Japanese mark gives its height to the title. */
+@media (width >= 37.5rem) and (height < 36rem) {
+  .body-a.a-page .a-hero__plate { display: none; }
+  .body-a.a-page .a-hero__text { padding-top: calc(18 * var(--uw)); }
+  .body-a.a-page .a-hero__lead { margin-top: calc(14 * var(--uw)); }
+}
+/* Phones: every page opens as AI agents does, the painting in the top third and the headline from the middle of the screen. */
+@media (width < 37.5rem) {
+  .body-a, .body-a:is(.a-page--contact, .a-page--missing) { --a-art: 30svh; --a-art-min: 12rem; --a-drop: 2.5svh; }
+  .body-a.a-page .a-hero__text { padding-top: calc(14 * var(--uw)); }
+  .body-a.a-page .a-hero__plate { margin-top: calc(26 * var(--uw)); margin-bottom: calc(32 * var(--uw)); }
+  .body-a.a-page .a-hero__lead { margin-top: calc(28 * var(--uw)); }
+  .body-a { --a-mark-w: calc(16 * var(--uw)); }
+  .body-a.a-page--project { --a-mark-w: calc(20 * var(--uw)); }
+  .body-a:is(.a-page--about, .a-page--study, .a-page--sites) { --a-mark-w: calc(11 * var(--uw)); }
+  .body-a.a-page--contact { --a-mark-w: calc(10 * var(--uw)); }
+  /* Sites has the longest title and lead, so its painting and its gaps give them a little more. */
+  .body-a.a-page--sites { --a-art: 28svh; --a-drop: 1svh; }
+  .body-a.a-page--sites .a-hero__text { padding-top: calc(6 * var(--uw)); }
+  .body-a.a-page--sites .a-hero__plate { margin-top: calc(16 * var(--uw)); margin-bottom: calc(22 * var(--uw)); }
+  .body-a.a-page--sites .a-hero__lead { margin-top: calc(20 * var(--uw)); line-height: calc(1.42 * var(--a-display-leading)); }
+  .body-a.a-page--sites .a-hero .a-actions { margin-top: var(--a-space-6); }
+}
+
+/* ---------- Round 21: the sample check ---------- */
+/* A finding: its area over the name, what was found, then the change as its answer, behind a brushed tick in the counter's column. */
+.body-a .a-finding__area { margin-bottom: 0.7em; font: var(--tw-label-weight, 640) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; color: var(--fg-soft); }
+.body-a .a-findings > li { padding-block: 1.9em 2em; }
+.body-a .a-finding__fixed { position: relative; margin-top: 0.9em; padding-left: 2.1em; font-weight: calc(var(--tw-text-weight, 460) + 140); text-wrap: pretty; }
+.body-a .a-finding__tick { position: absolute; left: -0.2em; top: -0.35em; display: block; width: 2.1em; }
+.body-a .a-finding__tick .ink-plate { display: block; width: 100%; }
+.body-a .a-finding__numbers { display: flex; align-items: flex-end; gap: var(--a-space-6); margin-top: 1.4em; font-family: var(--font-display); }
+.body-a .a-finding__numbers dt { font: var(--tw-label-weight, 640) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; color: var(--fg-soft); }
+.body-a .a-finding__numbers dd { margin-top: 0.12em; font-size: calc(var(--a-title) * 1.05); font-weight: var(--a-display-weight); line-height: 1.05; letter-spacing: calc(-0.015em + var(--tw-display-tracking, 0em)); white-space: nowrap; }
+.body-a .a-finding__numbers div:first-of-type dd { color: var(--fg-soft); }
+.body-a .a-finding__numbers svg { flex: none; width: 2.75rem; height: 0.625rem; margin-bottom: calc(var(--a-title) * 0.36); overflow: visible; fill: none; stroke: currentColor; stroke-width: 1; }
+@media (width >= 64rem) and (height >= 36rem) {
+  .body-a .a-findings > li::before { translate: 0 -0.05em; }
+  .body-a .a-finding__fixed { padding-left: 0; }
+  .body-a .a-finding__tick { left: -3.2em; }
+}
+/* The signature: the notes and the date on the left, the inspection stamp pressed beside them. */
+.body-a .a-signed { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--a-space-9); max-width: var(--a-measure); margin-inline: auto; font: var(--tw-text-weight, 460) var(--a-copy) / calc(1.65 * var(--a-text-leading)) var(--font-text); }
+.body-a .a-signed__notes p + p { margin-top: 1em; }
+.body-a .a-signed__notes p + .a-signed__date { margin-top: 1.7rem; }
+.body-a .a-signed__date { font: var(--tw-label-weight, 640) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; color: var(--fg-soft); }
+.body-a .a-signed__stamp { display: block; width: 4.25rem; rotate: 4deg; }
+.body-a .a-signed__stamp .ink-plate { display: block; width: 100%; }
+@media (width >= 64rem) and (height >= 36rem) { .body-a .a-signed__stamp { width: 6.25rem; } }
+/* The crane stands as tall as the other centrepieces, its feet in the mist. */
+.body-a.a-page--check .a-hero__art .a-hero__portrait { top: -12%; width: calc(112cqh * 2 / 3); height: 112cqh; }
+@media (width < 37.5rem) {
+  .body-a.a-page--check .a-hero__art .a-hero__portrait { left: 60%; top: -6%; width: calc(106cqh * 2 / 3); height: 106cqh; }
+  /* On a phone the counter stands on the area's line and the pair of numbers keeps its size. */
+  .body-a .a-findings > li::before { float: left; margin: 0.2em 1.1em 0 0; }
+  .body-a .a-finding__numbers { gap: var(--a-space-4); }
+  .body-a .a-finding__numbers dd { font-size: calc(var(--a-title) * 1.4); }
+  .body-a .a-finding__numbers svg { width: 2rem; margin-bottom: calc(var(--a-title) * 0.5); }
+}
+
+/* ---------- Round 21: privacy ---------- */
+/* No Japanese mark here, so the title keeps the mark's distance from the painting, and the facts follow the lead closely. */
+.body-a.a-page--privacy .a-chapter { padding-top: calc(var(--a-air) * 0.8); }
+@media (width >= 64rem) and (height >= 36rem) { .body-a.a-page--contact { --a-art-min: 13rem; } }
+@media (width >= 64rem) and (height >= 36rem) { .body-a.a-page--privacy .a-hero__text { padding-top: calc(var(--a-mark-up) + var(--a-mark-down)); } }
+@media (width < 37.5rem) { .body-a.a-page--privacy .a-hero__art[data-a-sun] .painted__sun { left: 88%; top: 33%; } }
+.body-a .a-facts--table .a-fact dd { text-wrap: pretty; }
+/* Leads wrap into even lines at every size. */
+.body-a .a-hero__lead p { text-wrap: balance; }
+/* Balancing stops at six lines: the two longest leads only keep a last word from hanging alone on a phone. */
+@media (width < 37.5rem) { .body-a:is(.a-page--sites, .a-page--about) .a-hero__lead p { text-wrap: pretty; } }
+
+/* ---------- Round 21: stamps that land ---------- */
+@keyframes a-press { from { scale: 1.45; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); } 46% { scale: 0.96; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); } to { scale: 1; } }
+.body-a[data-a-ready] [data-a-press] { --ink-progress: 0; }
+.body-a[data-a-ready] [data-a-press][data-in] { --ink-progress: 1; animation: a-press 0.34s; }
+/* The yes on AI agents: the button at the row's right end, its answer in the same place, and the stamp where the button was. */
+.body-a .a-approve { position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: 2.75rem; }
+.body-a .a-approve__yes { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; padding: 0; border: 0; background: transparent; color: var(--fg); font: var(--tw-label-weight, 640) var(--a-counter) / 1.35 var(--font-text); letter-spacing: calc(0.16em + var(--a-label-track)); text-transform: uppercase; cursor: pointer; }
+.body-a .a-approve__dot { position: relative; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--color-vermilion); transition: scale var(--a-t2) var(--a-ease); }
+.body-a .a-approve__dot::after { content: ''; position: absolute; inset: -0.4rem; border: 1px solid var(--color-vermilion); border-radius: 50%; opacity: 0; scale: 0.55; transition: scale var(--a-t2) var(--a-ease), opacity var(--a-t1) var(--a-ease); }
+.body-a .a-approve__yes:is(:hover, :focus-visible) .a-approve__dot { scale: 1.12; }
+.body-a .a-approve__yes:is(:hover, :focus-visible) .a-approve__dot::after { opacity: 1; scale: 1; }
+.body-a .a-approve__yes:active .a-approve__dot { scale: 0.86; transition-duration: 0.1s; }
+.body-a .a-approve__said span span { white-space: nowrap; }
+.body-a .a-approve__said { font: calc(var(--tw-text-weight, 460) + 100) calc(0.9375rem * var(--scale) * var(--tw-text-size, 1)) / 1.4 var(--font-text); text-wrap: balance; }
+.body-a .a-approve__undo { position: relative; margin-left: 0.5em; padding: 0; border: 0; background: transparent; color: var(--fg-soft); font: inherit; font-weight: var(--tw-text-weight, 460); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; text-decoration-color: var(--rule-strong); cursor: pointer; transition: color var(--a-t1) var(--a-ease), text-decoration-color var(--a-t1) var(--a-ease); }
+.inner-page.body-a .a-approve__undo:focus-visible { outline-width: 1.5px; outline-offset: 2px; }
+.body-a .a-approve__undo::before { content: ''; position: absolute; inset: -0.7rem -0.75rem; }
+.body-a .a-approve__undo:is(:hover, :focus-visible) { color: var(--fg); text-decoration-color: var(--color-vermilion); }
+.body-a .a-approve__stamp { position: absolute; display: block; width: 5rem; rotate: -5deg; pointer-events: none; }
+.body-a .a-approve__stamp .ink-plate { display: block; width: 100%; }
+@media (width >= 37.5rem) {
+  .body-a .a-facts--table .a-fact--act { grid-template-columns: minmax(5.5em, 8.5em) minmax(0, 1fr) 13.4rem; }
+  .body-a .a-facts--table .a-fact .a-approve { display: flex; align-self: center; }
+  .body-a .a-approve[data-done] { padding-right: 5rem; }
+  .body-a .a-approve__stamp { right: -0.5rem; top: calc(50% - 2.5rem); }
+}
+@media (width < 37.5rem) {
+  .body-a .a-facts--act .a-fact { column-gap: var(--a-space-4); }
+  .body-a .a-facts--table .a-fact .a-approve { display: flex; grid-column: 2; justify-content: flex-start; margin-top: 0.5em; }
+  .body-a .a-approve__stamp { right: calc(100% + var(--a-space-4)); bottom: -0.75rem; width: 4.25rem; }
+}
+
+@media (23.5rem <= width < 37.5rem) { .body-a .a-facts--act .a-fact { grid-template-columns: 9.9em minmax(0, 1fr); } }
+
+/* ---------- Round 21: the scroll beside the work list ---------- */
+.body-a .a-hang { display: none; }
+@media (width >= 75rem) and (height >= 36rem) and (hover: hover) and (pointer: fine) {
+  .body-a .a-hang[data-shown] {
+    --a-hang-w: min(calc(180 * var(--uw)), calc((100vw - 55rem) / 2 - 3.75rem));
+    position: absolute; left: calc(((100% - 55rem) / 2 - var(--a-hang-w)) / 2); top: 0; display: block; width: var(--a-hang-w); height: calc(var(--a-hang-w) * 2.15); translate: 0 var(--a-hang-y, 0); pointer-events: none;
+    transition: translate 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  .body-a .a-hang[data-shown='fading'] { opacity: 0; }
+}
+.body-a .a-hang__night { position: absolute; left: -2rem; right: -2rem; display: none; }
+.body-a .a-hang__sheet { position: absolute; inset: 0; width: 100%; height: 100%; }
+.body-a .a-hang[data-night] .frame__roll { --ground: var(--color-night); }
+/* Without the stage the plain picture hangs there, on its own paper. */
+html[data-ink='off'] .body-a .a-hang .frame__clip { background: var(--ground); }
+html[data-ink='off'] .body-a .a-hang[data-night] .frame__clip { background: var(--color-night); }
+html[data-ink='off'] .body-a .a-hang[data-night] .ink-plate__img { filter: invert(1); }
+html[data-ink='off'] .body-a .a-hang__sheet { display: none; }
+
+/* ---------- Round 21: every link and button answers a finger ---------- */
+/* The hit area is at least 44 px each way without moving a line. */
+.body-a :is(a.a-mail, .a-facts a, .a-more, .a-links a, .a-chip) { position: relative; }
+.body-a :is(a.a-mail, .a-facts a, .a-more, .a-links a)::before, .body-a .a-chip::after { content: ''; position: absolute; inset: min(0px, calc(50% - 1.375rem)); }
+
+/* ---------- Round 21: even gaps ---------- */
+/* A chapter whose heading is only spoken starts where the others start. */
+.body-a.a-page .a-chapter > .visually-hidden:first-child + * { margin-top: 0; }
+/* The way to the next project: the offer line stands halfway, and the painting follows its kicker closely. */
+.body-a .a-offer + .a-next { padding-top: calc(var(--a-air) * 0.6); }
+.body-a .a-next .a-next__name { margin-top: var(--a-space-8); }

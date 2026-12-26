@@ -1,5 +1,26 @@
 /* Base: the canvas, the reset, element defaults and the plain column the undesigned pages stand on. */
 
+/* Teodor's stand-ins while it loads (`app/fonts.ts`). Teodor runs 0.949 times as wide as Georgia at the weight the site
+   sets it in, measured over the site's own headlines, and 0.88 times as wide as Android's Noto Serif, from the fonts'
+   average widths. The line keeps Teodor's own height. */
+@font-face {
+  font-family: 'Display Stand-in';
+  src: local('Georgia');
+  size-adjust: 94.9%;
+  ascent-override: 93.9%;
+  descent-override: 22.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Display Stand-in Android';
+  src: local('Noto Serif'), local('NotoSerif');
+  size-adjust: 88%;
+  ascent-override: 101.2%;
+  descent-override: 24.1%;
+  line-gap-override: 0%;
+}
+
 /* Canvas. One switch for the frame and for the sideways sheet: 1440 x 900 when the window is at least 64rem wide
    and 36rem tall, 390 x 844 otherwise (capped at 640px). `lib/sideways.ts` holds the same query for scripts. */
 /* Registered, so the unit is computed once on the root: `cqi` follows the writing mode, and vertical text would
@@ -42,6 +63,13 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(14 14 15 / 0.42) color-mix(in srgb, var(--color-paper), var(--color-night) 8%);
+}
+
+/* While the home's flood reaches the right edge of the window, the scrollbar is paper on ink. */
+html[data-edge='night'] {
+  scrollbar-color: rgb(244 244 242 / 0.42) var(--color-night);
 }
 
 html.lenis,
@@ -60,6 +88,8 @@ html.lenis body {
 body {
   margin: 0;
   min-height: 100svh;
+  /* scrollbar-color is inherited: set here again, the switch on <html> for the night does not restyle every element of the page. */
+  scrollbar-color: rgb(14 14 15 / 0.42) color-mix(in srgb, var(--color-paper), var(--color-night) 8%);
   color: var(--fg);
   font-family: var(--font-text);
   font-size: var(--t-body);
@@ -167,7 +197,8 @@ main {
   display: block;
 }
 
-main:focus {
+main:focus,
+[data-panel]:focus {
   outline: none;
 }
 

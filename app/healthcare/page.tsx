@@ -1,5 +1,5 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { InkPlate } from '@/components/Plate'
 import { Chapter, Facts, Rise } from '@/components/body-a/Chapter'
 import { ChapterIndex } from '@/components/body-a/ChapterIndex'
@@ -9,24 +9,21 @@ import { PAGE_CROPS, cropFocusY } from '@/components/body-a/crops'
 import { BookButton } from '@/components/ui/BookButton'
 import { Dot } from '@/components/ui/Dot'
 import { person } from '@/content/person'
+import { JsonLd } from '@/lib/seo/JsonLd'
+import { pageMeta } from '@/lib/seo/meta'
 
 /** Healthcare service metadata. */
-export const metadata: Metadata = {
-  alternates: { canonical: '/healthcare' },
-  title: { absolute: 'Website privacy and accessibility fixes for medical groups' },
-  description:
-    "I fix privacy and accessibility problems on medical groups' websites, such as booking pages whose addresses reach ad platforms. The first check is free.",
-}
+export const metadata = pageMeta('healthcare')
 
-const CHECKS = [
+const CHECKS: [string, string][] = [
   ['Page addresses sent to ad platforms', 'Booking pages and condition pages whose address is sent to Google Ads, Meta or Microsoft Ads.'],
   ['Session recorders on sensitive pages', 'Hotjar, Microsoft Clarity and FullStory.'],
   ['Tracking before consent', 'Tracking that starts before the cookie banner choice.'],
   ['Booking forms people can use', 'Forms that screen readers can’t use. WCAG 2.1 AA is the standard HHS adopted.'],
 ]
-const STEPS = [
+const STEPS: [string, ReactNode][] = [
   ['A free evidence check', 'The finding in the email, with screenshots and captured requests.'],
-  ['An audit', 'A whole-site check and a fix list.'],
+  ['An audit', <>A whole-site check and a fix list, run with my <Link href="/work/site-audits" prefetch={false} className="a-more">Audit System</Link>.</>],
   ['The fix', 'Tracking, accessibility or a rebuild, based on the audit.'],
   ['A rescan and written record', 'A dated record of what was checked, found and fixed, for your files.'],
   ['Monitoring, if you want it', 'A monthly rescan, report and small fixes when a problem comes back.'],
@@ -46,7 +43,7 @@ const CHAPTERS = [
 ]
 
 /** Numbered rows, each a name and a line of copy. */
-function Rows({ items }: { items: string[][] }) {
+function Rows({ items }: { items: (readonly [string, ReactNode])[] }) {
   return (
     <Rise as="ol" className="a-rows a-rows--named">
       {items.map(([name, text]) => (
@@ -79,19 +76,20 @@ export default function HealthcarePage() {
         label={<><Dot />Healthcare</>}
         title="Website privacy and accessibility fixes for medical groups"
         sentence
+        acts="row" lines={{ mark: 2, title: 2, lead: 2 }}
         lead={
           <p>
             I’m Jordan Davila. I build and audit websites. I fix privacy and accessibility problems on
             medical groups’ websites.
           </p>
         }
-        koi={{ from: [38, -19], to: [78, 80], heading: 4, size: 17, wide: [[14, 26], [90, 96]] }}
+        koi={{ from: [21, 14], to: [78, 80], heading: 8, size: 17, wide: [[14, 26], [90, 96]] }}
       >
         <div className="a-actions">
           <BookButton />
           <a href={`mailto:${person.email}`} className="a-mail">{person.email}</a>
+          <a href="#chapter-healthcare-pricing" className="a-mail">Pricing</a>
         </div>
-        <p className="a-hero__more"><a href="#chapter-healthcare-pricing" className="a-mail">Pricing</a></p>
       </Hero>
       <div className="a-body">
         <ChapterIndex items={CHAPTERS} />
@@ -119,12 +117,11 @@ export default function HealthcarePage() {
           <Rise as="p" className="a-statement">Start with a free check of the finding in your email.</Rise>
           <Rise className="a-actions a-actions--close">
             <BookButton large />
-            <a href={`mailto:${person.email}`} className="a-mail">{person.email}</a>
           </Rise>
           <p className="a-note">I find and fix the technical side: what your website sends, to whom and when, and whether people can use it. Whether it meets a law is your lawyer’s call. This isn’t legal advice.</p>
-          <p className="a-note"><Link href="/work/site-audits" prefetch={false} className="a-mail">Audit System</Link></p>
         </Chapter>
       </div>
+      <JsonLd page="healthcare" />
     </article>
   )
 }

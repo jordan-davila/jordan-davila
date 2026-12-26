@@ -24,7 +24,7 @@ export default function NotFound() {
         mark={<InkPlate plate="title-lost" reveal="load" delay={0.6} duration={1.2} />}
         label="Page not found"
         title="404"
-        koi={{ from: [38, -22], to: [70, -20], heading: 4, wide: [[14, 26], [90, 96]] }}
+        koi={{ from: [17, 12], to: [80, 60], heading: 8, wide: [[14, 26], [90, 96]] }}
       >
         <div className="a-out a-hero__home"><ArrowLink href="/">Jordan Davila</ArrowLink></div>
       </Hero>

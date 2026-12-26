@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import type { Category, Filter, Project, Tag } from '@/content/types'
+import { HangingIndex } from '@/components/work/HangingIndex'
 import { pad } from '@/lib/format'
 import { KoiPoint } from './KoiPoint'
 
@@ -10,7 +11,7 @@ type Row = Pick<Project, 'slug' | 'index' | 'name' | 'years' | 'label' | 'catego
 type ClientId = 'all' | 'systems' | Exclude<Category, 'thorium'>
 type Props = { rows: Row[]; clientFilters: Filter<ClientId>[]; tagFilters: Filter<Tag>[]; tagLabels: Record<Tag, string> }
 
-/** The filterable work catalogue: the filters as a hairline table (label and choices, with the count spoken to screen readers only), then one column of plain rows with number, name and line on the left, client and years on the right. */
+/** The filterable work catalogue: the filters as a hairline table (label and choices, with the count spoken to screen readers only), then one column of plain rows with number, name and line on the left, client and years on the right. On wide windows the row under the pointer hangs its painting in the left margin. */
 export function WorkList({ rows, clientFilters, tagFilters, tagLabels }: Props) {
   const [client, setClient] = useState<ClientId>('all')
   const [tag, setTag] = useState<Tag | null>(null)
@@ -42,7 +43,7 @@ export function WorkList({ rows, clientFilters, tagFilters, tagLabels }: Props) 
       {shown.length ? (
         <ol className="a-projects">
           {shown.map((row) => (
-            <li key={row.slug} className="a-project">
+            <li key={row.slug} className="a-project" data-slug={row.slug}>
               <Link className="a-project__link" href={`/work/${row.slug}`} aria-labelledby={`a-project-${row.slug}`}>
                 <span className="a-project__number" aria-hidden="true">{pad(row.index)}</span>
                 <div className="a-project__main">
@@ -57,6 +58,7 @@ export function WorkList({ rows, clientFilters, tagFilters, tagLabels }: Props) 
       ) : (
         <p className="a-work__empty">No projects match both filters.</p>
       )}
+      <HangingIndex slugs={shown.map((row) => row.slug)} />
       {[8, 30, 52, 74, 94].map((y) => <KoiPoint key={y} x={91} y={y} at={0.5} size={13} />)}
     </section>
   )

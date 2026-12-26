@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import { InkPlate } from '@/components/Plate'
 import { Facts } from '@/components/body-a/Chapter'
 import { Entrances } from '@/components/body-a/Entrances'
@@ -8,9 +7,11 @@ import { PAGE_CROPS, cropFocusY } from '@/components/body-a/crops'
 import { PAINTED } from '@/components/page/paintings'
 import { BookButton } from '@/components/ui/BookButton'
 import { links, person } from '@/content/person'
+import { JsonLd } from '@/lib/seo/JsonLd'
+import { pageMeta } from '@/lib/seo/meta'
 
 /** Contact page metadata. */
-export const metadata: Metadata = { title: 'Contact', description: 'Book 15 minutes', alternates: { canonical: '/contact' } }
+export const metadata = pageMeta('contact')
 
 /** The direct links as table rows: the label, then the address or the handle at the end of the profile's URL. */
 const DETAILS = [
@@ -30,7 +31,7 @@ export default function ContactPage() {
         far={art.far}
         near={art.near}
         focus={[crop.at[0], cropFocusY(crop)]}
-        farFocus={[0.5, 0.3]}
+        farFocus={[0.5, 0.45]}
         crop={crop}
         centerpiece
         sun={art.sun}
@@ -38,10 +39,12 @@ export default function ContactPage() {
         sunAt={[75, 20]}
         mark={<InkPlate plate="title-contact" reveal="load" delay={0.6} duration={1.2} />}
         title="Contact"
+        acts="button" lines={{ mark: 6, lead: 2 }}
         lead={<p>Book 15 minutes about a site or an AI agent for your business. For anything else, email me.</p>}
-        koi={{ from: [26, 34], to: [76, 78], heading: 16 }}
+        koi={{ from: [23, 32], to: [76, 78], heading: 16, tall: [[32, 10], [86, 97]] }}
       >
         <div className="a-actions"><BookButton large /></div>
+        <p className="a-hero__line">It costs nothing.</p>
       </Hero>
       <div className="a-body">
         <section className="a-close" aria-label="Contact details">
@@ -51,6 +54,7 @@ export default function ContactPage() {
           <KoiPoint x={90} y={40} at={0.5} size={13} />
         </section>
       </div>
+      <JsonLd page="contact" />
     </article>
   )
 }

@@ -20,12 +20,13 @@ main > article.inner-page:not(.home) > * + section { margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) { .inner-page *, .inner-page *::before, .inner-page *::after { transition-duration: 0s; animation: none; } }
+html[data-motion='still'] .inner-page *, html[data-motion='still'] .inner-page *::before, html[data-motion='still'] .inner-page *::after { transition-duration: 0s; animation: none; }
 
 /* The media source remains in the DOM for the stage and its accessible fallback. */
 .bleed-media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; }
 .bleed-media__source { display: block; width: 100%; height: 100%; object-fit: cover; }
 .bleed-media__plate { position: absolute; inset: 0; width: 100%; height: 100%; }
-html[data-ink='on'] .bleed-media:has([data-ink-plate]) > .bleed-media__source { opacity: 0; }
+html[data-ink='on'] .bleed-media > .bleed-media__source { opacity: 0; }
 
 /* The painting layers of an opening: the sun, the far wash and the near subject, placed in sheet coordinates (0..1 of 1536 by 1024). */
 .painted__art {
@@ -50,9 +51,10 @@ html[data-ink='on'] .bleed-media:has([data-ink-plate]) > .bleed-media__source { 
   border-radius: 50%;
   background: var(--color-vermilion);
   translate: -50% -50%;
-  transition: opacity 0.6s ease;
+  animation: painted-sun 0.7s 0.25s ease backwards;
 }
-.painted__art:has(.painted__layer--far [data-ink-state='blank']) .painted__sun { opacity: 0; }
+/* The sun comes up on its own clock, so nothing on the page waits for the ink's state. */
+@keyframes painted-sun { from { opacity: 0; } }
 
 @media (width >= 64rem) and (height >= 36rem) {
   .painted__art { height: auto; aspect-ratio: 3 / 2; min-height: calc(100svh - var(--art-top) + 6svh); }
@@ -62,25 +64,18 @@ html[data-ink='on'] .bleed-media:has([data-ink-plate]) > .bleed-media__source { 
   }
 }
 
-/* Galaxy projects are night pages: a flood poured down the first screen on load, the ground under everything after it, white type. */
-.night-page { position: absolute; inset: 0; pointer-events: none; }
-.inner-page .night-page__flood { position: absolute; left: 0; top: -40svh; width: 100%; height: 200svh; }
-.night-page__body { position: absolute; left: 0; top: 100svh; width: 100%; }
-.inner-page .night-page__ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Galaxy projects are night pages: the ground is dark from the first paint, so their words never wait for the ink, and a box over the whole window tells the stage and the header that all of it is night. */
+html:has(.project--night), body:has(.project--night) { background: var(--color-night); }
+.night-page { position: fixed; inset: -50vmax; pointer-events: none; visibility: hidden; }
 .inner-page .night-page__stars { position: absolute; left: 0; top: 0; width: 100%; height: 100svh; }
-.night-page__tone { position: absolute; inset: 0; }
-.project--night:has(.night-page__flood:is([data-ink-state='blank'], [data-ink-state='wet'])) .night-page__tone { display: none; }
 .project--night .painted__art { z-index: 2; }
-html[data-ink='off'] body:has(.project--night),
-html[data-ink='off'] .project--night { background: var(--color-night); }
-@media (scripting: none) { body:has(.project--night) { background: var(--color-night); } }
-body:has(.project--night) .site-footer {
+body:has(.project--night) :is(.site-footer, .site-header__half) {
   --fg: var(--color-night-paper);
   --ground: var(--color-night);
   --fg-soft: var(--color-night-stone);
   --rule: var(--color-night-hair);
   color: var(--fg);
 }
-html[data-ink='off'] body:has(.project--night) .site-footer .ink-plate__img { filter: invert(1); }
+html[data-ink='off'] body:has(.project--night) :is(.site-footer, .site-header__half) .ink-plate__img { filter: invert(1); }
+@media (scripting: none) { body:has(.project--night) .site-header__half .ink-plate__img { filter: invert(1); } }
 html[data-ink='off'] .project--night .painted__layer--far .ink-plate__img { opacity: 0.4; }
-

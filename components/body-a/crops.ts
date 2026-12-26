@@ -1,5 +1,5 @@
-/** A hero crop in sheet coordinates: the subject's centre, and the share of the sheet's height the desktop strip shows (1 is the whole sheet). */
-export type Crop = { at: [number, number]; share: number }
+/** A hero crop in sheet coordinates: the subject's centre, and the share of the sheet's height the desktop strip shows (1 is the whole sheet). `phone` moves the centre, the share and the drop from the top of the box (a share of its height) on phones. */
+export type Crop = { at: [number, number]; share: number; phone?: { x?: number; share?: number; drop?: number } }
 
 /** Body A's own crop per project painting, set by eye at 1440 and 390: the whole subject, centred over the title. */
 export const A_CROPS: Record<string, Crop> = {
@@ -31,11 +31,12 @@ export const A_CROPS: Record<string, Crop> = {
 
 /** The crops of the page paintings that are not projects, set the same way. */
 export const PAGE_CROPS = {
-  work: { at: [0.69, 0.46], share: 0.78 },
-  audits: { at: [0.75, 0.45], share: 0.8 },
-  healthcare: { at: [0.4, 0.38], share: 0.56 },
-  agents: { at: [0.5, 0.5], share: 1 },
-  contact: { at: [0.5, 0.6], share: 1 },
+  work: { at: [0.69, 0.5], share: 1, phone: { x: 0.62, drop: 0.05 } },
+  audits: { at: [0.75, 0.5], share: 0.82, phone: { x: 0.54, share: 0.9 } },
+  healthcare: { at: [0.47, 0.38], share: 0.8, phone: { share: 0.72, drop: 0.2 } },
+  privacy: { at: [0.76, 0.3], share: 0.78, phone: { x: 0.74, share: 0.76 } },
+  agents: { at: [0.5, 0.5], share: 1, phone: { drop: 0.05 } },
+  contact: { at: [0.5, 0.47], share: 0.77, phone: { share: 1, drop: 0.12 } },
 } satisfies Record<string, Crop>
 
 /** The vertical focus that centres a crop's window on its subject. */

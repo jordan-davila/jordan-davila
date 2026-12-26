@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { InkPlate } from '@/components/Plate'
 import { Chapter, Facts, Rise } from '@/components/body-a/Chapter'
@@ -8,14 +7,11 @@ import { Hero } from '@/components/body-a/Hero'
 import { KoiPoint } from '@/components/body-a/KoiPoint'
 import { person } from '@/content/person'
 import { certifications, experience, highlights, skills, systems } from '@/content/record'
+import { JsonLd } from '@/lib/seo/JsonLd'
+import { pageMeta } from '@/lib/seo/meta'
 
 /** About metadata. */
-export const metadata: Metadata = {
-  alternates: { canonical: '/about' },
-  title: 'About',
-  description:
-    'Jordan Davila, agentic engineer in Elizabeth, New Jersey: experience, highlights, skills and certifications.',
-}
+export const metadata = pageMeta('about')
 
 const CHAPTERS = [
   { id: 'systems', title: 'The systems I run' },
@@ -42,6 +38,7 @@ export default function AboutPage() {
         far="paint-about-far"
         near="paint-about-hero"
         focus={[0.5, 0.5]}
+        farFocus={[0.5, 0.41]}
         sun={[0.6, 0.11]}
         sunPhone={[0.66, 0.2]}
         sunAt={[58.5, 13]}
@@ -49,16 +46,16 @@ export default function AboutPage() {
         koiBehind
         mark={<InkPlate plate="title-about" reveal="load" delay={0.6} duration={1.2} />}
         title="About"
+        lines={{ mark: 4, lead: 4 }}
         lead={<p>{person.bio[0]}</p>}
-        koi={{ from: [19, 30], to: [80, 78], heading: 18 }}
+        koi={{ from: [19, 30], to: [80, 78], heading: 18, phone: [[-7, -9], [80, 97]] }}
       />
       <div className="a-body">
         <ChapterIndex items={CHAPTERS} />
         <section className="a-intro" aria-label="Biography">
           <Rise className="a-copy">{person.bio.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</Rise>
           <Rise className="a-copy a-copy--study">
-            <p>For businesses I build sites and AI agents.</p>
-            <p><Link className="a-more" href="/sites">Sites</Link><span aria-hidden="true"> · </span><Link className="a-more" href="/ai-agents">AI agents</Link></p>
+            <p>What I build for your business: <Link className="a-more" href="/sites">Sites</Link><span aria-hidden="true"> · </span><Link className="a-more" href="/ai-agents">AI agents</Link></p>
           </Rise>
           <KoiPoint x={90} y={50} at={0.5} size={13} />
         </section>
@@ -90,6 +87,7 @@ export default function AboutPage() {
           <KoiPoint x={90} y={40} at={0.5} size={13} />
         </div>
       </div>
+      <JsonLd page="about" />
     </article>
   )
 }

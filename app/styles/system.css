@@ -134,7 +134,7 @@
 
 /* The one word of emphasis in a display line. */
 .t-em {
-  font-family: var(--font-display-italic, var(--ff-display-italic)), serif;
+  font-family: var(--font-display-italic, var(--ff-display-italic)), var(--font-display);
   font-style: italic;
   font-weight: var(--tw-display-weight, 540);
 }
@@ -187,7 +187,7 @@
   transition: text-decoration-color calc(0.3s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--tw-ease-soft, ease);
 }
 
-.link:hover {
+.link:is(:hover, :focus-visible) {
   text-decoration-color: var(--color-vermilion);
 }
 
@@ -233,22 +233,36 @@
   height: 0.75rem;
 }
 
+/* The pointer, the keyboard and a press draw the same line; a press pushes the arrow a little further. */
 @media (hover: hover) {
-  .arrow-link:hover .arrow-link__label {
-    background-size: 100% var(--tw-link-thick, 2px);
+  .arrow-link:hover {
+    --arrow-on: 1;
   }
+}
 
-  .arrow-link:hover .arrow-link__arrow {
-    transform: translateX(var(--tw-arrow-travel, 0.5rem));
-  }
+.arrow-link:is(:focus-visible, :active) {
+  --arrow-on: 1;
+}
 
-  .arrow-link[data-direction='down']:hover .arrow-link__arrow {
-    transform: translateY(var(--tw-arrow-travel, 0.5rem));
-  }
+.arrow-link:active {
+  --arrow-push: 1.5;
+}
 
-  .arrow-link[data-direction='out']:hover .arrow-link__arrow {
-    transform: translate(calc(var(--tw-arrow-travel, 0.5rem) * 0.4), calc(var(--tw-arrow-travel, 0.5rem) * -0.4));
-  }
+.arrow-link .arrow-link__label {
+  background-size: calc(100% * var(--arrow-on, 0)) var(--tw-link-thick, 2px);
+}
+
+.arrow-link .arrow-link__arrow {
+  --arrow-go: calc(var(--tw-arrow-travel, 0.5rem) * var(--arrow-on, 0) * var(--arrow-push, 1));
+  transform: translateX(var(--arrow-go));
+}
+
+.arrow-link[data-direction='down'] .arrow-link__arrow {
+  transform: translateY(var(--arrow-go));
+}
+
+.arrow-link[data-direction='out'] .arrow-link__arrow {
+  transform: translate(calc(var(--arrow-go) * 0.4), calc(var(--arrow-go) * -0.4));
 }
 
 .book {
@@ -307,9 +321,19 @@
   }
 }
 
-.book:focus-visible .book__dot::after {
+.book:focus-visible .book__dot {
+  transform: scale(var(--tw-book-scale, 1.12));
+}
+
+.book:is(:focus-visible, :active) .book__dot::after {
   opacity: 1;
   transform: none;
+}
+
+/* Pressed: the dot gives way inside its ring. */
+.book:active .book__dot {
+  transform: scale(0.86);
+  transition-duration: 0.1s;
 }
 
 .kanji-title {
@@ -453,7 +477,7 @@
   transform: scaleY(var(--tw-rod-firm, 2.4));
 }
 
-:is(.work-item, .home-project):has(.frame[data-open]) .work-item__name a {
+.frame[data-open] ~ .work-item__text .work-item__name a {
   background-size: 100% 1px;
 }
 
@@ -637,7 +661,7 @@
 .wordmark,
 .nav__link,
 .menu-toggle {
-  transition: color calc(0.5s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--tw-ease-soft, ease);
+  transition: color calc(0.2s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--tw-ease-soft, ease);
 }
 
 .wordmark {
@@ -659,6 +683,14 @@
   .wordmark:hover .seal {
     transform: rotate(-8deg) scale(1.05);
   }
+}
+
+.wordmark:focus-visible .seal {
+  transform: rotate(-8deg) scale(1.05);
+}
+
+.wordmark:active .seal {
+  transform: rotate(-8deg) scale(0.97);
 }
 
 .nav {
@@ -717,10 +749,7 @@
   transform: none;
 }
 
-.nav__link[aria-current='page'] .nav__ja {
-  color: var(--fg);
-}
-
+/* One family: the dot over the word is a ring under the pointer or the keyboard, full on the page you are on, and the hanging name dips. */
 @media (hover: hover) {
   .nav__link:hover .nav__dot {
     opacity: 1;
@@ -728,9 +757,21 @@
   }
 
   .nav__link:hover .nav__ja {
-    color: var(--fg);
     transform: translateY(0.25rem);
   }
+}
+
+.nav__link:focus-visible .nav__dot {
+  opacity: 1;
+  transform: none;
+}
+
+.nav__link:focus-visible .nav__ja {
+  transform: translateY(0.25rem);
+}
+
+.nav__link:active .nav__dot {
+  background: var(--color-vermilion);
 }
 
 /* Past the first screen of a vertical page the hanging lines retract, so only the small row stays over the text. */
@@ -777,9 +818,9 @@
   overflow: hidden auto;
   clip-path: inset(0 0 100% 0);
   transition:
-    clip-path calc(0.6s * var(--tw-dur, 1) * var(--tw-menu-dur, 1) * var(--tw-slow, 1)) var(--ease),
-    display calc(0.6s * var(--tw-dur, 1) * var(--tw-menu-dur, 1) * var(--tw-slow, 1)) allow-discrete,
-    overlay calc(0.6s * var(--tw-dur, 1) * var(--tw-menu-dur, 1) * var(--tw-slow, 1)) allow-discrete;
+    clip-path calc(0.26s * var(--tw-dur, 1) * var(--tw-menu-dur, 1) * var(--tw-slow, 1)) var(--ease),
+    display calc(0.26s * var(--tw-dur, 1) * var(--tw-menu-dur, 1) * var(--tw-slow, 1)) allow-discrete,
+    overlay calc(0.26s * var(--tw-dur, 1) * var(--tw-menu-dur, 1) * var(--tw-slow, 1)) allow-discrete;
 }
 
 .menu::backdrop {
@@ -822,6 +863,7 @@
   display: inline-flex;
   align-items: flex-start;
   gap: 1rem;
+  min-height: 2.75rem;
   padding-block: 0.25rem;
 }
 
@@ -844,35 +886,53 @@
   color: var(--color-stone);
 }
 
-.menu__link[aria-current='page'] .menu__en::after {
+/* The header's dot, after the word: a ring under the pointer or the keyboard, full on the page you are on. */
+.menu__en::after {
   content: '';
   display: inline-block;
   width: 0.5rem;
   height: 0.5rem;
   margin-left: 0.6rem;
   border-radius: 50%;
-  background: var(--color-vermilion);
+  box-shadow: inset 0 0 0 1px var(--color-vermilion);
   vertical-align: 0.55em;
+  opacity: 0;
+}
+
+.menu__link:is(:focus-visible, :active) .menu__en::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .menu__link:hover .menu__en::after {
+    opacity: 1;
+  }
+}
+
+.menu__link[aria-current='page'] .menu__en::after,
+.menu__link:active .menu__en::after {
+  background: var(--color-vermilion);
+  opacity: 1;
 }
 
 .menu__item {
   opacity: 0;
-  transform: translateY(1.25rem);
+  transform: translateY(0.75rem);
   transition:
-    opacity calc(0.5s * var(--tw-dur, 1) * var(--tw-menu-dur, 1) * var(--tw-slow, 1)) var(--tw-ease-soft, ease),
-    transform calc(0.7s * var(--tw-dur, 1) * var(--tw-menu-dur, 1) * var(--tw-slow, 1)) var(--ease);
+    opacity calc(0.18s * var(--tw-dur, 1) * var(--tw-menu-dur, 1) * var(--tw-slow, 1)) var(--tw-ease-soft, ease),
+    transform calc(0.18s * var(--tw-dur, 1) * var(--tw-menu-dur, 1) * var(--tw-slow, 1)) var(--ease);
 }
 
 .menu[open] .menu__item {
   opacity: 1;
   transform: none;
-  transition-delay: calc(var(--tw-menu-delay, 0.12s) + var(--n) * var(--tw-menu-stagger, 0.06s));
+  transition-delay: calc(var(--tw-menu-delay, 0.03s) + var(--n) * var(--tw-menu-stagger, 0.015s));
 }
 
 @starting-style {
   .menu[open] .menu__item {
     opacity: 0;
-    transform: translateY(1.25rem);
+    transform: translateY(0.75rem);
   }
 }
 
@@ -881,9 +941,15 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding-top: 1.25rem;
+  gap: 0 1rem;
+  padding-top: 0.5rem;
   border-top: 1px solid var(--color-hair);
+}
+
+.menu__foot > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 
 /* ---------- Footer ---------- */
@@ -924,17 +990,41 @@
   transition: background-size calc(0.5s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--ease);
 }
 
+.motion-toggle {
+  display: inline-block;
+  padding-block: 0.35rem;
+  color: var(--fg);
+  background: linear-gradient(currentColor, currentColor) no-repeat var(--tw-ul-origin, 0) 100% / 0 var(--tw-link-thick, 2px);
+  transition: background-size calc(0.5s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--ease);
+}
+
 @media (hover: hover) {
-  .site-footer__list a:hover {
+  :is(.site-footer__list a, .motion-toggle):hover {
     background-size: 100% var(--tw-link-thick, 2px);
   }
 }
 
+:is(.site-footer__list a, .motion-toggle):is(:focus-visible, :active) {
+  background-size: 100% var(--tw-link-thick, 2px);
+}
+
+.menu__motion {
+  background-position: 0 calc(100% - 0.6rem);
+}
+
 /* ---------- The sheet ---------- */
+
+/* Read only by the run it is set on. */
+@property --sheet-travel {
+  syntax: '*';
+  inherits: false;
+}
 
 /* Stacked (phone, portrait, short windows): one column, each painting cell under its own panel. */
 .sheet-run {
   position: relative;
+  /* A painting may run past the column to the edges of the window, and is cut there. */
+  overflow-x: clip;
 }
 
 .sheet {
@@ -942,7 +1032,6 @@
   grid-template-columns: minmax(0, 1fr);
   max-width: 640px;
   margin-inline: auto;
-  overflow-x: clip;
 }
 
 /* The koi swims above the paper and the paintings and under the type and the frames. */
@@ -984,6 +1073,7 @@
 /* Sideways: the sheet sticks for the length of the track, and both tracks take the same translateX. */
 @media (width >= 64rem) and (height >= 36rem) {
   .sheet-run {
+    overflow-x: visible;
     height: calc(100svh + var(--sheet-travel, calc(var(--sheet-total) * var(--uw) - 100vw)));
   }
 
@@ -1037,7 +1127,6 @@
     gap: 1rem;
     color: var(--fg);
     pointer-events: none;
-    transition: color calc(0.6s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--tw-ease-soft, ease);
   }
 
   .sheet-progress__count {
@@ -1066,6 +1155,11 @@
     position: relative;
     width: calc(168 * var(--uw) * var(--tw-progress-line, 1));
     height: 1px;
+  }
+
+  .sheet-progress__rule {
+    position: absolute;
+    inset: 0;
     background: var(--rule-strong);
   }
 
@@ -1091,6 +1185,106 @@
 
   .sheet-progress__name {
     color: var(--fg-soft);
+  }
+
+  /* Until the first scroll the name's place says what to do. */
+  .sheet-progress__cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .sheet-progress__arrow {
+    width: 1.75rem;
+    height: 0.625rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+    animation: cue calc(2.6s / var(--tw-cue-speed, 1)) var(--ease) infinite;
+  }
+}
+
+@keyframes cue {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateX(var(--tw-cue-dist, 0.5rem));
+  }
+}
+
+/* ---------- The booking dock ---------- */
+
+.book-dock {
+  display: none;
+}
+
+/* On the line of the progress, at the other end of the window. */
+@media (width >= 64rem) and (height >= 36rem) {
+  .book-dock {
+    position: fixed;
+    right: var(--gutter);
+    bottom: calc(30 * var(--uh));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    height: 1.25rem;
+    color: var(--fg);
+    transition:
+      opacity calc(0.3s * var(--tw-dur, 1) * var(--tw-slow, 1)) var(--tw-ease-soft, ease),
+      visibility calc(0.3s * var(--tw-dur, 1) * var(--tw-slow, 1)) allow-discrete;
+  }
+
+  .book-dock[data-away] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .book-dock .book {
+    margin: -0.75rem;
+    padding: 0.75rem;
+  }
+}
+
+/* ---------- Chrome over the night ---------- */
+
+/* Words of the chrome are paper white where the flood is dark under them, ink where it is not (components/home/nightField.ts). */
+[data-over='night'] {
+  color: var(--color-night-paper);
+}
+
+/* A word on paper stays ink when the rest of its control lies in the night. */
+[data-tone-held][data-tone='night'] [data-over-ink]:not([data-over]),
+[data-tone-held][data-tone='night'][data-over-ink]:not([data-over]) {
+  --fg: var(--color-ink);
+  --fg-soft: var(--color-stone);
+  --rule-strong: #0e0e0fa8;
+  color: var(--color-ink);
+}
+
+[data-over='mix'] {
+  color: transparent;
+  background-image: var(--over-ink);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: none;
+}
+
+:is(.sheet-progress__rule, .sheet-progress__slash)[data-over='night'] {
+  background: rgb(244 244 242 / 0.6);
+}
+
+:is(.sheet-progress__rule, .sheet-progress__slash)[data-over='mix'] {
+  background: var(--over-ink);
+}
+
+@media (forced-colors: active) {
+  [data-over] {
+    color: CanvasText;
+    background: none;
   }
 }
 
@@ -1149,10 +1343,18 @@ html[data-koi='off'] .feed-cursor {
   }
 }
 
+html[data-motion='still'] .feed-cursor {
+  display: none;
+}
+
 /* Baked inscriptions and media are geometry, not live typography. */
 .inscription { display: block; flex: none; width: calc(var(--cell-fit, var(--cell)) * var(--cols) * var(--uw)); height: auto; max-width: 100%; }
 .frame__painting { display: block; width: 100%; height: 100%; }
 .book { position: relative; }
+/* A finger's area: at least 44 px tall for every action, without moving a line. Footer links share the space between their rows. */
+:where(.arrow-link, .site-footer__list a, .motion-toggle) { position: relative; }
+:is(.book, .arrow-link)::before { content: ''; position: absolute; inset: min(0px, calc(50% - 1.375rem)); }
+:is(.site-footer__list a, .motion-toggle)::before { content: ''; position: absolute; inset: -0.25rem -0.7rem; }
 .book__circle { position: absolute; left: 50%; top: 50%; width: 136%; translate: -50% -50%; pointer-events: none; }
 .sheet-progress [hidden] { display: none; }
 .site-footer__mark { align-items: center; }
@@ -1163,13 +1365,18 @@ html[data-ink='on'] .menu[open] .ink-plate__img { display: block; }
 
 /* Without the stage, plates in a control that sits over the night are turned to paper white here. */
 :is(.site-header, .sheet-progress) [data-tone='night'] .ink-plate__img,
-.sheet-progress[data-tone='night'] .ink-plate__img { filter: invert(1); }
+.sheet-progress:not([data-tone-held])[data-tone='night'] .ink-plate__img { filter: invert(1); }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.site-header, .menu, .site-footer, .book),
-  :is(.site-header, .menu, .site-footer, .book) *,
-  :is(.site-header, .menu, .site-footer, .book) *::before,
-  :is(.site-header, .menu, .site-footer, .book) *::after { transition: none !important; animation: none !important; }
+  :is(.site-header, .menu, .site-footer, .book, .book-dock, .arrow-link, .sheet-progress),
+  :is(.site-header, .menu, .site-footer, .book, .book-dock, .arrow-link, .sheet-progress) *,
+  :is(.site-header, .menu, .site-footer, .book, .book-dock, .arrow-link, .sheet-progress) *::before,
+  :is(.site-header, .menu, .site-footer, .book, .book-dock, .arrow-link, .sheet-progress) *::after { transition: none !important; animation: none !important; }
 }
+
+html[data-motion='still'] :is(.site-header, .menu, .site-footer, .book, .book-dock, .arrow-link, .sheet-progress),
+html[data-motion='still'] :is(.site-header, .menu, .site-footer, .book, .book-dock, .arrow-link, .sheet-progress) *,
+html[data-motion='still'] :is(.site-header, .menu, .site-footer, .book, .book-dock, .arrow-link, .sheet-progress) *::before,
+html[data-motion='still'] :is(.site-header, .menu, .site-footer, .book, .book-dock, .arrow-link, .sheet-progress) *::after { transition: none !important; animation: none !important; }
 
 .ink-lab__title em { font-family: var(--font-display-italic, var(--ff-display-italic)), serif; }
