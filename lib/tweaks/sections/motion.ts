@@ -23,7 +23,7 @@ export const section: Section = {
       range('motion.frame.tone', 'Paper tone', 0.05, 0, 0.3, 0.005, '--tw-frame-tone', { wild: [0, 0.1] }),
     ]),
     group('cue', 'Scroll cue', [
-      toggle('motion.cue.on', 'Show', true, rule(() => `.hero__cue { display: none !important; }`)),
+      toggle('motion.cue.on', 'Show', true, rule(() => `.sheet-progress__cue { display: none !important; }\n.sheet-progress .sheet-progress__name[hidden] { display: inline; }`), { hint: 'The word and arrow beside the progress line until the first scroll. Off, the panel’s name stands there from the start.' }),
       range('motion.cue.speed', 'Speed', 1, 0.2, 4, 0.05, '--tw-cue-speed', { unit: '×', wild: [0.6, 1.8] }),
       range('motion.cue.distance', 'Travel', 0.5, 0, 3, 0.05, '--tw-cue-dist', { unit: 'rem', wild: [0.2, 1.2] }),
     ]),
@@ -54,8 +54,8 @@ export const section: Section = {
     ]),
     group('menu', 'Phone menu', [
       range('motion.menu.duration', 'Open and close', 1, 0, 4, 0.01, '--tw-menu-dur', { unit: '×', wild: [0.6, 1.6] }),
-      range('motion.menu.delay', 'Items wait', 0.12, 0, 1, 0.01, '--tw-menu-delay', { unit: 's', wild: [0, 0.3] }),
-      range('motion.menu.stagger', 'Item stagger', 0.06, 0, 0.4, 0.005, '--tw-menu-stagger', { unit: 's', wild: [0.02, 0.12] }),
+      range('motion.menu.delay', 'Items wait', 0.03, 0, 1, 0.01, '--tw-menu-delay', { unit: 's', wild: [0, 0.2] }),
+      range('motion.menu.stagger', 'Item stagger', 0.015, 0, 0.4, 0.005, '--tw-menu-stagger', { unit: 's', wild: [0, 0.08] }),
     ]),
   ],
 }

@@ -30,7 +30,6 @@ export const PRESETS: Preset[] = [
       'colour.vignetteSize': 75,
       'night.desktopFrom': 0.91,
       'night.desktopTo': -0.16,
-      'night.clearance': 0.02,
       'effects.outline.width': 0.6,
       'chrome.nav.plateSize': 11,
     },

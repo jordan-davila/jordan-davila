@@ -9,6 +9,10 @@ void main() {
   gl_Position = vec4(c.x * 2.0 - 1.0, 1.0 - c.y * 2.0, 0.0, 1.0);
 }`
 
+// The width of the arrival map's copy the cover reads. It was drawn for the full 1024 file: a smaller copy is the same picture a fraction of a mip level further down.
+export const FLOOD_MAP = 768
+const shift = Math.log2(1024 / FLOOD_MAP)
+
 const FS = /* glsl */ `#version 300 es
 precision highp float;
 uniform vec2 uRes;
@@ -49,7 +53,7 @@ void main() {
   vec2 w = q + (vec2(vnoise(q * 0.0042 + 1.7), vnoise(q * 0.0042 + 8.3)) - 0.5) * 150.0;
   float blot = vnoise(w * 0.0052) * 0.46 + vnoise(R * w * 0.0135 + 5.1) * 0.3 + vnoise(R * R * w * 0.033 + 9.7) * 0.16 + vnoise(R * R * R * w * 0.08 + 3.3) * 0.08;
   vec2 muv = w / max(uRes.x, uRes.y) * 0.8 + vec2(0.05, 0.08);
-  float map = textureLod(uMap, muv, 1.0).r - textureLod(uMap, muv, 4.5).r;
+  float map = textureLod(uMap, muv, ${(1 - shift).toFixed(3)}).r - textureLod(uMap, muv, ${(4.5 - shift).toFixed(3)}).r;
   float fib = fibres(q);
   float n = (blot - 0.5) * 1.2 + map * 1.3 + (fib - 0.5) * 0.25;
 
@@ -90,8 +94,8 @@ void main() {
 /** What one frame of the cover shows. Positions in CSS pixels. */
 export type FloodFrame = { inP: number; outP: number; alpha: number; origin: [number, number]; ragged: number; color: string }
 
-/** The cover's renderer. `null` when the browser has no WebGL2: the caller fades a plain ink sheet instead. */
-export type Flood = { draw(frame: FloodFrame): void; clear(): void; resize(): void; destroy(): void }
+/** The cover's renderer. `null` when the browser has no WebGL2: the caller fades a plain ink sheet instead, and does the same when `works` says the program failed. */
+export type Flood = { works(): boolean; draw(frame: FloodFrame): void; clear(): void; resize(): void; destroy(): void }
 
 const rgb = (hex: string): [number, number, number] => { const n = parseInt(hex.replace('#', '').slice(0, 6).padEnd(6, '0'), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255] }
 
@@ -99,10 +103,11 @@ const rgb = (hex: string): [number, number, number] => { const n = parseInt(hex.
 export function createFlood(canvas: HTMLCanvasElement, mapUrl: string): Flood | null {
   const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power' })
   if (!gl) return null
-  const shader = (type: number, src: string): WebGLShader => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'flood shader'); return s }
+  const shader = (type: number, src: string): WebGLShader => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s }
   const program = gl.createProgram()!
   gl.attachShader(program, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null
+  // The program builds in the background from the first sign of a click. Asking for its status waits for it, so that is left to the first frame.
+  let linked: boolean | null = null
   const vao = gl.createVertexArray()
   const u = (name: string) => gl.getUniformLocation(program, name)
   const map = gl.createTexture()
@@ -132,6 +137,7 @@ export function createFlood(canvas: HTMLCanvasElement, mapUrl: string): Flood | 
   }
 
   return {
+    works() { return (linked ??= !gl.isContextLost() && !!gl.getProgramParameter(program, gl.LINK_STATUS)) },
     resize,
     draw(f) {
       if (gl.isContextLost()) return

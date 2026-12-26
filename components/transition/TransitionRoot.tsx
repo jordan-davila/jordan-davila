@@ -2,9 +2,11 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { PLATES } from '@/lib/ink/manifest'
 import { preload } from '@/lib/ink/preload'
+import { sizedUrl } from '@/lib/ink/sizes'
 import { prefersReducedMotion } from '@/lib/sideways'
-import { createFlood, type Flood } from './flood'
+import { createFlood, FLOOD_MAP, type Flood } from './flood'
 import { TRANSITION_TUNING as T } from './tuning'
 
 declare global {
@@ -13,7 +15,7 @@ declare global {
 
 // Project pages that are black: the flood stays and becomes their ground.
 const NIGHT_PAGES = ['digital-assets-academy', 'galaxy-ventures', 'galaxy-gravity', 'galaxy-asset-management']
-const MAP = '/ink/bleed-2.arrival.webp'
+const MAP = sizedUrl(PLATES['bleed-2']?.arrival ?? '', FLOOD_MAP)
 
 const frame = () => new Promise<number>((resolve) => window.requestAnimationFrame(resolve))
 const frames = async (n: number) => { for (let i = 0; i < n; i++) await frame() }
@@ -45,7 +47,7 @@ function takeable(event: MouseEvent): HTMLAnchorElement | null {
 function leads(link: HTMLAnchorElement): boolean {
   if (link.target && link.target !== '_self' || link.hasAttribute('download') || link.dataset.noTransition !== undefined || /\bexternal\b/.test(link.rel)) return false
   if (link.origin !== location.origin || !/^https?:$/.test(link.protocol)) return false
-  if (link.pathname === location.pathname && link.search === location.search) return false
+  if (link.pathname === location.pathname) return false
   return !link.closest('[data-tweaks], .tweaks')
 }
 
@@ -86,13 +88,13 @@ export function TransitionRoot() {
       if (!tried && canvas.current) { tried = true; try { flood = createFlood(canvas.current, MAP) } catch { flood = null } }
       return flood
     }
-    const blocked = () => T.mode === 'off' || prefersReducedMotion() || !!html.dataset.preload
+    const blocked = () => T.mode === 'off' || prefersReducedMotion() || html.dataset.preload === 'run'
     const prefetch = (href: string) => { if (!prefetched.has(href)) { prefetched.add(href); try { router.prefetch(href) } catch { /* prefetch is a hint */ } } }
 
-    // Waits for the new page to commit, then two frames for its layout and plates. Gives up after `T.wait`.
-    const commit = (from: string) => new Promise<void>((resolve) => {
+    // Waits for the new page to commit, then two frames for its layout and plates. Gives up after `T.wait`, and says whether the page came.
+    const commit = (from: string) => new Promise<boolean>((resolve) => {
       let done = false
-      const go = () => { if (done) return; done = true; window.clearTimeout(timer); void frames(2).then(resolve) }
+      const go = () => { if (done) return; done = true; window.clearTimeout(timer); void frames(2).then(() => resolve(live.current !== from)) }
       const timer = window.setTimeout(go, T.wait * 1000)
       if (live.current !== from) go(); else arrived.current = go
     })
@@ -122,21 +124,30 @@ export function TransitionRoot() {
       preload.whole.clear()
       try {
         if (mode === 'flood') {
-          const f = ready(), el = canvas.current, plain = sheet.current
+          const made = ready(), f = made?.works() ? made : null, el = canvas.current, plain = sheet.current
           const o: [number, number] = T.origin === 'centre' || !origin ? [window.innerWidth / 2, window.innerHeight / 2] : origin
           const frameOf = (inP: number, outP: number, alpha: number) => ({ inP, outP, alpha, origin: o, ragged: T.ragged, color: T.color })
           html.dataset.turn = 'flood'
           api.phase = 'out'
-          if (f && el) { f.resize(); el.hidden = false; await play(T.floodIn, (t) => f.draw(frameOf(outQuad(t), 0, 1))) }
+          // The ink reaches the last corner a little before its front has dried, so the new page is asked for then.
+          let turned: Promise<boolean> | null = null
+          const turn = (): Promise<boolean> => {
+            if (turned) return turned
+            preload.turn.wait = true
+            if (!href) return turned = frames(2).then(() => false)
+            const coming = commit(from)
+            router.push(href)
+            return turned = coming
+          }
+          if (f && el) { f.resize(); el.hidden = false; await play(T.floodIn, (t) => { f.draw(frameOf(outQuad(t), 0, 1)); if (t >= T.turnAt) void turn() }) }
           else if (plain) { plain.style.background = T.color; plain.hidden = false; await play(T.floodIn, (t) => { plain.style.opacity = String(smooth(t)) }) }
           mark('covered')
-          preload.turn.wait = true
           api.phase = 'wait'
-          if (href) { router.push(href); await commit(from) } else await frames(2)
+          const came = await turn()
           mark('arrived')
-          startOfPage()
+          if (came) startOfPage()
           api.phase = 'in'
-          const dark = night(slug)
+          const dark = came && night(slug)
           preload.turn.wait = false
           if (f && el) {
             if (dark) await play(0.45, (t) => f.draw(frameOf(1, 0, 1 - smooth(t))))
@@ -153,10 +164,11 @@ export function TransitionRoot() {
           mark('washed')
           preload.turn.wait = true
           api.phase = 'wait'
-          if (href) { router.push(href); await commit(from) } else await frames(2)
+          let came = false
+          if (href) { router.push(href); came = await commit(from) } else await frames(2)
           preload.turn.soak = 0
           mark('arrived')
-          startOfPage()
+          if (came) startOfPage()
           api.phase = 'in'
           html.dataset.turn = 'wash-in'
           preload.turn.wait = false
@@ -194,7 +206,7 @@ export function TransitionRoot() {
       preload.turn.wait = true
       window.setTimeout(() => { if (popped.current && html.dataset.turn === 'back') { popped.current = false; preload.turn.wait = false; delete html.dataset.turn } }, T.wait * 1000)
     }
-    const onPlay = () => { if (!busy && T.mode !== 'off' && !html.dataset.preload) void run(null, null) }
+    const onPlay = () => { if (!busy && T.mode !== 'off' && html.dataset.preload !== 'run') void run(null, null) }
     const onResize = () => flood?.resize()
 
     window.addEventListener('click', onClick, true)

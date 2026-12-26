@@ -14,7 +14,7 @@ export const section: Section = {
       range('chrome.header.tracking', 'Name tracking', 0.3, -0.05, 1, 0.005, '--tw-name-tracking', { unit: 'em', wild: [0.12, 0.45] }),
       range('chrome.header.gap', 'Logo to name', 0.85, 0, 3, 0.05, '--tw-wordmark-gap', { unit: 'rem', wild: [0.5, 1.4] }),
       range('chrome.nav.gap', 'Nav spacing', 1, 0.2, 3, 0.01, '--tw-nav-gap', { unit: '×', wild: [0.7, 1.4] }),
-      toggle('chrome.nav.plates', 'Nav ink plates', true, rule(() => `.nav__ja { display: none; }`), { hint: 'The hanging Japanese names under the four links.' }),
+      toggle('chrome.nav.plates', 'Nav ink plates', true, rule(() => `.nav__ja { display: none; }`), { hint: 'The hanging Japanese names under the header links.' }),
       range('chrome.nav.plateSize', 'Plate size', 13, 6, 30, 0.5, rule((v) => `.nav__ja { --cell-fit: ${v}; }`), { wild: [10, 17] }),
       toggle('chrome.nav.dots', 'Current-page dot', true, rule(() => `.nav__dot { display: none; }`)),
       toggle('chrome.header.hide', 'Hide on scroll', true, rule(() => `.site-header[data-hidden] { transform: none; }`), { hint: 'On long pages the header slides away as you read down.' }),
@@ -30,16 +30,16 @@ export const section: Section = {
       )),
       range('chrome.progress.line', 'Line length', 1, 0, 3, 0.01, '--tw-progress-line', { unit: '×', wild: [0.6, 1.6] }),
       toggle('chrome.progress.ticks', 'Ticks', false, rule(() => `.sheet-progress__tick { display: block; }`)),
-      toggle('chrome.progress.name', 'Panel name', true, rule(() => `.sheet-progress__name { display: none; }`)),
+      toggle('chrome.progress.name', 'Panel name', true, rule(() => `.sheet-progress__name { display: none !important; }`)),
     ]),
     group('footer', 'Footer', [
       toggle('chrome.footer.column', 'Column on the home', true, rule(() => `.home-contact .site-footer--column { display: none !important; }`), { hint: 'The links column on the last panel of the sideways home.' }),
       range('chrome.footer.x', 'Column x', 0, -800, 600, 1, '--tw-footer-x', { wild: [-60, 60], hint: 'Design pixels.' }),
       range('chrome.footer.y', 'Column y', 0, -300, 600, 1, '--tw-footer-y', { wild: [-20, 40], hint: 'Design pixels up from its place.' }),
-      range('chrome.footer.size', 'Link size', 10, 7, 20, 0.5, rule((v) => `.site-footer--column .site-footer__list { font-size: ${v}px; }`), { unit: 'px', wild: [9, 13] }),
+      range('chrome.footer.size', 'Link size', 11, 7, 20, 0.5, rule((v) => `.site-footer--column :is(.site-footer__list, .site-footer__motion) { font-size: ${v}px; }`), { unit: 'px', wild: [9, 13] }),
     ]),
     group('window', 'Window', [
-      select('chrome.scrollbar', 'Scrollbar', 'auto', [['auto', 'As built'], ['thin', 'Thin ink'], ['none', 'Hidden']], rule((v) => (v === 'thin' ? `html { scrollbar-width: thin; scrollbar-color: var(--color-mist) transparent; }` : `html { scrollbar-width: none; }`))),
+      select('chrome.scrollbar', 'Scrollbar', 'auto', [['auto', 'Thin ink'], ['browser', 'Browser'], ['none', 'Hidden']], rule((v) => (v === 'browser' ? `html { scrollbar-width: auto; scrollbar-color: auto; }` : `html { scrollbar-width: none; }`))),
     ]),
   ],
 }

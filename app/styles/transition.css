@@ -21,9 +21,9 @@ html[data-turn='flood'] .turn-cover:not([hidden]) {
 }
 
 /* Wash: the type blurs a little and fades as if washed off the sheet. The header and the koi stay: on the home the
-   stage's canvas lives inside the page, so the fade takes everything beside it, as the preloader's release does. */
-html[data-turn='wash-out'] :is(:is(#main, #main :has(canvas.ink-stage)) > :not(:has(canvas.ink-stage), canvas.ink-stage), .site-footer),
-html[data-turn='wash-out'][data-sheet='stacked'] [data-sheet-track] > * {
+   stage's canvas lives inside the sheet, so everything beside it is named here. (Not with :has(): one such rule about
+   the canvas made every change on the page cost a full style pass, 5 ms on a fast desktop.) */
+html[data-turn='wash-out'] :is(#main > :not(.home), .home > :not(.sheet-run), [data-sheet-track] > *, .sheet-progress, .site-footer) {
   opacity: 0;
   filter: blur(var(--turn-blur, 4px));
   transition:
@@ -31,16 +31,14 @@ html[data-turn='wash-out'][data-sheet='stacked'] [data-sheet-track] > * {
     filter var(--turn-out, 0.45s) cubic-bezier(0.3, 0, 0.6, 1);
 }
 
-html:is([data-turn='wash-in'], [data-turn='back-in']) :is(:is(#main, #main :has(canvas.ink-stage)) > :not(:has(canvas.ink-stage), canvas.ink-stage), .site-footer),
-html:is([data-turn='wash-in'], [data-turn='back-in'])[data-sheet='stacked'] [data-sheet-track] > * {
+html:is([data-turn='wash-in'], [data-turn='back-in']) :is(#main > :not(.home), .home > :not(.sheet-run), [data-sheet-track] > *, .sheet-progress, .site-footer) {
   transition:
     opacity var(--turn-in, 0.4s) cubic-bezier(0.2, 0.6, 0.3, 1),
     filter var(--turn-in, 0.4s) cubic-bezier(0.2, 0.6, 0.3, 1);
 }
 
 /* Back and forward: the old page goes at once and the new one fades up while its ink writes itself in. */
-html[data-turn='back'] :is(:is(#main, #main :has(canvas.ink-stage)) > :not(:has(canvas.ink-stage), canvas.ink-stage), .site-footer),
-html[data-turn='back'][data-sheet='stacked'] [data-sheet-track] > * {
+html[data-turn='back'] :is(#main > :not(.home), .home > :not(.sheet-run), [data-sheet-track] > *, .sheet-progress, .site-footer) {
   opacity: 0;
 }
 
@@ -48,4 +46,8 @@ html[data-turn='back'][data-sheet='stacked'] [data-sheet-track] > * {
   .turn-cover {
     display: none;
   }
+}
+
+html[data-motion='still'] .turn-cover {
+  display: none;
 }
