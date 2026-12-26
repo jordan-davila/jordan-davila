@@ -6,8 +6,7 @@ export const person = {
   email: 'hi@jordandavila.com',
   github: 'https://github.com/Jordan-Davila',
   linkedin: 'https://linkedin.com/in/jordan-davila',
-  resume: '/resume/jordan-davila-resume.pdf',
-  site: 'https://jordandavila.com',
+  site: 'https://www.jordandavila.com',
   booking: 'https://calendar.app.google/bFLTeYF3WSSZXEET8',
   standfirst:
     'I build sites made to be found and trusted, and AI agents that take the routine off your hands.',
@@ -19,9 +18,8 @@ export const person = {
     'I build websites made to be found and trusted, and AI agents for the work your business repeats. Agentic engineer in Elizabeth, New Jersey.',
 } as const
 
-/** Social and document links in display order. */
+/** Social links in display order. */
 export const links = [
   { label: 'GitHub', href: person.github, external: true },
   { label: 'LinkedIn', href: person.linkedin, external: true },
-  { label: 'Résumé', href: person.resume, external: true },
 ] as const

@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
       { source: '/workflows', destination: '/ai-agents', permanent: true },
       { source: '/websites', destination: '/sites', permanent: true },
       { source: '/audits', destination: '/sites', permanent: true },
-      { source: '/resume', destination: '/about', permanent: true },
+      { source: '/resume/:path*', destination: '/about', permanent: true },
       { source: '/projects/blocky-skies', destination: '/work/unity-games', permanent: true },
       { source: '/projects/even-monkeys-count', destination: '/work/unity-games', permanent: true },
       { source: '/projects/saludolatino', destination: '/work', permanent: true },

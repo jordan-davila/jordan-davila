@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 }
 
 /** Paper-coloured browser chrome. */
-export const viewport: Viewport = { themeColor: '#fafafa' }
+export const viewport: Viewport = { themeColor: '#f7f7f5', colorScheme: 'light' }
 
 /** Fonts, skip link, header, the koi's vertical space in `main`, footer, scrolling and the feeding cursor. */
 export default function RootLayout({ children }: { children: ReactNode }) {

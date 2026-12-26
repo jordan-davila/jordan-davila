@@ -27,7 +27,7 @@ export function SiteFooter({ column = false, children }: { column?: boolean; chi
           <li>
             <a href={`mailto:${person.email}`} data-koi-avoid="">Email</a>
           </li>
-          {links.filter((link) => link.href !== person.resume).map((link) => (
+          {links.map((link) => (
             <li key={link.label}>
               <a href={link.href} data-koi-avoid="">{link.label}</a>
             </li>

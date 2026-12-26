@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: 'Contact', description: 'Book 15 minu
 /** The direct links as table rows: the label, then the address or the handle at the end of the profile's URL. */
 const DETAILS = [
   ['Email', <a key="email" href={`mailto:${person.email}`}>{person.email}</a>],
-  ...links.filter((link) => link.href !== person.resume).map((link) => [link.label, <a key={link.label} href={link.href}>{link.href.split('/').filter(Boolean).pop()}</a>] as const),
+  ...links.map((link) => [link.label, <a key={link.label} href={link.href}>{link.href.split('/').filter(Boolean).pop()}</a>] as const),
   ['Based in', person.location],
 ] as const
 
